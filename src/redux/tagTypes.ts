@@ -15,6 +15,7 @@ export const tagTypes = {
   lot: "Lot",
   household: "Household",
   verification: "Verification",
+  visitor: "Visitor",
 };
 
 export const tagTypesList = [
@@ -34,4 +35,5 @@ export const tagTypesList = [
   tagTypes.lot,
   tagTypes.household,
   tagTypes.verification,
+  tagTypes.visitor,
 ];

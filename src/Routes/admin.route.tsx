@@ -4,6 +4,7 @@ import ModulePlaceholderPage from "@/pages/ModulePlaceholder/ModulePlaceholderPa
 import LotRegisterPage from "@/pages/ResidentsLots/LotRegisterPage";
 import HouseholdsPage from "@/pages/ResidentsLots/HouseholdsPage";
 import VerificationRequestsPage from "@/pages/ResidentsLots/VerificationRequestsPage";
+import VisitorsPage from "@/pages/Visitors/VisitorsPage";
 
 import {
   LayoutGrid,
@@ -59,12 +60,25 @@ export const adminRoutes: NavGroup[] = [
         url: "visitors",
         icon: Car,
         showChevron: true,
-        element: (
-          <ModulePlaceholderPage
-            title="Visitors"
-            description="Manage visitor passes, guest vehicle logs, and fast-track access."
-          />
-        ),
+        badge: 1,
+        element: <VisitorsPage initialTab="activity" />,
+        items: [
+          {
+            title: "Visitor Activity",
+            url: "visitors/activity",
+            element: <VisitorsPage initialTab="activity" />,
+          },
+          {
+            title: "Visitor Exceptions",
+            url: "visitors/exceptions",
+            element: <VisitorsPage initialTab="exceptions" />,
+          },
+          {
+            title: "Watchlist",
+            url: "visitors/watchlist",
+            element: <VisitorsPage initialTab="watchlist" />,
+          },
+        ],
       },
       {
         title: "Security & Incidents",
