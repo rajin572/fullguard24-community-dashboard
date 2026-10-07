@@ -3,6 +3,7 @@ import OverviewPage from "@/pages/Overview/Overview";
 import ModulePlaceholderPage from "@/pages/ModulePlaceholder/ModulePlaceholderPage";
 import LotRegisterPage from "@/pages/ResidentsLots/LotRegisterPage";
 import HouseholdsPage from "@/pages/ResidentsLots/HouseholdsPage";
+import VerificationRequestsPage from "@/pages/ResidentsLots/VerificationRequestsPage";
 
 import {
   LayoutGrid,
@@ -49,12 +50,7 @@ export const adminRoutes: NavGroup[] = [
           {
             title: "Verification Requests",
             url: "residents-lots/verifications",
-            element: (
-              <ModulePlaceholderPage
-                title="Verification Requests"
-                description="Review pending resident onboarding and deed/lease verification documents."
-              />
-            ),
+            element: <VerificationRequestsPage />,
           },
         ],
       },
