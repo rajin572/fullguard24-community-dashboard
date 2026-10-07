@@ -6,6 +6,7 @@ import HouseholdsPage from "@/pages/ResidentsLots/HouseholdsPage";
 import VerificationRequestsPage from "@/pages/ResidentsLots/VerificationRequestsPage";
 import VisitorsPage from "@/pages/Visitors/VisitorsPage";
 import SecurityPage from "@/pages/Security/SecurityPage";
+import MaintenancePage from "@/pages/Maintenance/MaintenancePage";
 
 import {
   LayoutGrid,
@@ -109,36 +110,22 @@ export const adminRoutes: NavGroup[] = [
         url: "maintenance",
         icon: Wrench,
         showChevron: true,
+        element: <MaintenancePage initialTab="work-orders" />,
         items: [
           {
             title: "Work Order Requests",
             url: "maintenance/work-orders",
-            element: (
-              <ModulePlaceholderPage
-                title="Work Order Requests"
-                description="Review maintenance tickets, dispatch contractors, and track repair status."
-              />
-            ),
+            element: <MaintenancePage initialTab="work-orders" />,
           },
           {
             title: "Contractor Vendors",
             url: "maintenance/contractor-vendors",
-            element: (
-              <ModulePlaceholderPage
-                title="Contractor Vendors"
-                description="Directory of certified vendors, compliance records, and active bids."
-              />
-            ),
+            element: <MaintenancePage initialTab="vendors" />,
           },
           {
             title: "SLA / Performance",
             url: "maintenance/sla-performance",
-            element: (
-              <ModulePlaceholderPage
-                title="SLA / Performance"
-                description="Track ticket resolution time, vendor SLAs, and resident satisfaction."
-              />
-            ),
+            element: <MaintenancePage initialTab="sla" />,
           },
         ],
       },

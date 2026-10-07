@@ -17,6 +17,7 @@ export const tagTypes = {
   verification: "Verification",
   visitor: "Visitor",
   security: "Security",
+  maintenance: "Maintenance",
 };
 
 export const tagTypesList = [
@@ -38,4 +39,5 @@ export const tagTypesList = [
   tagTypes.verification,
   tagTypes.visitor,
   tagTypes.security,
+  tagTypes.maintenance,
 ];

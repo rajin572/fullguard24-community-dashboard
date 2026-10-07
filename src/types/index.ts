@@ -17,3 +17,4 @@ export * from "./household.type";
 export * from "./verification.type";
 export * from "./visitor.type";
 export * from "./security.type";
+export * from "./maintenance.type";
