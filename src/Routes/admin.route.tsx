@@ -60,7 +60,6 @@ export const adminRoutes: NavGroup[] = [
         url: "visitors",
         icon: Car,
         showChevron: true,
-        badge: 1,
         element: <VisitorsPage initialTab="activity" />,
         items: [
           {
