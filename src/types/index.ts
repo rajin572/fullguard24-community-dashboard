@@ -16,3 +16,4 @@ export * from "./lot.type";
 export * from "./household.type";
 export * from "./verification.type";
 export * from "./visitor.type";
+export * from "./security.type";

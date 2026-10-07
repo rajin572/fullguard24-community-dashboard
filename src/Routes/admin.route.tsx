@@ -5,6 +5,7 @@ import LotRegisterPage from "@/pages/ResidentsLots/LotRegisterPage";
 import HouseholdsPage from "@/pages/ResidentsLots/HouseholdsPage";
 import VerificationRequestsPage from "@/pages/ResidentsLots/VerificationRequestsPage";
 import VisitorsPage from "@/pages/Visitors/VisitorsPage";
+import SecurityPage from "@/pages/Security/SecurityPage";
 
 import {
   LayoutGrid,
@@ -84,12 +85,24 @@ export const adminRoutes: NavGroup[] = [
         url: "security-incidents",
         icon: Shield,
         showChevron: true,
-        element: (
-          <ModulePlaceholderPage
-            title="Security & Incidents"
-            description="Monitor real-time security alerts, guard patrols, and incident reports."
-          />
-        ),
+        element: <SecurityPage initialTab="incidents" />,
+        items: [
+          {
+            title: "Incidents",
+            url: "security-incidents/incidents",
+            element: <SecurityPage initialTab="incidents" />,
+          },
+          {
+            title: "Resident SOS / Alerts",
+            url: "security-incidents/sos",
+            element: <SecurityPage initialTab="sos" />,
+          },
+          {
+            title: "Security Overview",
+            url: "security-incidents/overview",
+            element: <SecurityPage initialTab="overview" />,
+          },
+        ],
       },
       {
         title: "Maintenance",
