@@ -13,3 +13,4 @@ export * from "./legalDocuments.type";
 export * from "./dashboard.type";
 export * from "./settings.type";
 export * from "./lot.type";
+export * from "./household.type";

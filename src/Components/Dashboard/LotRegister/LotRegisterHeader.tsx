@@ -1,5 +1,6 @@
 import React from "react";
 import { Building2 } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
 
 export type LotHeaderTab = "lot-register" | "residents" | "verifications";
@@ -17,6 +18,19 @@ const LotRegisterHeader: React.FC<LotRegisterHeaderProps> = ({
   lotCount = 10,
   verificationCount = 3,
 }) => {
+  const navigate = useNavigate();
+
+  const handleTabClick = (tab: LotHeaderTab) => {
+    onTabChange?.(tab);
+    if (tab === "lot-register") {
+      navigate("/admin/residents-lots");
+    } else if (tab === "residents") {
+      navigate("/admin/residents-lots/residents");
+    } else if (tab === "verifications") {
+      navigate("/admin/residents-lots/verifications");
+    }
+  };
+
   return (
     <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 pb-2">
       {/* Title & Subtitle with green icon */}
@@ -38,7 +52,7 @@ const LotRegisterHeader: React.FC<LotRegisterHeaderProps> = ({
       <div className="flex items-center gap-1.5 self-start xl:self-auto bg-[#0a101f]/80 p-1 rounded-xl border border-white/5">
         <button
           type="button"
-          onClick={() => onTabChange?.("lot-register")}
+          onClick={() => handleTabClick("lot-register")}
           className={cn(
             "px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer",
             activeTab === "lot-register"
@@ -51,7 +65,7 @@ const LotRegisterHeader: React.FC<LotRegisterHeaderProps> = ({
 
         <button
           type="button"
-          onClick={() => onTabChange?.("residents")}
+          onClick={() => handleTabClick("residents")}
           className={cn(
             "px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all cursor-pointer",
             activeTab === "residents"
@@ -64,7 +78,7 @@ const LotRegisterHeader: React.FC<LotRegisterHeaderProps> = ({
 
         <button
           type="button"
-          onClick={() => onTabChange?.("verifications")}
+          onClick={() => handleTabClick("verifications")}
           className={cn(
             "px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 cursor-pointer",
             activeTab === "verifications"

@@ -13,6 +13,7 @@ export const tagTypes = {
   legalDocuments: "LegalDocuments",
   settings: "Settings",
   lot: "Lot",
+  household: "Household",
 };
 
 export const tagTypesList = [
@@ -30,4 +31,5 @@ export const tagTypesList = [
   tagTypes.legalDocuments,
   tagTypes.settings,
   tagTypes.lot,
+  tagTypes.household,
 ];

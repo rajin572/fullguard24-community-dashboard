@@ -2,6 +2,7 @@ import UserManagementPage from "@/pages/UserManagement/UserManagementPage";
 import OverviewPage from "@/pages/Overview/Overview";
 import ModulePlaceholderPage from "@/pages/ModulePlaceholder/ModulePlaceholderPage";
 import LotRegisterPage from "@/pages/ResidentsLots/LotRegisterPage";
+import HouseholdsPage from "@/pages/ResidentsLots/HouseholdsPage";
 
 import {
   LayoutGrid,
@@ -43,7 +44,7 @@ export const adminRoutes: NavGroup[] = [
           {
             title: "Residents / Households",
             url: "residents-lots/residents",
-            element: <UserManagementPage />,
+            element: <HouseholdsPage />,
           },
           {
             title: "Verification Requests",
