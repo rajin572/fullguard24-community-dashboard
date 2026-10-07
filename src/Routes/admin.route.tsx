@@ -1,0 +1,167 @@
+import UserManagementPage from "@/pages/UserManagement/UserManagementPage";
+import OverviewPage from "@/pages/Overview/Overview";
+import ModulePlaceholderPage from "@/pages/ModulePlaceholder/ModulePlaceholderPage";
+
+import {
+  LayoutGrid,
+  Users,
+  Car,
+  Shield,
+  Wrench,
+  Calendar,
+  DollarSign,
+  Briefcase,
+  Vote,
+  Settings,
+} from "lucide-react";
+import { NavGroup } from "@/Components/Shared/types";
+
+export const adminRoutes: NavGroup[] = [
+  {
+    title: "NAVIGATION MODULES",
+    items: [
+      {
+        title: "Dashboard",
+        url: "overview",
+        icon: LayoutGrid,
+        showChevron: false,
+        element: <OverviewPage />,
+      },
+      {
+        title: "Residents & Lots",
+        url: "residents-lots",
+        icon: Users,
+        showChevron: true,
+        element: <UserManagementPage />,
+      },
+      {
+        title: "Visitors",
+        url: "visitors",
+        icon: Car,
+        showChevron: true,
+        element: (
+          <ModulePlaceholderPage
+            title="Visitors"
+            description="Manage visitor passes, guest vehicle logs, and fast-track access."
+          />
+        ),
+      },
+      {
+        title: "Security & Incidents",
+        url: "security-incidents",
+        icon: Shield,
+        showChevron: true,
+        element: (
+          <ModulePlaceholderPage
+            title="Security & Incidents"
+            description="Monitor real-time security alerts, guard patrols, and incident reports."
+          />
+        ),
+      },
+      {
+        title: "Maintenance",
+        url: "maintenance",
+        icon: Wrench,
+        showChevron: true,
+        items: [
+          {
+            title: "Work Order Requests",
+            url: "maintenance/work-orders",
+            element: (
+              <ModulePlaceholderPage
+                title="Work Order Requests"
+                description="Review maintenance tickets, dispatch contractors, and track repair status."
+              />
+            ),
+          },
+          {
+            title: "Contractor Vendors",
+            url: "maintenance/contractor-vendors",
+            element: (
+              <ModulePlaceholderPage
+                title="Contractor Vendors"
+                description="Directory of certified vendors, compliance records, and active bids."
+              />
+            ),
+          },
+          {
+            title: "SLA / Performance",
+            url: "maintenance/sla-performance",
+            element: (
+              <ModulePlaceholderPage
+                title="SLA / Performance"
+                description="Track ticket resolution time, vendor SLAs, and resident satisfaction."
+              />
+            ),
+          },
+        ],
+      },
+      {
+        title: "Amenities",
+        url: "amenities",
+        icon: Calendar,
+        showChevron: true,
+        element: (
+          <ModulePlaceholderPage
+            title="Amenities"
+            description="Schedule clubhouse, swimming pool, tennis courts, and facility reservations."
+          />
+        ),
+      },
+      {
+        title: "Finance",
+        url: "finance",
+        icon: DollarSign,
+        showChevron: true,
+        element: (
+          <ModulePlaceholderPage
+            title="Finance"
+            description="Manage HOA dues, billing invoices, vendor disbursements, and financial reports."
+          />
+        ),
+      },
+      {
+        title: "Payroll & HR",
+        url: "payroll-hr",
+        icon: Briefcase,
+        showChevron: true,
+        element: (
+          <ModulePlaceholderPage
+            title="Payroll & HR"
+            description="Manage on-site staff, guard shifts, payroll runs, and staff certifications."
+          />
+        ),
+      },
+      {
+        title: "Governance",
+        url: "governance",
+        icon: Vote,
+        showChevron: true,
+        element: (
+          <ModulePlaceholderPage
+            title="Governance"
+            description="Community board voting, resolutions, AGM minutes, and digital ballot boxes."
+          />
+        ),
+      },
+      {
+        title: "Settings",
+        url: "settings",
+        icon: Settings,
+        showChevron: true,
+        element: (
+          <ModulePlaceholderPage
+            title="Settings"
+            description="Tenant configurations, estate preferences, role permissions, and integrations."
+          />
+        ),
+      },
+      // Keep user-management route for backwards compatibility
+      {
+        title: "User Management",
+        url: "user-management",
+        element: <UserManagementPage />,
+      },
+    ],
+  },
+];
