@@ -41,6 +41,11 @@ interface ReusableTableProps<T> {
     total?: number;
     onRowClick?: (row: T) => void;
     scroll?: boolean;
+    containerClassName?: string;
+    tableClassName?: string;
+    headerClassName?: string;
+    headerRowClassName?: string;
+    rowClassName?: string;
 }
 
 const ReusableTable = <T,>({
@@ -54,7 +59,12 @@ const ReusableTable = <T,>({
     limit = 10,
     total = 0,
     onRowClick,
-    scroll = true
+    scroll = true,
+    containerClassName,
+    tableClassName,
+    headerClassName,
+    headerRowClassName,
+    rowClassName,
 }: ReusableTableProps<T>) => {
     // Helper function to format width
     const formatWidth = (width: string | number | undefined) => {
@@ -63,27 +73,26 @@ const ReusableTable = <T,>({
     };
 
     return (
-        <div className={cn(pagination && 'pb-5')}>
+        <div className={cn(pagination && 'pb-5', containerClassName)}>
             <div className={cn(
                 'overflow-x-auto',
                 scroll ? 'lg:overflow-x-auto' : 'lg:overflow-x-visible'
             )}>
-                <Table className={cn(' rounded-2xl! w-full', { 'min-w-max': scroll })}>
+                <Table className={cn(' rounded-2xl! w-full', { 'min-w-max': scroll }, tableClassName)}>
                     {caption && <TableCaption>{caption}</TableCaption>}
 
-                    <TableHeader className='rounded-2xl! bg-[#F5F5F5]'>
-                        <TableRow>
+                    <TableHeader className={cn('rounded-2xl!', headerClassName || 'bg-[#F5F5F5]')}>
+                        <TableRow className={headerRowClassName}>
                             {columns.map((column, index) => (
                                 <TableHead
                                     key={index}
-                                    className={cn("text-xl font-bold px-5 py-4", column.headerClassName)}
+                                    className={cn("text-base font-bold px-5 py-4", column.headerClassName)}
                                     style={{
                                         width: formatWidth(column.width),
                                         minWidth: formatWidth(column.width) || (scroll ? '150px' : "auto"),
                                         maxWidth: formatWidth(column.width),
                                         position: column.fixed ? 'sticky' : 'static',
                                         left: column.fixed ? 0 : 'auto',
-                                        backgroundColor: column.fixed ? '#F5F5F5' : undefined,
                                         zIndex: column.fixed ? 10 : undefined,
                                     }}
                                 >
@@ -108,7 +117,7 @@ const ReusableTable = <T,>({
                                 <TableRow
                                     key={rowIndex}
                                     onClick={() => onRowClick?.(row)}
-                                    className={onRowClick ? 'cursor-pointer' : ''}
+                                    className={cn(onRowClick ? 'cursor-pointer' : '', rowClassName)}
                                 >
                                     {columns.map((column, colIndex) => (
                                         <TableCell

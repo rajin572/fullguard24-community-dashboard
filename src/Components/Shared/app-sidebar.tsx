@@ -18,10 +18,11 @@ export function AppSidebar() {
 
   const userData: IJwtPayload = liveUser ?? {
     userId: "1",
-    fullName: "Laura García",
-    email: "laura.garcia@purepool.com",
+    fullName: "Community Super Admin",
+    email: "admin@fullguard24.com",
     role: "Admin",
-    phone: "1234567890",
+    phone: "+1 876 555-0100",
+    profileImage: null,
   };
 
   return (

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { ChevronRight } from "lucide-react";
 import {
   Collapsible,
@@ -149,10 +149,18 @@ function SidebarMenuCollapsible({
 }) {
   const { setOpenMobile } = useSidebar();
   const isParentActive = checkIsActive(href, item, true);
-  // Keep Maintenance open by default as shown in the design image
+  // Keep Residents & Lots and Maintenance open by default as shown in the design image
   const [open, setOpen] = useState(
-    item.title === "Maintenance" || isParentActive
+    item.title === "Residents & Lots" ||
+    item.title === "Maintenance" ||
+    isParentActive
   );
+
+  useEffect(() => {
+    if (isParentActive) {
+      setOpen(true);
+    }
+  }, [isParentActive]);
 
   return (
     <Collapsible
@@ -309,7 +317,7 @@ function checkIsActive(
   item: NavItem | NavSubItem,
   isParent = false
 ): boolean {
-  if (!item.url && !item.items) return false;
+  if (!item.url && !("items" in item)) return false;
 
   const cleanHref = href.split("?")[0].replace(/\/+$/, "");
 
@@ -325,8 +333,15 @@ function checkIsActive(
     return true;
   }
 
-  if (item.items && item.items.length > 0) {
-    return item.items.some((sub) => {
+  if (
+    cleanHref === "/admin/residents-lots" &&
+    (item as NavSubItem).title === "Lot Register"
+  ) {
+    return true;
+  }
+
+  if ("items" in item && item.items && item.items.length > 0) {
+    return (item.items as NavSubItem[]).some((sub) => {
       const subUrl =
         typeof sub.url === "string"
           ? (sub.url.startsWith("/") ? sub.url : "/admin/" + sub.url).replace(

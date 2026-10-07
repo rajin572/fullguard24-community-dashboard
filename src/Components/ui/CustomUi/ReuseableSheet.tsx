@@ -8,17 +8,23 @@ import {
     SheetTitle,
     SheetTrigger,
 } from "../sheet";
+import { cn } from "@/lib/utils";
 
 interface ReusableSheetProps {
     open?: boolean;
     onOpenChange?: (open: boolean) => void;
     trigger?: React.ReactNode;
-    title: string;
-    description?: string;
+    title: React.ReactNode;
+    description?: React.ReactNode;
     children: React.ReactNode;
     footer?: React.ReactNode;
     side?: "right" | "left" | "top" | "bottom";
     width?: string;
+    className?: string;
+    headerClassName?: string;
+    contentClassName?: string;
+    footerClassName?: string;
+    titleClassName?: string;
 }
 
 function ReusableSheet({
@@ -31,14 +37,19 @@ function ReusableSheet({
     footer,
     side = "right",
     width = "sm:max-w-md",
+    className,
+    headerClassName,
+    contentClassName,
+    footerClassName,
+    titleClassName,
 }: ReusableSheetProps) {
     return (
         <Sheet open={open} onOpenChange={onOpenChange}>
             {trigger && <SheetTrigger asChild>{trigger}</SheetTrigger>}
 
-            <SheetContent side={side} className={`${width} flex flex-col p-0`}>
-                <SheetHeader className="px-6 pt-6 pb-4 border-b border-border">
-                    <SheetTitle className="text-lg sm:text-xl lg:text-2xl font-bold text-secondary-color!">
+            <SheetContent side={side} className={cn(width, "flex flex-col p-0", className)}>
+                <SheetHeader className={cn("px-6 pt-6 pb-4 border-b border-border", headerClassName)}>
+                    <SheetTitle className={cn("text-lg sm:text-xl lg:text-2xl font-bold", titleClassName)}>
                         {title}
                     </SheetTitle>
                     {description && (
@@ -46,12 +57,12 @@ function ReusableSheet({
                     )}
                 </SheetHeader>
 
-                <div className="flex-1 overflow-y-auto px-6 py-5">
+                <div className={cn("flex-1 overflow-y-auto px-6 py-5", contentClassName)}>
                     {children}
                 </div>
 
                 {footer && (
-                    <SheetFooter className="px-6 pb-6 pt-2 border-t border-border">
+                    <SheetFooter className={cn("px-6 pb-6 pt-2 border-t border-border", footerClassName)}>
                         {footer}
                     </SheetFooter>
                 )}

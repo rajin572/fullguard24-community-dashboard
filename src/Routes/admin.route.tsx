@@ -1,6 +1,7 @@
 import UserManagementPage from "@/pages/UserManagement/UserManagementPage";
 import OverviewPage from "@/pages/Overview/Overview";
 import ModulePlaceholderPage from "@/pages/ModulePlaceholder/ModulePlaceholderPage";
+import LotRegisterPage from "@/pages/ResidentsLots/LotRegisterPage";
 
 import {
   LayoutGrid,
@@ -32,7 +33,29 @@ export const adminRoutes: NavGroup[] = [
         url: "residents-lots",
         icon: Users,
         showChevron: true,
-        element: <UserManagementPage />,
+        element: <LotRegisterPage />,
+        items: [
+          {
+            title: "Lot Register",
+            url: "residents-lots/lot-register",
+            element: <LotRegisterPage />,
+          },
+          {
+            title: "Residents / Households",
+            url: "residents-lots/residents",
+            element: <UserManagementPage />,
+          },
+          {
+            title: "Verification Requests",
+            url: "residents-lots/verifications",
+            element: (
+              <ModulePlaceholderPage
+                title="Verification Requests"
+                description="Review pending resident onboarding and deed/lease verification documents."
+              />
+            ),
+          },
+        ],
       },
       {
         title: "Visitors",

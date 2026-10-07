@@ -12,6 +12,7 @@ export const tagTypes = {
   adminTeam: "AdminTeam",
   legalDocuments: "LegalDocuments",
   settings: "Settings",
+  lot: "Lot",
 };
 
 export const tagTypesList = [
@@ -28,4 +29,5 @@ export const tagTypesList = [
   tagTypes.adminTeam,
   tagTypes.legalDocuments,
   tagTypes.settings,
+  tagTypes.lot,
 ];
