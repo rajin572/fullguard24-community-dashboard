@@ -10,6 +10,7 @@ import MaintenancePage from "@/pages/Maintenance/MaintenancePage";
 import AmenitiesPage from "@/pages/Amenities/AmenitiesPage";
 import FinancePage from "@/pages/Finance/FinancePage";
 import GovernancePage from "@/pages/Governance/GovernancePage";
+import SettingsPage from "@/pages/Settings/SettingsPage";
 
 import {
   LayoutGrid,
@@ -241,12 +242,29 @@ export const adminRoutes: NavGroup[] = [
         url: "settings",
         icon: Settings,
         showChevron: true,
-        element: (
-          <ModulePlaceholderPage
-            title="Settings"
-            description="Tenant configurations, estate preferences, role permissions, and integrations."
-          />
-        ),
+        element: <SettingsPage />,
+        items: [
+          {
+            title: "Community Settings",
+            url: "settings/community",
+            element: <SettingsPage initialTab="community" />,
+          },
+          {
+            title: "Users & Roles",
+            url: "settings/users",
+            element: <SettingsPage initialTab="users" />,
+          },
+          {
+            title: "Permission Matrix UI",
+            url: "settings/permissions",
+            element: <SettingsPage initialTab="permissions" />,
+          },
+          {
+            title: "Audit / Activity Log",
+            url: "settings/audit",
+            element: <SettingsPage initialTab="audit" />,
+          },
+        ],
       },
       // Keep user-management route for backwards compatibility
       {

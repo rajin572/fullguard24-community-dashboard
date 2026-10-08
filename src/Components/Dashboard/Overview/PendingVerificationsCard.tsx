@@ -1,59 +1,57 @@
-import { AlertCircle } from "lucide-react";
-import { Button } from "@/Components/ui/button";
-import { Avatar, AvatarFallback } from "@/Components/ui/avatar";
-import { IPendingVerification } from "@/types";
-import { getAvatar } from "@/utils/getAvatar";
+import { Link } from "react-router-dom";
+import { ArrowUpRight } from "lucide-react";
+import Tag from "@/Components/ui/CustomUi/ReuseTag";
+import { IPendingResidentVerification } from "@/types";
+import { ATTENTION_ROUTES } from "./overviewConstants";
+import VerificationQueueRow from "./VerificationQueueRow";
 
 interface PendingVerificationsCardProps {
-  verifications: IPendingVerification[];
-  onViewAll: () => void;
-  onReview: (verification: IPendingVerification) => void;
+  verifications: IPendingResidentVerification[];
+  total: number;
+  onApprove: (verification: IPendingResidentVerification) => void;
 }
 
-const PendingVerificationsCard = ({ verifications, onViewAll, onReview }: PendingVerificationsCardProps) => {
-  return (
-    <div className="bg-amber-50 rounded-xl border border-amber-200 p-5">
-      <div className="flex items-start justify-between gap-4 mb-4">
-        <div className="flex items-start gap-2">
-          <AlertCircle className="size-5 text-amber-600 shrink-0 mt-0.5" />
-          <div>
-            <p className="text-sm font-semibold text-base-color">Pending Verifications ({verifications.length})</p>
-            <p className="text-xs text-secondbase-color mt-0.5">Owner documents requiring immediate attention</p>
-          </div>
-        </div>
-        <Button variant="outline" size="sm" onClick={onViewAll}>
-          View All
-        </Button>
+const PendingVerificationsCard: React.FC<PendingVerificationsCardProps> = ({
+  verifications,
+  total,
+  onApprove,
+}) => (
+  <section className="rounded-2xl border border-white/10 bg-[#0c1322] p-5 shadow-sm">
+    <header className="flex items-center justify-between gap-3 border-b border-white/10 pb-4">
+      <div className="flex items-center gap-3">
+        <span className="size-2.5 rounded-full bg-amber-400" aria-hidden="true" />
+        <h2 className="text-base font-semibold text-white">
+          Pending Resident Verifications Queue
+        </h2>
+        <Tag className="rounded-full border border-amber-500/50 bg-amber-500/15 px-2.5 py-0.5 text-[10px] font-semibold text-amber-400">
+          {`${total} Waiting`}
+        </Tag>
       </div>
+      <Link
+        to={ATTENTION_ROUTES.VERIFICATIONS}
+        className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-blue-400 hover:text-blue-300"
+      >
+        Full Directory
+        <ArrowUpRight className="size-3" />
+      </Link>
+    </header>
 
-      <div className="flex flex-col gap-2">
-        {verifications.map((verification) => (
-          <div
-            key={verification._id}
-            className="flex items-center justify-between gap-3 rounded-lg bg-white p-3"
-          >
-            <div className="flex items-center gap-3 min-w-0">
-              <Avatar className="size-9 shrink-0">
-                <AvatarFallback className="bg-secondary-color text-white font-semibold text-xs">
-                  {getAvatar(verification.ownerName)}
-                </AvatarFallback>
-              </Avatar>
-              <div className="min-w-0">
-                <p className="text-sm font-medium text-base-color truncate">{verification.ownerName}</p>
-                <p className="text-xs text-secondbase-color truncate">{verification.documentType}</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-3 shrink-0">
-              <span className="text-xs text-secondbase-color">{verification.submittedLabel}</span>
-              <Button variant="secondary" size="sm" onClick={() => onReview(verification)}>
-                Review
-              </Button>
-            </div>
-          </div>
-        ))}
+    {verifications.length === 0 ? (
+      <div className="py-10 text-center text-sm text-secondbase-color">
+        No pending verifications.
       </div>
-    </div>
-  );
-};
+    ) : (
+      <ul className="divide-y divide-white/10">
+        {verifications.map((verification) => (
+          <VerificationQueueRow
+            key={verification._id}
+            verification={verification}
+            onApprove={onApprove}
+          />
+        ))}
+      </ul>
+    )}
+  </section>
+);
 
 export default PendingVerificationsCard;

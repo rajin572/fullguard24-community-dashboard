@@ -1,14 +1,14 @@
-import React, { useState } from "react";
-import ActiveUtilityBanner from "./ActiveUtilityBanner";
-import CommunityNoticesHeader from "./CommunityNoticesHeader";
-import NoticeCard from "./NoticeCard";
-import ComposeNoticeModal from "./ComposeNoticeModal";
+import { useState } from "react";
 import ConfirmModal from "@/Components/ui/CustomUi/Modal/ConfirmModal";
-import { ICommunityNotice, IActiveUtilityNotice } from "@/types";
+import { ICommunityNotice } from "@/types";
 import {
   DUMMY_ACTIVE_UTILITY_NOTICE,
   DUMMY_COMMUNITY_NOTICES,
 } from "../governanceDummyData";
+import ActiveUtilityBanner from "./ActiveUtilityBanner";
+import CommunityNoticesHeader from "./CommunityNoticesHeader";
+import NoticeList from "./NoticeList";
+import ComposeNoticeModal from "./ComposeNoticeModal";
 // import {
 //   useGetCommunityNoticesQuery,
 //   useGetActiveUtilityNoticeQuery,
@@ -18,109 +18,72 @@ import {
 // import { tryCatchWrapper } from "@/utils/tryCatchWrapper";
 
 const CommunityNoticesView: React.FC = () => {
-  // Modal states
   const [isComposeOpen, setIsComposeOpen] = useState(false);
   const [resendNotice, setResendNotice] = useState<ICommunityNotice | null>(null);
-  const [isResendConfirmOpen, setIsResendConfirmOpen] = useState(false);
 
-  // Active utility banner dismissal state
-  const [utilityNotice, setUtilityNotice] = useState<IActiveUtilityNotice | null>(
-    DUMMY_ACTIVE_UTILITY_NOTICE
-  );
-
-  // Real API hooks (commented out per AGENTS.md §2.8)
-  /*
-  const { data: noticesData, isFetching: isFetchingNotices } =
-    useGetCommunityNoticesQuery();
-  const { data: activeUtilityData } = useGetActiveUtilityNoticeQuery();
-  const [dismissUtilityMutation] = useDismissUtilityNoticeMutation();
-  const [resendAlertMutation] = useResendPushAlertMutation();
-
-  const handleRealDismiss = async () => {
-    if (!utilityNotice) return;
-    const res = await tryCatchWrapper(
-      dismissUtilityMutation,
-      { params: { id: utilityNotice._id } },
-      {
-        toastLoadingMessage: "Dismissing utility banner...",
-        toastSuccessMessage: "Banner dismissed",
-      }
-    );
-    if (res?.success) {
-      setUtilityNotice(null);
-    }
-  };
-
-  const handleRealResend = async () => {
-    if (!resendNotice) return;
-    const res = await tryCatchWrapper(
-      resendAlertMutation,
-      { params: { id: resendNotice._id } },
-      {
-        toastLoadingMessage: "Broadcasting push alert...",
-        toastSuccessMessage: `Push alert resent to ${resendNotice.targetDescription}`,
-      }
-    );
-    if (res?.success) {
-      setIsResendConfirmOpen(false);
-      setResendNotice(null);
-    }
-  };
-  */
-
-  // TODO: wire to useGetCommunityNoticesQuery once the endpoint exists.
+  // TODO: wire to useGetCommunityNoticesQuery / useGetActiveUtilityNoticeQuery once the endpoints exist.
+  // const { data: noticesData, isFetching } = useGetCommunityNoticesQuery(undefined, {
+  //   refetchOnMountOrArgChange: true,
+  // });
+  // const { data: utilityData } = useGetActiveUtilityNoticeQuery();
+  // const notices = noticesData?.data?.data ?? [];
+  // const utilityNotice = utilityData?.data ?? null;
+  const isFetching = false;
   const notices = DUMMY_COMMUNITY_NOTICES;
+  const utilityNotice = DUMMY_ACTIVE_UTILITY_NOTICE;
 
-  const handleDismissBanner = () => {
-    setUtilityNotice(null);
-  };
+  // TODO: wire to useDismissUtilityNoticeMutation once the endpoint exists.
+  // const [dismissUtilityNotice] = useDismissUtilityNoticeMutation();
+  //
+  // const handleDismissBanner = async () => {
+  //   if (!utilityNotice) return;
+  //   await tryCatchWrapper(
+  //     dismissUtilityNotice,
+  //     { params: { id: utilityNotice._id } },
+  //     {
+  //       toastLoadingMessage: "Dismissing banner...",
+  //       toastSuccessMessage: "Banner dismissed",
+  //     }
+  //   );
+  // };
+  const handleDismissBanner = () => {};
 
-  const handleOpenResendConfirm = (notice: ICommunityNotice) => {
-    setResendNotice(notice);
-    setIsResendConfirmOpen(true);
-  };
-
-  const handleConfirmResend = () => {
-    setIsResendConfirmOpen(false);
-    setResendNotice(null);
-  };
+  // TODO: wire to useResendPushAlertMutation once the endpoint exists.
+  // const [resendPushAlert] = useResendPushAlertMutation();
+  //
+  // const handleConfirmResend = async (notice: ICommunityNotice) => {
+  //   const res = await tryCatchWrapper(
+  //     resendPushAlert,
+  //     { params: { id: notice._id } },
+  //     {
+  //       toastLoadingMessage: "Broadcasting push alert...",
+  //       toastSuccessMessage: `Push alert resent to ${notice.targetDescription}`,
+  //     }
+  //   );
+  //   if (res?.success) {
+  //     setResendNotice(null);
+  //   }
+  // };
+  const handleConfirmResend = () => setResendNotice(null);
 
   return (
     <div className="space-y-4">
-      {/* Active Utility Banner (e.g. JPS Maintenance) */}
-      <ActiveUtilityBanner
-        notice={utilityNotice}
-        onDismiss={handleDismissBanner}
-      />
+      <ActiveUtilityBanner notice={utilityNotice} onDismiss={handleDismissBanner} />
 
-      {/* Action Header */}
       <CommunityNoticesHeader onCompose={() => setIsComposeOpen(true)} />
 
-      {/* Community Notices Feed Cards */}
-      <div className="space-y-4">
-        {notices.map((notice) => (
-          <NoticeCard
-            key={notice._id}
-            notice={notice}
-            onResendAlert={handleOpenResendConfirm}
-          />
-        ))}
-      </div>
-
-      {/* Compose / Dispatch Modal */}
-      <ComposeNoticeModal
-        open={isComposeOpen}
-        onOpenChange={setIsComposeOpen}
+      <NoticeList
+        notices={notices}
+        isFetching={isFetching}
+        onResendAlert={setResendNotice}
       />
 
-      {/* Confirm Resend Push Alert Modal */}
+      <ComposeNoticeModal open={isComposeOpen} onOpenChange={setIsComposeOpen} />
+
       <ConfirmModal<ICommunityNotice>
-        open={isResendConfirmOpen}
-        onCancel={() => {
-          setIsResendConfirmOpen(false);
-          setResendNotice(null);
-        }}
-        currentRecord={resendNotice || ({} as ICommunityNotice)}
+        open={resendNotice !== null}
+        onCancel={() => setResendNotice(null)}
+        currentRecord={resendNotice}
         onConfirm={handleConfirmResend}
         title="Resend Community Push Alert"
         description={`Are you sure you want to re-broadcast "${resendNotice?.headline}" to ${resendNotice?.targetDescription}? Push notifications and SMS alerts will be sent immediately.`}

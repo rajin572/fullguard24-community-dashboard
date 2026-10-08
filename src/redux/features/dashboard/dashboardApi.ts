@@ -1,4 +1,7 @@
-import { IGetDashboardOverviewResponse } from "@/types";
+import {
+  IGetDashboardOverviewResponse,
+  IGetOperationalAlertsResponse,
+} from "@/types";
 import { baseApi } from "../../api/baseApi";
 import { tagTypes } from "../../tagTypes";
 
@@ -11,44 +14,17 @@ const dashboardApi = baseApi.injectEndpoints({
       }),
       providesTags: [tagTypes.dashboard],
     }),
-    approveVerification: builder.mutation<unknown, { params: { id: string } }>({
-      query: (req) => ({
-        url: `/admin/dashboard/verifications/${req.params.id}/approve`,
-        method: "PATCH",
+
+    getOperationalAlerts: builder.query<IGetOperationalAlertsResponse, void>({
+      query: () => ({
+        url: "/admin/dashboard/alerts",
+        method: "GET",
       }),
-      invalidatesTags: [tagTypes.dashboard],
-    }),
-    rejectVerification: builder.mutation<unknown, { params: { id: string }; body: { reason?: string } }>({
-      query: (req) => ({
-        url: `/admin/dashboard/verifications/${req.params.id}/reject`,
-        method: "PATCH",
-        body: req.body,
-      }),
-      invalidatesTags: [tagTypes.dashboard],
-    }),
-    confirmBooking: builder.mutation<unknown, { params: { id: string } }>({
-      query: (req) => ({
-        url: `/admin/dashboard/bookings/${req.params.id}/confirm`,
-        method: "PATCH",
-      }),
-      invalidatesTags: [tagTypes.dashboard],
-    }),
-    cancelBooking: builder.mutation<unknown, { params: { id: string } }>({
-      query: (req) => ({
-        url: `/admin/dashboard/bookings/${req.params.id}/cancel`,
-        method: "PATCH",
-      }),
-      invalidatesTags: [tagTypes.dashboard],
+      providesTags: [tagTypes.dashboard],
     }),
   }),
 });
 
-export const {
-  useGetDashboardOverviewQuery,
-  useApproveVerificationMutation,
-  useRejectVerificationMutation,
-  useConfirmBookingMutation,
-  useCancelBookingMutation,
-} = dashboardApi;
+export const { useGetDashboardOverviewQuery, useGetOperationalAlertsQuery } = dashboardApi;
 
 export default dashboardApi;

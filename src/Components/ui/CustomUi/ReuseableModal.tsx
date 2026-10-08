@@ -26,6 +26,8 @@ interface ReusableModalProps {
     closeButtonText?: string;
     className?: string;
     headerClassName?: string;
+    titleClassName?: string;
+    closeButtonClassName?: string;
     bodyClassName?: string;
     footerClassName?: string;
 }
@@ -43,6 +45,8 @@ function ReusableModal({
     closeButtonText = "Cancel",
     className,
     headerClassName,
+    titleClassName,
+    closeButtonClassName,
     bodyClassName,
     footerClassName,
 }: ReusableModalProps) {
@@ -50,9 +54,12 @@ function ReusableModal({
         <Dialog open={open} onOpenChange={onOpenChange}>
             {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
 
-            <DialogContent className={cn(maxWidth, "max-h-[88vh] flex flex-col overflow-hidden", className)}>
+            <DialogContent
+                className={cn(maxWidth, "max-h-[88vh] flex flex-col overflow-hidden", className)}
+                closeButtonClassName={closeButtonClassName}
+            >
                 <DialogHeader className={headerClassName}>
-                    <DialogTitle className='text-lg sm:text-xl lg:text-2xl font-bold'>{title}</DialogTitle>
+                    <DialogTitle className={cn('text-lg sm:text-xl lg:text-2xl font-bold', titleClassName)}>{title}</DialogTitle>
                     {description && <DialogDescription>{description}</DialogDescription>}
                 </DialogHeader>
 

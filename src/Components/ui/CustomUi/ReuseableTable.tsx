@@ -170,16 +170,16 @@ const ReusableTable = <T,>({
                 </Table>
             </div>
 
-            <div className='w-full mt-16 ml-auto'>
-                {
-                    pagination && <ReusablePagination
+            {pagination && (
+                <div className='w-full mt-16 ml-auto'>
+                    <ReusablePagination
                         currentPage={currentPage}
                         setCurrentPage={setCurrentPage}
                         limit={limit}
                         total={total}
                     />
-                }
-            </div>
+                </div>
+            )}
         </div>
     );
 }

@@ -117,4 +117,5 @@ const tryCatchWrapper = async (
   }
 };
 
+export { tryCatchWrapper };
 export default tryCatchWrapper;

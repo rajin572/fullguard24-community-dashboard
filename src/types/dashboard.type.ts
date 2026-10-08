@@ -1,77 +1,76 @@
-export interface IDashboardStats {
-  totalRevenue: number;
-  totalBookings: number;
-  activeUsers: number;
-  totalListings: number;
-}
+export type OverviewTone = "amber" | "green" | "blue" | "purple" | "red";
 
-export interface IRevenueBookingsTrendPoint {
-  month: string;
-  Revenue: number;
-}
+export type AttentionKind =
+  | "VERIFICATIONS"
+  | "BANK_RECONCILIATION"
+  | "VISITOR_EXCEPTIONS"
+  | "AMENITY_BOOKINGS"
+  | "ELECTION"
+  | "SOS";
 
-export interface ITransportDistributionItem {
-  category: string;
-  percentage: number;
-}
-
-export type VerificationFileStatus = "completed" | "pending";
-
-export interface IPendingVerificationFile {
-  name: string;
-  status: VerificationFileStatus;
-}
-
-export interface IPendingVerification {
+export interface IAttentionItem {
   _id: string;
-  ownerName: string;
-  documentType: string;
-  submittedLabel: string;
-  files: IPendingVerificationFile[];
+  kind: AttentionKind;
+  title: string;
+  subtitle: string;
+  tone: OverviewTone;
 }
 
-export type DashboardBookingStatus = "confirmed" | "pending" | "completed" | "cancelled";
-export type TransportType = "Boat" | "Air" | "Land";
-
-export interface IBookingTimelineEvent {
-  label: string;
-  dateLabel: string;
+export interface IDashboardPersona {
+  initials: string;
+  roleLabel: string;
+  description: string;
 }
 
-export interface IRecentBooking {
+export interface IDashboardMetrics {
+  residences: {
+    occupied: number;
+    total: number;
+    residents: number;
+  };
+  gateTraffic: {
+    entries: number;
+    exits: number;
+    activeGuardPosts: number;
+  };
+  dues: {
+    collectedAmount: number;
+    currency: string;
+    targetPercent: number;
+    arrearsAmount: number;
+  };
+  facilities: {
+    openWorkOrders: number;
+    highPriority: number;
+    contractorsOnCall: number;
+  };
+}
+
+export type ResidentType = "Homeowner" | "Tenant";
+
+export interface IPendingResidentVerification {
   _id: string;
-  bookingCode: string;
-  customerName: string;
-  customerEmail: string;
-  listingTitle: string;
-  transportType: TransportType;
-  featured: boolean;
-  amount: number;
-  status: DashboardBookingStatus;
-  bookingDate: string;
-  bookedDaysAgoLabel: string;
-  duration: string;
-  guests: number;
-  basePrice: number;
-  timeline: IBookingTimelineEvent[];
+  fullName: string;
+  lot: string;
+  residentType: ResidentType;
+  address: string;
+  appliedAt: string;
+  documentsCount: number;
 }
 
-export interface ITopListing {
-  _id: string;
-  rank: number;
-  name: string;
-  bookings: number;
-  revenue: number;
-  rating: number;
+export interface IGovernanceSnapshot {
+  electionTitle: string;
+  phaseLabel: string;
+  turnoutPercent: number;
 }
 
 export interface IDashboardOverviewData {
-  stats: IDashboardStats;
-  revenueBookingsTrend: IRevenueBookingsTrendPoint[];
-  transportDistribution: ITransportDistributionItem[];
-  pendingVerifications: IPendingVerification[];
-  recentBookings: IRecentBooking[];
-  topListings: ITopListing[];
+  persona: IDashboardPersona;
+  attentionItems: IAttentionItem[];
+  metrics: IDashboardMetrics;
+  pendingVerificationsTotal: number;
+  pendingVerifications: IPendingResidentVerification[];
+  governance: IGovernanceSnapshot | null;
 }
 
 export interface IGetDashboardOverviewResponse {
@@ -79,4 +78,23 @@ export interface IGetDashboardOverviewResponse {
   statusCode: number;
   message: string;
   data: IDashboardOverviewData;
+}
+
+export interface IOperationalAlert {
+  _id: string;
+  kind: AttentionKind;
+  title: string;
+  description: string;
+  tone: OverviewTone;
+}
+
+export interface IGetOperationalAlertsResponse {
+  success: boolean;
+  statusCode: number;
+  message: string;
+  data: {
+    estateName: string;
+    statusMessage: string;
+    alerts: IOperationalAlert[];
+  };
 }

@@ -18,7 +18,7 @@ export const DUMMY_COMMUNITY_NOTICES: ICommunityNotice[] = [
     category: "Operations",
     content:
       "Jamaica Public Service (JPS) has scheduled grid maintenance on Tuesday, Aug 25, from 9:00 AM to 3:00 PM affecting Greater Portmore and Phoenix Park. GeminiSecure backup battery arrays and solar gate backups will operate normally. Guardhouse intercoms remain 100% active.",
-    date: "Aug 23, 2026",
+    date: "2026-08-23",
     issuedBy: "Community Executive Committee (Estate Management)",
     senderRole: "Estate Management",
     targetPhases: ["Phase 1", "Phase 2", "Phase 3"],
@@ -33,7 +33,7 @@ export const DUMMY_COMMUNITY_NOTICES: ICommunityNotice[] = [
     category: "Security",
     content:
       "In collaboration with Marksman Guard Services, nightly scheduled perimeter sweeps with infrared thermal monitoring will commence along the western green belt border starting Sept 1st. Please ensure household perimeter lights are functioning.",
-    date: "Aug 21, 2026",
+    date: "2026-08-21",
     issuedBy: "Security Directorate (Chief Security Liaison)",
     senderRole: "Security Directorate",
     targetPhases: ["Phase 1", "Phase 2", "Phase 3"],
