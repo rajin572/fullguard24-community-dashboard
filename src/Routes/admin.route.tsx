@@ -7,6 +7,7 @@ import VerificationRequestsPage from "@/pages/ResidentsLots/VerificationRequests
 import VisitorsPage from "@/pages/Visitors/VisitorsPage";
 import SecurityPage from "@/pages/Security/SecurityPage";
 import MaintenancePage from "@/pages/Maintenance/MaintenancePage";
+import AmenitiesPage from "@/pages/Amenities/AmenitiesPage";
 
 import {
   LayoutGrid,
@@ -134,12 +135,24 @@ export const adminRoutes: NavGroup[] = [
         url: "amenities",
         icon: Calendar,
         showChevron: true,
-        element: (
-          <ModulePlaceholderPage
-            title="Amenities"
-            description="Schedule clubhouse, swimming pool, tennis courts, and facility reservations."
-          />
-        ),
+        element: <AmenitiesPage initialTab="directory" />,
+        items: [
+          {
+            title: "Amenities Directory",
+            url: "amenities/directory",
+            element: <AmenitiesPage initialTab="directory" />,
+          },
+          {
+            title: "Bookings & Reservations",
+            url: "amenities/bookings",
+            element: <AmenitiesPage initialTab="bookings" />,
+          },
+          {
+            title: "Schedule & Calendar",
+            url: "amenities/schedule",
+            element: <AmenitiesPage initialTab="schedule" />,
+          },
+        ],
       },
       {
         title: "Finance",

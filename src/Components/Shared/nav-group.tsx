@@ -153,6 +153,7 @@ function SidebarMenuCollapsible({
   const [open, setOpen] = useState(
     item.title === "Residents & Lots" ||
     item.title === "Maintenance" ||
+    item.title === "Amenities" ||
     isParentActive
   );
 
