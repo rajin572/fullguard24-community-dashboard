@@ -1,22 +1,13 @@
 import React from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import * as z from "zod";
 import { Wrench } from "lucide-react";
 import ReuseableModal from "@/Components/ui/CustomUi/ReuseableModal";
 import ReuseableForm from "@/Components/ui/CustomUi/ReuseForm/ReuseableForm";
 import { FormInput } from "@/Components/ui/CustomUi/ReuseForm/Form";
+import { addVendorSchema, AddVendorFormValues } from "@/schemas/addVendor";
 // import { useCreateContractorVendorMutation } from "@/redux/features/maintenance/maintenanceApi";
 // import { tryCatchWrapper } from "@/utils/tryCatchWrapper";
-
-const addVendorSchema = z.object({
-  companyName: z.string().min(1, "Company name is required"),
-  serviceCategory: z.string().min(1, "Service category is required"),
-  contactPerson: z.string().min(1, "Contact person is required"),
-  phone: z.string().min(1, "Phone is required"),
-});
-
-type FormValues = z.infer<typeof addVendorSchema>;
 
 interface AddContractorModalProps {
   open: boolean;
@@ -29,7 +20,7 @@ const AddContractorModal: React.FC<AddContractorModalProps> = ({
   onOpenChange,
   onSuccess,
 }) => {
-  const form = useForm<FormValues>({
+  const form = useForm<AddVendorFormValues>({
     resolver: zodResolver(addVendorSchema),
     defaultValues: {
       companyName: "",
@@ -43,7 +34,7 @@ const AddContractorModal: React.FC<AddContractorModalProps> = ({
   /*
   const [createVendor, { isLoading }] = useCreateContractorVendorMutation();
 
-  const onSubmit = async (values: FormValues) => {
+  const onSubmit = async (values: AddVendorFormValues) => {
     const res = await tryCatchWrapper(
       createVendor,
       {
@@ -67,7 +58,7 @@ const AddContractorModal: React.FC<AddContractorModalProps> = ({
   };
   */
 
-  const onSubmit = (_values: FormValues) => {
+  const onSubmit = (_values: AddVendorFormValues) => {
     // Design phase fallback
     form.reset();
     onOpenChange(false);

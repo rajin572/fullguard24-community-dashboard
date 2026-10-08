@@ -1,7 +1,6 @@
 import React from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import * as z from "zod";
 import ReuseableModal from "@/Components/ui/CustomUi/ReuseableModal";
 import ReuseableForm from "@/Components/ui/CustomUi/ReuseForm/ReuseableForm";
 import {
@@ -11,18 +10,10 @@ import {
 } from "@/Components/ui/CustomUi/ReuseForm/Form";
 import { SelectItem } from "@/Components/ui/select";
 import { Button } from "@/Components/ui/button";
+import { createInvoiceSchema, CreateInvoiceFormValues } from "@/schemas/createInvoice";
 // import { useCreateInvoiceMutation } from "@/redux/features/finance/financeApi";
 // import { tryCatchWrapper } from "@/utils/tryCatchWrapper";
-
-const createInvoiceSchema = z.object({
-  targetLot: z.string().min(1, "Target lot is required"),
-  chargeType: z.string().min(1, "Charge type is required"),
-  amountJmd: z.string().min(1, "Amount is required"),
-  dueDate: z.string().min(1, "Due date is required"),
-  lineItemDescription: z.string().min(1, "Description is required"),
-});
-
-type FormValues = z.infer<typeof createInvoiceSchema>;
+// import { parseMoney } from "@/schemas/common";
 
 interface CreateInvoiceModalProps {
   open: boolean;
@@ -35,13 +26,13 @@ const CreateInvoiceModal: React.FC<CreateInvoiceModalProps> = ({
   onOpenChange,
   onSuccess,
 }) => {
-  const form = useForm<FormValues>({
+  const form = useForm<CreateInvoiceFormValues>({
     resolver: zodResolver(createInvoiceSchema),
     defaultValues: {
       targetLot: "Lot 277 - Unassigned Lot (Developer Held)",
       chargeType: "Monthly Dues",
       amountJmd: "15000",
-      dueDate: "2026-10-01",
+      dueDate: new Date(2026, 9, 1),
       lineItemDescription: "Standard Residential Community Monthly Assessment",
     },
   });
@@ -49,15 +40,15 @@ const CreateInvoiceModal: React.FC<CreateInvoiceModalProps> = ({
   // Real API integration stub (commented out per AGENTS.md §2.8)
   /*
   const [createInvoiceMutation] = useCreateInvoiceMutation();
-  const handleRealSubmit = async (values: FormValues) => {
+  const handleRealSubmit = async (values: CreateInvoiceFormValues) => {
     const res = await tryCatchWrapper(
       createInvoiceMutation,
       {
         body: {
           lot: values.targetLot,
           chargeCategory: values.chargeType,
-          amountJmd: Number(values.amountJmd),
-          dueDate: values.dueDate,
+          amountJmd: parseMoney(values.amountJmd),
+          dueDate: values.dueDate.toISOString(),
           lineItemDescription: values.lineItemDescription,
         },
       },
@@ -74,7 +65,7 @@ const CreateInvoiceModal: React.FC<CreateInvoiceModalProps> = ({
   };
   */
 
-  const onSubmit = (_values: FormValues) => {
+  const onSubmit = (_values: CreateInvoiceFormValues) => {
     // Design-only phase fallback
     form.reset();
     onOpenChange(false);

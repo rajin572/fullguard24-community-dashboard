@@ -3,8 +3,10 @@ import { useState } from "react";
 import OTPInput from "react-otp-input";
 import { Link, useNavigate } from "react-router-dom";
 import Cookies from "js-cookie";
+import { toast } from "sonner";
 import AuthLayout from "@/Components/Shared/AuthLayout";
 import { Button } from "@/Components/ui/button";
+import { OTP_LENGTH, otpSchema } from "@/schemas/otp";
 // import { useForgetOtpVerifyMutation, useResendForgetOTPMutation } from "@/redux/features/auth/authApi";
 // import tryCatchWrapper from "@/utils/tryCatchWrapper";
 
@@ -20,28 +22,32 @@ const OTPVerify = () => {
   // const [resendOtp] = useResendForgetOTPMutation();
 
   const handleOTPSubmit = async () => {
-    if (otp.length === 4) {
-      // const res = await tryCatchWrapper(
-      //   otpMatch,
-      //   { body: { otp: otp } },
-      //   { toastLoadingMessage: "Verifying OTP..." }
-      // );
-      // if (res?.statusCode === 200) {
-      //   Cookies.remove("fullguard_community_forgetToken");
-      //   Cookies.remove("fullguard_community_forgetEmail");
-      //   Cookies.set(
-      //     "fullguard_community_forgetOtpMatchToken",
-      //     res.data,
-      //     {
-      //       path: "/",
-      //       expires: 1,
-      //     }
-      //   );
-
-      setOtp("");
-      router("/update-password");
-      // }
+    const parsed = otpSchema.safeParse({ otp });
+    if (!parsed.success) {
+      toast.error(parsed.error.issues[0].message);
+      return;
     }
+
+    // const res = await tryCatchWrapper(
+    //   otpMatch,
+    //   { body: { otp: parsed.data.otp } },
+    //   { toastLoadingMessage: "Verifying OTP..." }
+    // );
+    // if (res?.statusCode === 200) {
+    //   Cookies.remove("fullguard_community_forgetToken");
+    //   Cookies.remove("fullguard_community_forgetEmail");
+    //   Cookies.set(
+    //     "fullguard_community_forgetOtpMatchToken",
+    //     res.data,
+    //     {
+    //       path: "/",
+    //       expires: 1,
+    //     }
+    //   );
+
+    setOtp("");
+    router("/update-password");
+    // }
   };
 
   const handleResendOtp = async () => {
@@ -60,10 +66,10 @@ const OTPVerify = () => {
     <AuthLayout
       subtitle="Reset your password"
       cardTitle="Enter OTP Code"
-      cardDescription="Enter the 4-digit code sent to your email"
+      cardDescription={`Enter the ${OTP_LENGTH}-digit code sent to your email`}
     >
       <div className="text-center">
-        <p className="text-sm text-gray-500">We sent a 4-digit code to:</p>
+        <p className="text-sm text-gray-500">We sent a {OTP_LENGTH}-digit code to:</p>
         <p className="text-sm font-bold text-base-color mt-1">{forgottenEmail}</p>
       </div>
 
@@ -74,7 +80,7 @@ const OTPVerify = () => {
             inputStyle="!w-[50px] h-[50px] sm:!w-[56px] sm:!h-[56px] text-lg !bg-primary-color border !border-base-color/30 rounded-lg !mr-2.5 last:!mr-0 !text-base-color"
             value={otp}
             onChange={setOtp}
-            numInputs={4}
+            numInputs={OTP_LENGTH}
             renderInput={(props) => <input {...props} required />}
           />
         </div>

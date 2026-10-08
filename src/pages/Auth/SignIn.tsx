@@ -12,17 +12,12 @@ import { useForm } from "react-hook-form";
 import { MdOutlineEmail, MdPassword } from "react-icons/md";
 import { Link, useNavigate } from "react-router-dom";
 // import { toast } from "sonner";
-import z from "zod";
-
-const signInSchema = z.object({
-    email: z.email("Invalid email address").min(1, "Email is required"),
-    password: z.string().min(1, "Password is required"),
-});
+import { signInSchema, SignInFormValues } from "@/schemas/signIn";
 
 const inputClassName = "bg-primary-color! border-base-color/30!";
 
 const SignIn = () => {
-    const form = useForm({
+    const form = useForm<SignInFormValues>({
         resolver: zodResolver(signInSchema),
         defaultValues: {
             email: "",
@@ -42,7 +37,7 @@ const SignIn = () => {
         }
     }, [router, userExist]);
 
-    const onFinish = async (_data: z.infer<typeof signInSchema>) => {
+    const onFinish = async (_data: SignInFormValues) => {
         // const res = await tryCatchWrapper(login, { body: _data }, { toastLoadingMessage: "Signing in..." });
         // if (res?.statusCode === 200 && res?.data?.user?.role === "admin") {
         //     Cookies.remove("fullguard_community_forgetToken");
@@ -71,7 +66,7 @@ const SignIn = () => {
             cardTitle="Welcome Back"
             cardDescription="Enter your credentials to access the admin dashboard"
         >
-            <form onSubmit={form.handleSubmit(onFinish)}>
+            <form noValidate onSubmit={form.handleSubmit(onFinish)}>
                 <FieldGroup>
                     <FormInput
                         prefix={<MdOutlineEmail size={18} />}

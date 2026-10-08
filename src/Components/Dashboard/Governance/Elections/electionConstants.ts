@@ -1,6 +1,6 @@
 import { ElectionStage } from "@/types";
 import { NominateCandidateFormValues } from "@/schemas/nominateCandidate";
-import { StartVotingFormValues } from "@/schemas/startVoting";
+import { StartVotingFormValues, VOTING_DURATIONS } from "@/schemas/startVoting";
 
 export const ELECTION_STAGE_OPTIONS: { value: ElectionStage; label: string }[] = [
   { value: "NOMINATIONS_OPEN", label: "Nominations Open" },
@@ -9,12 +9,7 @@ export const ELECTION_STAGE_OPTIONS: { value: ElectionStage; label: string }[] =
   { value: "CERTIFIED", label: "Certified" },
 ];
 
-export const VOTING_DURATION_OPTIONS = [
-  "24 Hours (1 Day - Express)",
-  "48 Hours (2 Days - Standard)",
-  "72 Hours (3 Days - Extended)",
-  "7 Days (1 Week - Extended)",
-] as const;
+export { VOTING_DURATIONS as VOTING_DURATION_OPTIONS } from "@/schemas/startVoting";
 
 export const QUORUM_MARKS = [
   { value: 25, label: "25% (Low)" },
@@ -27,7 +22,7 @@ export const getStartVotingDefaultValues = (
   requiredQuorumPercent: number
 ): StartVotingFormValues => ({
   title,
-  durationPreset: VOTING_DURATION_OPTIONS[1],
+  durationPreset: VOTING_DURATIONS[1],
   closeDate: new Date(2026, 9, 15),
   closeTime: new Date(2026, 9, 15, 18, 0),
   minimumQuorumPercent: requiredQuorumPercent,

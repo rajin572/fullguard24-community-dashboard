@@ -1,20 +1,13 @@
 import React from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import * as z from "zod";
 import ReuseableModal from "@/Components/ui/CustomUi/ReuseableModal";
 import ReuseableForm from "@/Components/ui/CustomUi/ReuseForm/ReuseableForm";
 import { FormInput, FormTextarea } from "@/Components/ui/CustomUi/ReuseForm/Form";
 import { Button } from "@/Components/ui/button";
+import { prepareReconciliationSchema, PrepareReconciliationFormValues } from "@/schemas/prepareReconciliation";
 // import { usePrepareBankReconciliationMutation } from "@/redux/features/finance/financeApi";
 // import { tryCatchWrapper } from "@/utils/tryCatchWrapper";
-
-const prepareReconciliationSchema = z.object({
-  period: z.string().min(1, "Reconciliation period is required"),
-  notes: z.string().min(1, "Audit ledger notes are required"),
-});
-
-type FormValues = z.infer<typeof prepareReconciliationSchema>;
 
 interface PrepareReconciliationModalProps {
   open: boolean;
@@ -27,7 +20,7 @@ const PrepareReconciliationModal: React.FC<PrepareReconciliationModalProps> = ({
   onOpenChange,
   onSuccess,
 }) => {
-  const form = useForm<FormValues>({
+  const form = useForm<PrepareReconciliationFormValues>({
     resolver: zodResolver(prepareReconciliationSchema),
     defaultValues: {
       period: "September 2026",
@@ -38,7 +31,7 @@ const PrepareReconciliationModal: React.FC<PrepareReconciliationModalProps> = ({
   // Real API integration stub (commented out per AGENTS.md §2.8)
   /*
   const [prepareMutation] = usePrepareBankReconciliationMutation();
-  const handleRealSubmit = async (values: FormValues) => {
+  const handleRealSubmit = async (values: PrepareReconciliationFormValues) => {
     const res = await tryCatchWrapper(
       prepareMutation,
       {
@@ -60,7 +53,7 @@ const PrepareReconciliationModal: React.FC<PrepareReconciliationModalProps> = ({
   };
   */
 
-  const onSubmit = (_values: FormValues) => {
+  const onSubmit = (_values: PrepareReconciliationFormValues) => {
     // Design-only phase fallback
     form.reset();
     onOpenChange(false);

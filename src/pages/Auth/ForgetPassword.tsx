@@ -13,16 +13,11 @@ import { useForm } from "react-hook-form";
 import { FaArrowLeftLong } from "react-icons/fa6";
 import { MdOutlineEmail } from "react-icons/md";
 import { Link, useNavigate } from "react-router-dom";
-import z from "zod";
-
-
-const forgetPassSchema = z.object({
-    email: z.email("Invalid email address").min(1, "Email is required"),
-});
+import { forgetPasswordSchema, ForgetPasswordFormValues } from "@/schemas/forgetPassword";
 
 const ForgotPassword = () => {
-    const form = useForm({
-        resolver: zodResolver(forgetPassSchema),
+    const form = useForm<ForgetPasswordFormValues>({
+        resolver: zodResolver(forgetPasswordSchema),
         defaultValues: {
             email: "",
         },
@@ -38,7 +33,7 @@ const ForgotPassword = () => {
         }
     }, [router, userExist]);
 
-    const onFinish = async (_data: z.infer<typeof forgetPassSchema>) => {
+    const onFinish = async (_data: ForgetPasswordFormValues) => {
         // const res = await tryCatchWrapper(
         //     forgetPassword,
         //     { body: _data },
@@ -72,7 +67,7 @@ const ForgotPassword = () => {
             cardTitle="Forgot Password?"
             cardDescription="Enter your email address and we will send you a verification code"
         >
-            <form onSubmit={form.handleSubmit(onFinish)}>
+            <form noValidate onSubmit={form.handleSubmit(onFinish)}>
                 <FieldGroup>
                     <FormInput
                         prefix={<MdOutlineEmail size={18} />}

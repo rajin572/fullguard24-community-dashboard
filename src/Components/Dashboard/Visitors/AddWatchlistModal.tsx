@@ -1,23 +1,14 @@
 import React from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import * as z from "zod";
 import { ShieldAlert } from "lucide-react";
 import ReuseableModal from "@/Components/ui/CustomUi/ReuseableModal";
 import ReuseableForm from "@/Components/ui/CustomUi/ReuseForm/ReuseableForm";
 import { FormInput, FormSelect, FormTextarea } from "@/Components/ui/CustomUi/ReuseForm/Form";
 import { SelectItem } from "@/Components/ui/select";
+import { addWatchlistSchema, AddWatchlistFormValues } from "@/schemas/addWatchlist";
 // import { useCreateWatchlistFlagMutation } from "@/redux/features/visitor/visitorApi";
 // import { tryCatchWrapper } from "@/utils/tryCatchWrapper";
-
-const addWatchlistSchema = z.object({
-  subjectName: z.string().min(1, "Subject name or vehicle description is required"),
-  licensePlate: z.string().optional(),
-  severity: z.enum(["CRITICAL_SEVERITY", "HIGH_SEVERITY", "MEDIUM_CAUTION"]),
-  reason: z.string().min(1, "Reason for flag is required"),
-});
-
-type FormValues = z.infer<typeof addWatchlistSchema>;
 
 interface AddWatchlistModalProps {
   open: boolean;
@@ -30,7 +21,7 @@ const AddWatchlistModal: React.FC<AddWatchlistModalProps> = ({
   onOpenChange,
   onSuccess,
 }) => {
-  const form = useForm<FormValues>({
+  const form = useForm<AddWatchlistFormValues>({
     resolver: zodResolver(addWatchlistSchema),
     defaultValues: {
       subjectName: "",
@@ -43,7 +34,7 @@ const AddWatchlistModal: React.FC<AddWatchlistModalProps> = ({
   // TODO: wire to useCreateWatchlistFlagMutation once the endpoint exists.
   /*
   const [createWatchlistFlag, { isLoading }] = useCreateWatchlistFlagMutation();
-  const onSubmit = async (values: FormValues) => {
+  const onSubmit = async (values: AddWatchlistFormValues) => {
     const res = await tryCatchWrapper(
       createWatchlistFlag,
       {
@@ -64,7 +55,7 @@ const AddWatchlistModal: React.FC<AddWatchlistModalProps> = ({
   };
   */
 
-  const onSubmit = (_values: FormValues) => {
+  const onSubmit = (_values: AddWatchlistFormValues) => {
     form.reset();
     onOpenChange(false);
     onSuccess?.();

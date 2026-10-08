@@ -1,7 +1,6 @@
 import React from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import * as z from "zod";
 import ReuseableModal from "@/Components/ui/CustomUi/ReuseableModal";
 import ReuseableForm from "@/Components/ui/CustomUi/ReuseForm/ReuseableForm";
 import {
@@ -12,19 +11,10 @@ import {
 } from "@/Components/ui/CustomUi/ReuseForm/Form";
 import { SelectItem } from "@/Components/ui/select";
 import { Button } from "@/Components/ui/button";
+import { createExpenseVoucherSchema, CreateExpenseVoucherFormValues } from "@/schemas/createExpenseVoucher";
 // import { useCreateExpenseVoucherMutation } from "@/redux/features/finance/financeApi";
 // import { tryCatchWrapper } from "@/utils/tryCatchWrapper";
-
-const createVoucherSchema = z.object({
-  contractorName: z.string().min(1, "Contractor / vendor name is required"),
-  expenseCategory: z.string().min(1, "Category is required"),
-  amountJmd: z.string().min(1, "Amount is required"),
-  dueDate: z.string().min(1, "Due date is required"),
-  disbursementChannel: z.string().min(1, "Disbursement channel is required"),
-  description: z.string().min(1, "Scope of works is required"),
-});
-
-type FormValues = z.infer<typeof createVoucherSchema>;
+// import { parseMoney } from "@/schemas/common";
 
 interface CreateExpenseVoucherModalProps {
   open: boolean;
@@ -37,13 +27,13 @@ const CreateExpenseVoucherModal: React.FC<CreateExpenseVoucherModalProps> = ({
   onOpenChange,
   onSuccess,
 }) => {
-  const form = useForm<FormValues>({
-    resolver: zodResolver(createVoucherSchema),
+  const form = useForm<CreateExpenseVoucherFormValues>({
+    resolver: zodResolver(createExpenseVoucherSchema),
     defaultValues: {
       contractorName: "Hawkeye Electronic Security & Guards",
       expenseCategory: "Security & Guarding",
       amountJmd: "125000",
-      dueDate: "2026-10-06",
+      dueDate: new Date(2026, 9, 6),
       disbursementChannel: "NCB Commercial Wire Transfer",
       description: "Monthly scheduled maintenance and optical sensor calibration for gate barriers.",
     },
@@ -52,15 +42,15 @@ const CreateExpenseVoucherModal: React.FC<CreateExpenseVoucherModalProps> = ({
   // Real API integration stub (commented out per AGENTS.md §2.8)
   /*
   const [createVoucherMutation] = useCreateExpenseVoucherMutation();
-  const handleRealSubmit = async (values: FormValues) => {
+  const handleRealSubmit = async (values: CreateExpenseVoucherFormValues) => {
     const res = await tryCatchWrapper(
       createVoucherMutation,
       {
         body: {
           contractorName: values.contractorName,
           expenseCategory: values.expenseCategory,
-          amountJmd: Number(values.amountJmd),
-          dueDate: values.dueDate,
+          amountJmd: parseMoney(values.amountJmd),
+          dueDate: values.dueDate.toISOString(),
           disbursementChannel: values.disbursementChannel,
           description: values.description,
         },
@@ -78,7 +68,7 @@ const CreateExpenseVoucherModal: React.FC<CreateExpenseVoucherModalProps> = ({
   };
   */
 
-  const onSubmit = (_values: FormValues) => {
+  const onSubmit = (_values: CreateExpenseVoucherFormValues) => {
     // Design-only phase fallback
     form.reset();
     onOpenChange(false);

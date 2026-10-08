@@ -1,9 +1,10 @@
 import * as z from "zod";
+import { requiredText } from "./common";
 
 export const communityEntitySchema = z.object({
-  legalName: z.string().trim().min(1, "Community legal name is required"),
-  parish: z.string().trim().min(1, "Parish is required"),
-  postalZone: z.string().trim().min(1, "Postal zone is required"),
+  legalName: requiredText("Community legal name", 150),
+  parish: requiredText("Parish", 80),
+  postalZone: requiredText("Postal zone", 80),
 });
 
 export type CommunityEntityFormValues = z.infer<typeof communityEntitySchema>;

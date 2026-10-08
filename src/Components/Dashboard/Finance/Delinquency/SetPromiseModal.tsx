@@ -1,7 +1,7 @@
 import React from "react";
+import dayjs from "dayjs";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import * as z from "zod";
 import ReuseableModal from "@/Components/ui/CustomUi/ReuseableModal";
 import ReuseableForm from "@/Components/ui/CustomUi/ReuseForm/ReuseableForm";
 import {
@@ -11,16 +11,10 @@ import {
 } from "@/Components/ui/CustomUi/ReuseForm/Form";
 import { Button } from "@/Components/ui/button";
 import { IDelinquencyRecord } from "@/types";
+import { setPromiseSchema, SetPromiseFormValues } from "@/schemas/setPromise";
 // import { useSetPromiseToPayMutation } from "@/redux/features/finance/financeApi";
 // import { tryCatchWrapper } from "@/utils/tryCatchWrapper";
-
-const setPromiseSchema = z.object({
-  agreedDate: z.string().min(1, "Agreed payment date is required"),
-  promisedAmountJmd: z.string().min(1, "Promised amount is required"),
-  notes: z.string().optional(),
-});
-
-type FormValues = z.infer<typeof setPromiseSchema>;
+// import { parseMoney } from "@/schemas/common";
 
 interface SetPromiseModalProps {
   open: boolean;
@@ -35,10 +29,10 @@ const SetPromiseModal: React.FC<SetPromiseModalProps> = ({
   record,
   onSuccess,
 }) => {
-  const form = useForm<FormValues>({
+  const form = useForm<SetPromiseFormValues>({
     resolver: zodResolver(setPromiseSchema),
     defaultValues: {
-      agreedDate: record?.promiseDate || "2026-10-15",
+      agreedDate: record?.promiseDate ? dayjs(record.promiseDate).toDate() : new Date(2026, 9, 15),
       promisedAmountJmd: record
         ? String(record.outstandingAmountJmd)
         : "29000",
@@ -52,7 +46,7 @@ const SetPromiseModal: React.FC<SetPromiseModalProps> = ({
   React.useEffect(() => {
     if (record) {
       form.reset({
-        agreedDate: record.promiseDate || "2026-10-15",
+        agreedDate: record.promiseDate ? dayjs(record.promiseDate).toDate() : new Date(2026, 9, 15),
         promisedAmountJmd: String(record.outstandingAmountJmd),
         notes:
           record.promiseNotes ||
@@ -64,15 +58,15 @@ const SetPromiseModal: React.FC<SetPromiseModalProps> = ({
   // Real API integration stub (commented out per AGENTS.md §2.8)
   /*
   const [setPromiseMutation] = useSetPromiseToPayMutation();
-  const handleRealSubmit = async (values: FormValues) => {
+  const handleRealSubmit = async (values: SetPromiseFormValues) => {
     if (!record) return;
     const res = await tryCatchWrapper(
       setPromiseMutation,
       {
         params: { id: record._id },
         body: {
-          agreedDate: values.agreedDate,
-          promisedAmountJmd: Number(values.promisedAmountJmd),
+          agreedDate: values.agreedDate.toISOString(),
+          promisedAmountJmd: parseMoney(values.promisedAmountJmd),
           notes: values.notes,
         },
       },
@@ -89,7 +83,7 @@ const SetPromiseModal: React.FC<SetPromiseModalProps> = ({
   };
   */
 
-  const onSubmit = (_values: FormValues) => {
+  const onSubmit = (_values: SetPromiseFormValues) => {
     // Design-only phase fallback
     form.reset();
     onOpenChange(false);

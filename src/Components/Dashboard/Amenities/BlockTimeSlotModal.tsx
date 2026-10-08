@@ -1,7 +1,6 @@
 import React from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import * as z from "zod";
 import { Ban } from "lucide-react";
 import ReuseableModal from "@/Components/ui/CustomUi/ReuseableModal";
 import ReuseableForm from "@/Components/ui/CustomUi/ReuseForm/ReuseableForm";
@@ -10,16 +9,9 @@ import {
   FormSelect,
 } from "@/Components/ui/CustomUi/ReuseForm/Form";
 import { SelectItem } from "@/Components/ui/select";
+import { blockTimeSlotSchema, BlockTimeSlotFormValues } from "@/schemas/blockTimeSlot";
 // import { useBlockFacilitySlotMutation } from "@/redux/features/amenity/amenityApi";
 // import { tryCatchWrapper } from "@/utils/tryCatchWrapper";
-
-const blockTimeSlotSchema = z.object({
-  dateToBlock: z.string().min(1, "Date to block is required"),
-  timeSlot: z.string().min(1, "Time slot is required"),
-  reason: z.string().min(1, "Reason is required"),
-});
-
-type FormValues = z.infer<typeof blockTimeSlotSchema>;
 
 interface BlockTimeSlotModalProps {
   open: boolean;
@@ -34,7 +26,7 @@ const BlockTimeSlotModal: React.FC<BlockTimeSlotModalProps> = ({
   facilityName = "Clubhouse Grand Hall & Event Deck",
   onSuccess,
 }) => {
-  const form = useForm<FormValues>({
+  const form = useForm<BlockTimeSlotFormValues>({
     resolver: zodResolver(blockTimeSlotSchema),
     defaultValues: {
       dateToBlock: "2026-10-18",
@@ -47,7 +39,7 @@ const BlockTimeSlotModal: React.FC<BlockTimeSlotModalProps> = ({
   /*
   const [blockFacilitySlot, { isLoading }] = useBlockFacilitySlotMutation();
 
-  const onSubmit = async (values: FormValues) => {
+  const onSubmit = async (values: BlockTimeSlotFormValues) => {
     const res = await tryCatchWrapper(
       blockFacilitySlot,
       {
@@ -71,7 +63,7 @@ const BlockTimeSlotModal: React.FC<BlockTimeSlotModalProps> = ({
   };
   */
 
-  const onSubmit = (_values: FormValues) => {
+  const onSubmit = (_values: BlockTimeSlotFormValues) => {
     // Design phase fallback
     form.reset();
     onOpenChange(false);

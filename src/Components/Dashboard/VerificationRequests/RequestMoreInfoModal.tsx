@@ -1,20 +1,14 @@
 import React from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import * as z from "zod";
 import { HelpCircle } from "lucide-react";
 import ReuseableModal from "@/Components/ui/CustomUi/ReuseableModal";
 import ReuseableForm from "@/Components/ui/CustomUi/ReuseForm/ReuseableForm";
 import { FormTextarea } from "@/Components/ui/CustomUi/ReuseForm/Form";
 import { IVerificationItem } from "@/types";
+import { requestMoreInfoSchema, RequestMoreInfoFormValues } from "@/schemas/requestMoreInfo";
 // import { useRequestMoreInfoMutation } from "@/redux/features/verification/verificationApi";
 // import { tryCatchWrapper } from "@/utils/tryCatchWrapper";
-
-const requestInfoSchema = z.object({
-  informationRequired: z.string().min(1, "Please specify the required information or documents"),
-});
-
-type FormValues = z.infer<typeof requestInfoSchema>;
 
 interface RequestMoreInfoModalProps {
   open: boolean;
@@ -29,8 +23,8 @@ const RequestMoreInfoModal: React.FC<RequestMoreInfoModalProps> = ({
   item,
   onSuccess,
 }) => {
-  const form = useForm<FormValues>({
-    resolver: zodResolver(requestInfoSchema),
+  const form = useForm<RequestMoreInfoFormValues>({
+    resolver: zodResolver(requestMoreInfoSchema),
     defaultValues: {
       informationRequired: "",
     },
@@ -39,7 +33,7 @@ const RequestMoreInfoModal: React.FC<RequestMoreInfoModalProps> = ({
   // TODO: wire to useRequestMoreInfoMutation once the endpoint exists.
   /*
   const [requestMoreInfo, { isLoading }] = useRequestMoreInfoMutation();
-  const onSubmit = async (values: FormValues) => {
+  const onSubmit = async (values: RequestMoreInfoFormValues) => {
     if (!item) return;
     const res = await tryCatchWrapper(
       requestMoreInfo,
@@ -60,7 +54,7 @@ const RequestMoreInfoModal: React.FC<RequestMoreInfoModalProps> = ({
   };
   */
 
-  const onSubmit = (_values: FormValues) => {
+  const onSubmit = (_values: RequestMoreInfoFormValues) => {
     form.reset();
     onOpenChange(false);
     onSuccess?.();

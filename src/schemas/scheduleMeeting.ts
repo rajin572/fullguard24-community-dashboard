@@ -1,14 +1,19 @@
 import * as z from "zod";
+import { dateNotInPast, requiredText, requiredTime } from "./common";
+
+export const MEETING_CLASSIFICATIONS = ["AGM", "TOWN_HALL", "EXECUTIVE", "SPECIAL"] as const;
 
 export const scheduleMeetingSchema = z
   .object({
-    title: z.string().trim().min(1, "Meeting title is required"),
-    classification: z.string().min(1, "Meeting classification is required"),
-    date: z.date({ error: "Meeting date is required" }),
-    startTime: z.date({ error: "Start time is required" }),
-    endTime: z.date({ error: "End time is required" }),
-    venue: z.string().trim().min(1, "Location is required"),
-    agenda: z.string().trim().min(1, "At least one agenda item is required"),
+    title: requiredText("Meeting title", 150),
+    classification: z.enum(MEETING_CLASSIFICATIONS, {
+      error: "Select a meeting classification",
+    }),
+    date: dateNotInPast("Meeting date"),
+    startTime: requiredTime("Start time"),
+    endTime: requiredTime("End time"),
+    venue: requiredText("Location", 150),
+    agenda: requiredText("Agenda items", 2000),
   })
   .refine((values) => values.endTime.getTime() > values.startTime.getTime(), {
     message: "End time must be after the start time",

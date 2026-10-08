@@ -1,7 +1,6 @@
 import React from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import * as z from "zod";
 import { Wrench } from "lucide-react";
 import ReuseableModal from "@/Components/ui/CustomUi/ReuseableModal";
 import ReuseableForm from "@/Components/ui/CustomUi/ReuseForm/ReuseableForm";
@@ -11,18 +10,9 @@ import {
   FormTextarea,
 } from "@/Components/ui/CustomUi/ReuseForm/Form";
 import { SelectItem } from "@/Components/ui/select";
+import { createWorkOrderSchema, CreateWorkOrderFormValues } from "@/schemas/createWorkOrder";
 // import { useCreateWorkOrderMutation } from "@/redux/features/maintenance/maintenanceApi";
 // import { tryCatchWrapper } from "@/utils/tryCatchWrapper";
-
-const createWorkOrderSchema = z.object({
-  issueTitle: z.string().min(1, "Issue title is required"),
-  category: z.string().min(1, "Category is required"),
-  priority: z.string().min(1, "Priority is required"),
-  location: z.string().min(1, "Location is required"),
-  description: z.string().min(1, "Description is required"),
-});
-
-type FormValues = z.infer<typeof createWorkOrderSchema>;
 
 interface CreateWorkOrderModalProps {
   open: boolean;
@@ -35,7 +25,7 @@ const CreateWorkOrderModal: React.FC<CreateWorkOrderModalProps> = ({
   onOpenChange,
   onSuccess,
 }) => {
-  const form = useForm<FormValues>({
+  const form = useForm<CreateWorkOrderFormValues>({
     resolver: zodResolver(createWorkOrderSchema),
     defaultValues: {
       issueTitle: "",
@@ -50,7 +40,7 @@ const CreateWorkOrderModal: React.FC<CreateWorkOrderModalProps> = ({
   /*
   const [createWorkOrder, { isLoading }] = useCreateWorkOrderMutation();
 
-  const onSubmit = async (values: FormValues) => {
+  const onSubmit = async (values: CreateWorkOrderFormValues) => {
     const res = await tryCatchWrapper(
       createWorkOrder,
       {
@@ -75,7 +65,7 @@ const CreateWorkOrderModal: React.FC<CreateWorkOrderModalProps> = ({
   };
   */
 
-  const onSubmit = (_values: FormValues) => {
+  const onSubmit = (_values: CreateWorkOrderFormValues) => {
     // Design phase fallback
     form.reset();
     onOpenChange(false);

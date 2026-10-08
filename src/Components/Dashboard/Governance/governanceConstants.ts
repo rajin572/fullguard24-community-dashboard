@@ -1,14 +1,9 @@
 import { ComposeNoticeFormValues } from "@/schemas/composeNotice";
 
-export const NOTICE_PRIORITY_OPTIONS = [
-  "Urgent / Important",
-  "Operations",
-  "Security",
-  "General Announcement",
-  "Maintenance",
-] as const;
-
-export const TARGET_PHASE_OPTIONS = ["Phase 1", "Phase 2", "Phase 3"] as const;
+export {
+  NOTICE_PRIORITIES as NOTICE_PRIORITY_OPTIONS,
+  TARGET_PHASES as TARGET_PHASE_OPTIONS,
+} from "@/schemas/composeNotice";
 
 export const COMPOSE_NOTICE_DEFAULT_VALUES: ComposeNoticeFormValues = {
   headline: "",

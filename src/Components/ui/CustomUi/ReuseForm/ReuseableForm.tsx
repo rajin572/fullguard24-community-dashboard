@@ -25,6 +25,7 @@ export default function ReuseableForm<TFieldValues extends FieldValues>({
     <FormProvider {...form}>
       <form
         id={id}
+        noValidate
         onSubmit={onSubmit ? form.handleSubmit(onSubmit) : (e) => e.preventDefault()}
         className={className}
       >

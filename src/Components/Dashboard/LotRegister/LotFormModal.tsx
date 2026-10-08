@@ -2,27 +2,15 @@ import React, { useEffect } from "react";
 import { Building2 } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import * as z from "zod";
 import ReusableModal from "@/Components/ui/CustomUi/ReuseableModal";
 import ReuseableForm from "@/Components/ui/CustomUi/ReuseForm/ReuseableForm";
 import { FormInput, FormSelect } from "@/Components/ui/CustomUi/ReuseForm/Form";
 import { SelectItem } from "@/Components/ui/select";
 import { Button } from "@/Components/ui/button";
 import { ILotItem } from "@/types";
+import { lotFormSchema, LotFormValues } from "@/schemas/lotForm";
 // import { useCreateLotMutation, useUpdateLotMutation } from "@/redux/features/lot/lotApi";
 // import tryCatchWrapper from "@/utils/tryCatchWrapper";
-
-const lotFormSchema = z.object({
-  lotNumber: z.string().min(1, "Lot number is required"),
-  phase: z.string().min(1, "Phase is required"),
-  streetAddress: z.string().min(1, "Street address is required"),
-  primaryResident: z.string().min(1, "Primary resident is required"),
-  email: z.string().email("Valid email is required"),
-  phone: z.string().min(1, "Phone number is required"),
-  occupancyRole: z.string().min(1, "Occupancy role is required"),
-});
-
-export type LotFormValues = z.infer<typeof lotFormSchema>;
 
 interface LotFormModalProps {
   open: boolean;

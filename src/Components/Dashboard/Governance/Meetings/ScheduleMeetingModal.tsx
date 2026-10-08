@@ -26,10 +26,9 @@ import {
   MEETING_CLASSIFICATION_OPTIONS,
   SCHEDULE_MEETING_DEFAULT_VALUES,
 } from "./meetingConstants";
-// import dayjs from "dayjs";
+// import { combineDateAndTime } from "@/utils/dateTime";
 // import { useCreateMeetingMutation } from "@/redux/features/governance/governanceApi";
 // import { tryCatchWrapper } from "@/utils/tryCatchWrapper";
-// import { MeetingClassification } from "@/types";
 
 const FORM_ID = "schedule-meeting-form";
 
@@ -52,18 +51,15 @@ const ScheduleMeetingModal: React.FC<ScheduleMeetingModalProps> = ({
   // TODO: wire to useCreateMeetingMutation once the endpoint exists.
   // const [createMeeting] = useCreateMeetingMutation();
   //
-  // const toDateTime = (date: Date, time: Date) =>
-  //   dayjs(date).hour(time.getHours()).minute(time.getMinutes()).second(0).toISOString();
-  //
   // const onSubmit = async (values: ScheduleMeetingFormValues) => {
   //   const res = await tryCatchWrapper(
   //     createMeeting,
   //     {
   //       body: {
   //         title: values.title,
-  //         classification: values.classification as MeetingClassification,
-  //         startsAt: toDateTime(values.date, values.startTime),
-  //         endsAt: toDateTime(values.date, values.endTime),
+  //         classification: values.classification,
+  //         startsAt: combineDateAndTime(values.date, values.startTime).toISOString(),
+  //         endsAt: combineDateAndTime(values.date, values.endTime).toISOString(),
   //         venue: values.venue,
   //         agenda: values.agenda.split("\n").map((item) => item.trim()).filter(Boolean),
   //       },

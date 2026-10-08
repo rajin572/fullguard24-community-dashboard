@@ -1,21 +1,15 @@
 import React from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import * as z from "zod";
 import ReuseableModal from "@/Components/ui/CustomUi/ReuseableModal";
 import ReuseableForm from "@/Components/ui/CustomUi/ReuseForm/ReuseableForm";
 import { FormInput } from "@/Components/ui/CustomUi/ReuseForm/Form";
 import { Button } from "@/Components/ui/button";
 import { IFeeSchedule } from "@/types";
+import { feeScheduleSchema, FeeScheduleFormValues } from "@/schemas/feeSchedule";
 // import { useUpdateFeeScheduleMutation } from "@/redux/features/finance/financeApi";
 // import { tryCatchWrapper } from "@/utils/tryCatchWrapper";
-
-const feeScheduleSchema = z.object({
-  standardResidentialMonthlyFee: z.string().min(1, "Monthly dues amount is required"),
-  latePaymentAdminFee: z.string().min(1, "Late payment surcharge is required"),
-});
-
-type FormValues = z.infer<typeof feeScheduleSchema>;
+// import { parseMoney } from "@/schemas/common";
 
 interface AdjustFeeScheduleModalProps {
   open: boolean;
@@ -30,7 +24,7 @@ const AdjustFeeScheduleModal: React.FC<AdjustFeeScheduleModalProps> = ({
   feeSchedule,
   onSuccess,
 }) => {
-  const form = useForm<FormValues>({
+  const form = useForm<FeeScheduleFormValues>({
     resolver: zodResolver(feeScheduleSchema),
     defaultValues: {
       standardResidentialMonthlyFee: String(
@@ -52,13 +46,13 @@ const AdjustFeeScheduleModal: React.FC<AdjustFeeScheduleModalProps> = ({
   // Real API integration stub (commented out per AGENTS.md §2.8)
   /*
   const [updateFeeScheduleMutation] = useUpdateFeeScheduleMutation();
-  const handleRealSubmit = async (values: FormValues) => {
+  const handleRealSubmit = async (values: FeeScheduleFormValues) => {
     const res = await tryCatchWrapper(
       updateFeeScheduleMutation,
       {
         body: {
-          standardResidentialMonthlyFee: Number(values.standardResidentialMonthlyFee),
-          latePaymentAdminFee: Number(values.latePaymentAdminFee),
+          standardResidentialMonthlyFee: parseMoney(values.standardResidentialMonthlyFee),
+          latePaymentAdminFee: parseMoney(values.latePaymentAdminFee),
         },
       },
       {
@@ -74,7 +68,7 @@ const AdjustFeeScheduleModal: React.FC<AdjustFeeScheduleModalProps> = ({
   };
   */
 
-  const onSubmit = (_values: FormValues) => {
+  const onSubmit = (_values: FeeScheduleFormValues) => {
     // Design-only phase fallback
     onOpenChange(false);
     onSuccess?.();

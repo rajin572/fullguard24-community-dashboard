@@ -29,7 +29,7 @@ import {
 } from "./electionConstants";
 import BallotStructureSummary from "./BallotStructureSummary";
 import QuorumSlider from "./QuorumSlider";
-// import dayjs from "dayjs";
+// import { combineDateAndTime } from "@/utils/dateTime";
 // import { useStartVotingMutation } from "@/redux/features/governance/governanceApi";
 // import { tryCatchWrapper } from "@/utils/tryCatchWrapper";
 
@@ -71,11 +71,7 @@ const StartVotingModal: React.FC<StartVotingModalProps> = ({
   //       body: {
   //         title: values.title,
   //         durationPreset: values.durationPreset,
-  //         closesAt: dayjs(values.closeDate)
-  //           .hour(values.closeTime.getHours())
-  //           .minute(values.closeTime.getMinutes())
-  //           .second(0)
-  //           .toISOString(),
+  //         closesAt: combineDateAndTime(values.closeDate, values.closeTime).toISOString(),
   //         minimumQuorumPercent: values.minimumQuorumPercent,
   //         resetBallots: values.resetBallots,
   //         sendUrgentNotice: values.sendUrgentNotice,

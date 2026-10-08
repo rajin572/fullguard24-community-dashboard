@@ -2,7 +2,7 @@
 import AuthLayout from "@/Components/Shared/AuthLayout";
 import { Button } from "@/Components/ui/button";
 import { FormPassword } from "@/Components/ui/CustomUi/ReuseForm/Form";
-import { FieldError, FieldGroup } from "@/Components/ui/field";
+import { FieldGroup } from "@/Components/ui/field";
 import useUserData from "@/hooks/useUserData";
 // import { useResetPasswordMutation } from "@/redux/features/auth/authApi";
 // import tryCatchWrapper from "@/utils/tryCatchWrapper";
@@ -13,30 +13,16 @@ import { useForm } from "react-hook-form";
 import { FaArrowLeftLong } from "react-icons/fa6";
 import { MdPassword } from "react-icons/md";
 import { Link, useNavigate } from "react-router-dom";
-import z from "zod";
-
-
-const changePassSchema = z.object({
-    password: z.string().min(6, "Password must be at least 6 characters"),
-    confirmPassword: z.string().min(6),
-});
+import { changePasswordSchema, ChangePasswordFormValues } from "@/schemas/changePassword";
 
 const UpdatePassword = () => {
-    const form = useForm({
-        resolver: zodResolver(changePassSchema),
+    const form = useForm<ChangePasswordFormValues>({
+        resolver: zodResolver(changePasswordSchema),
         defaultValues: {
             password: "",
             confirmPassword: "",
         },
     });
-
-
-    const { watch } = form;
-    const password = watch("password");
-    const confirmPassword = watch("confirmPassword");
-
-    // Show error if passwords don't match
-    const confirmPasswordError = password !== confirmPassword;
 
     const router = useNavigate();
     const userExist = useUserData();
@@ -48,7 +34,7 @@ const UpdatePassword = () => {
         }
     }, [router, userExist]);
 
-    const onFinish = async (_data: z.infer<typeof changePassSchema>) => {
+    const onFinish = async (_data: ChangePasswordFormValues) => {
         // const value = {
         //     newPassword: _data.password,
         //     confirmPassword: _data.confirmPassword,
@@ -74,7 +60,7 @@ const UpdatePassword = () => {
             cardTitle="Reset password"
             cardDescription="Choose a strong password to protect your account."
         >
-            <form onSubmit={form.handleSubmit(onFinish)}>
+            <form noValidate onSubmit={form.handleSubmit(onFinish)}>
                 <FieldGroup>
                     <FormPassword
                         prefix={<MdPassword size={18} />}
@@ -92,9 +78,6 @@ const UpdatePassword = () => {
                         placeholder="Enter your password"
                         inputClassName="bg-primary-color! border-base-color/30!"
                     />
-                    {confirmPasswordError && (
-                        <FieldError errors={[{ message: "Passwords don't match" }]} />
-                    )}
                     <Button variant="secondary" className="w-full" type="submit">
                         Reset Password
                     </Button>

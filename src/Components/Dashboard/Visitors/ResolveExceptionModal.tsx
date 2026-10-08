@@ -1,20 +1,14 @@
 import React from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import * as z from "zod";
 import { AlertTriangle } from "lucide-react";
 import ReuseableModal from "@/Components/ui/CustomUi/ReuseableModal";
 import ReuseableForm from "@/Components/ui/CustomUi/ReuseForm/ReuseableForm";
 import { FormTextarea } from "@/Components/ui/CustomUi/ReuseForm/Form";
 import { IVisitorExceptionItem } from "@/types";
+import { resolveExceptionSchema, ResolveExceptionFormValues } from "@/schemas/resolveException";
 // import { useResolveExceptionMutation } from "@/redux/features/visitor/visitorApi";
 // import { tryCatchWrapper } from "@/utils/tryCatchWrapper";
-
-const resolveExceptionSchema = z.object({
-  overrideNotes: z.string().optional(),
-});
-
-type FormValues = z.infer<typeof resolveExceptionSchema>;
 
 interface ResolveExceptionModalProps {
   open: boolean;
@@ -29,7 +23,7 @@ const ResolveExceptionModal: React.FC<ResolveExceptionModalProps> = ({
   item,
   onSuccess,
 }) => {
-  const form = useForm<FormValues>({
+  const form = useForm<ResolveExceptionFormValues>({
     resolver: zodResolver(resolveExceptionSchema),
     defaultValues: {
       overrideNotes: "",

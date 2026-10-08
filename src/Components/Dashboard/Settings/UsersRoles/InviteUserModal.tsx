@@ -13,7 +13,6 @@ import SettingsFieldLabel from "../SettingsFieldLabel";
 import { DEFAULT_INVITE_ROLE, ROLE_OPTIONS } from "../settingsConstants";
 // import { useInviteUserMutation } from "@/redux/features/settings/settingsApi";
 // import { tryCatchWrapper } from "@/utils/tryCatchWrapper";
-// import { SettingsUserRole } from "@/types";
 
 const FORM_ID = "invite-user-form";
 
@@ -49,7 +48,7 @@ const InviteUserModal: React.FC<InviteUserModalProps> = ({
   // const onSubmit = async (values: InviteUserFormValues) => {
   //   const res = await tryCatchWrapper(
   //     inviteUser,
-  //     { body: { ...values, role: values.role as SettingsUserRole } },
+  //     { body: values },
   //     {
   //       toastLoadingMessage: "Sending invitation...",
   //       toastSuccessMessage: "Invitation sent successfully",

@@ -1,11 +1,12 @@
 import { Control } from "react-hook-form";
 import { FormBase } from "@/Components/ui/CustomUi/ReuseForm/Form";
-import { StartVotingFormValues } from "@/schemas/startVoting";
+import {
+  MAX_QUORUM_PERCENT,
+  MIN_QUORUM_PERCENT,
+  StartVotingFormValues,
+} from "@/schemas/startVoting";
 import { QUORUM_MARKS } from "./electionConstants";
 import { getQuorumLots } from "./electionUtils";
-
-const MIN_QUORUM = QUORUM_MARKS[0].value;
-const MAX_QUORUM = QUORUM_MARKS[QUORUM_MARKS.length - 1].value;
 
 const thumbClassName =
   "[&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-1.5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-sm [&::-webkit-slider-thumb]:bg-emerald-500 [&::-moz-range-thumb]:h-4 [&::-moz-range-thumb]:w-1.5 [&::-moz-range-thumb]:rounded-sm [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-emerald-500";
@@ -18,7 +19,7 @@ interface QuorumSliderProps {
 const QuorumSlider: React.FC<QuorumSliderProps> = ({ control, eligibleLots }) => (
   <FormBase control={control} name="minimumQuorumPercent">
     {({ value, onChange, id }) => {
-      const fillPercent = ((value - MIN_QUORUM) / (MAX_QUORUM - MIN_QUORUM)) * 100;
+      const fillPercent = ((value - MIN_QUORUM_PERCENT) / (MAX_QUORUM_PERCENT - MIN_QUORUM_PERCENT)) * 100;
 
       return (
         <div className="rounded-xl border border-white/15 bg-[#0b1324] px-3.5 py-3">
@@ -34,8 +35,8 @@ const QuorumSlider: React.FC<QuorumSliderProps> = ({ control, eligibleLots }) =>
           <input
             id={id}
             type="range"
-            min={MIN_QUORUM}
-            max={MAX_QUORUM}
+            min={MIN_QUORUM_PERCENT}
+            max={MAX_QUORUM_PERCENT}
             step={5}
             value={value}
             onChange={(event) => onChange(Number(event.target.value))}

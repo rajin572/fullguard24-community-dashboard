@@ -1,7 +1,6 @@
 import React from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import * as z from "zod";
 import { Landmark } from "lucide-react";
 import ReuseableModal from "@/Components/ui/CustomUi/ReuseableModal";
 import ReuseableForm from "@/Components/ui/CustomUi/ReuseForm/ReuseableForm";
@@ -12,31 +11,9 @@ import {
   FormCheckbox,
 } from "@/Components/ui/CustomUi/ReuseForm/Form";
 import { SelectItem } from "@/Components/ui/select";
+import { createAmenitySchema, CreateAmenityFormValues } from "@/schemas/createAmenity";
 // import { useCreateAmenityMutation } from "@/redux/features/amenity/amenityApi";
 // import { tryCatchWrapper } from "@/utils/tryCatchWrapper";
-
-const createAmenitySchema = z.object({
-  name: z.string().min(1, "Amenity name is required"),
-  tagline: z.string().optional(),
-  category: z.string().min(1, "Category is required"),
-  location: z.string().min(1, "Location is required"),
-  capacity: z.string().min(1, "Capacity must be at least 1"),
-  operatingHours: z.string().min(1, "Operating hours are required"),
-  operatingDays: z.string().min(1, "Operating days are required"),
-  bookingDuration: z.string().min(1, "Duration is required"),
-  advanceBookingLimitDays: z.string(),
-  pricingDeposit: z.string(),
-  rentalFee: z.string(),
-  status: z.string(),
-  requireApproval: z.boolean(),
-  description: z.string().min(1, "Description is required"),
-  cancellationRules: z.string().optional(),
-  rulesAndBylaws: z.string().optional(),
-  includedItems: z.string().optional(),
-  availableBookingSlots: z.string().optional(),
-});
-
-type FormValues = z.infer<typeof createAmenitySchema>;
 
 interface CreateAmenityModalProps {
   open: boolean;
@@ -49,7 +26,7 @@ const CreateAmenityModal: React.FC<CreateAmenityModalProps> = ({
   onOpenChange,
   onSuccess,
 }) => {
-  const form = useForm<FormValues>({
+  const form = useForm<CreateAmenityFormValues>({
     resolver: zodResolver(createAmenitySchema),
     defaultValues: {
       name: "",
@@ -80,7 +57,7 @@ const CreateAmenityModal: React.FC<CreateAmenityModalProps> = ({
   /*
   const [createAmenity, { isLoading }] = useCreateAmenityMutation();
 
-  const onSubmit = async (values: FormValues) => {
+  const onSubmit = async (values: CreateAmenityFormValues) => {
     const res = await tryCatchWrapper(
       createAmenity,
       {
@@ -118,7 +95,7 @@ const CreateAmenityModal: React.FC<CreateAmenityModalProps> = ({
   };
   */
 
-  const onSubmit = (_values: FormValues) => {
+  const onSubmit = (_values: CreateAmenityFormValues) => {
     // Design phase fallback
     form.reset();
     onOpenChange(false);

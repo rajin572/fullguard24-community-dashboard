@@ -1,20 +1,14 @@
 import React from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import * as z from "zod";
 import { X } from "lucide-react";
 import ReuseableModal from "@/Components/ui/CustomUi/ReuseableModal";
 import ReuseableForm from "@/Components/ui/CustomUi/ReuseForm/ReuseableForm";
 import { FormTextarea } from "@/Components/ui/CustomUi/ReuseForm/Form";
 import { IVerificationItem } from "@/types";
+import { rejectApplicationSchema, RejectApplicationFormValues } from "@/schemas/rejectApplication";
 // import { useRejectVerificationMutation } from "@/redux/features/verification/verificationApi";
 // import { tryCatchWrapper } from "@/utils/tryCatchWrapper";
-
-const rejectSchema = z.object({
-  reason: z.string().min(1, "Please provide a reason for rejection"),
-});
-
-type FormValues = z.infer<typeof rejectSchema>;
 
 interface RejectApplicationModalProps {
   open: boolean;
@@ -29,8 +23,8 @@ const RejectApplicationModal: React.FC<RejectApplicationModalProps> = ({
   item,
   onSuccess,
 }) => {
-  const form = useForm<FormValues>({
-    resolver: zodResolver(rejectSchema),
+  const form = useForm<RejectApplicationFormValues>({
+    resolver: zodResolver(rejectApplicationSchema),
     defaultValues: {
       reason: "",
     },
@@ -39,7 +33,7 @@ const RejectApplicationModal: React.FC<RejectApplicationModalProps> = ({
   // TODO: wire to useRejectVerificationMutation once the endpoint exists.
   /*
   const [rejectVerification, { isLoading }] = useRejectVerificationMutation();
-  const onSubmit = async (values: FormValues) => {
+  const onSubmit = async (values: RejectApplicationFormValues) => {
     if (!item) return;
     const res = await tryCatchWrapper(
       rejectVerification,
@@ -60,7 +54,7 @@ const RejectApplicationModal: React.FC<RejectApplicationModalProps> = ({
   };
   */
 
-  const onSubmit = (_values: FormValues) => {
+  const onSubmit = (_values: RejectApplicationFormValues) => {
     form.reset();
     onOpenChange(false);
     onSuccess?.();

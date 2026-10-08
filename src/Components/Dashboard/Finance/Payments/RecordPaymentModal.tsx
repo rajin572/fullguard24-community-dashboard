@@ -1,7 +1,6 @@
 import React from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import * as z from "zod";
 import ReuseableModal from "@/Components/ui/CustomUi/ReuseableModal";
 import ReuseableForm from "@/Components/ui/CustomUi/ReuseForm/ReuseableForm";
 import {
@@ -10,18 +9,10 @@ import {
 } from "@/Components/ui/CustomUi/ReuseForm/Form";
 import { SelectItem } from "@/Components/ui/select";
 import { Button } from "@/Components/ui/button";
+import { recordPaymentSchema, RecordPaymentFormValues } from "@/schemas/recordPayment";
 // import { useRecordPaymentMutation } from "@/redux/features/finance/financeApi";
 // import { tryCatchWrapper } from "@/utils/tryCatchWrapper";
-
-const recordPaymentSchema = z.object({
-  lotNumber: z.string().min(1, "Lot number is required"),
-  residentName: z.string().min(1, "Resident name is required"),
-  amountJmd: z.string().min(1, "Amount is required"),
-  paymentMethod: z.string().min(1, "Payment method is required"),
-  referenceNumber: z.string().optional(),
-});
-
-type FormValues = z.infer<typeof recordPaymentSchema>;
+// import { parseMoney } from "@/schemas/common";
 
 interface RecordPaymentModalProps {
   open: boolean;
@@ -34,7 +25,7 @@ const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
   onOpenChange,
   onSuccess,
 }) => {
-  const form = useForm<FormValues>({
+  const form = useForm<RecordPaymentFormValues>({
     resolver: zodResolver(recordPaymentSchema),
     defaultValues: {
       lotNumber: "Lot 142",
@@ -48,14 +39,14 @@ const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
   // Real API integration stub (commented out per AGENTS.md §2.8)
   /*
   const [recordPaymentMutation] = useRecordPaymentMutation();
-  const handleRealSubmit = async (values: FormValues) => {
+  const handleRealSubmit = async (values: RecordPaymentFormValues) => {
     const res = await tryCatchWrapper(
       recordPaymentMutation,
       {
         body: {
           lot: values.lotNumber,
           payerName: values.residentName,
-          amountJmd: Number(values.amountJmd),
+          amountJmd: parseMoney(values.amountJmd),
           paymentMethod: values.paymentMethod,
           bankReference: values.referenceNumber,
         },
@@ -73,7 +64,7 @@ const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
   };
   */
 
-  const onSubmit = (_values: FormValues) => {
+  const onSubmit = (_values: RecordPaymentFormValues) => {
     // Design-only phase fallback
     form.reset();
     onOpenChange(false);
