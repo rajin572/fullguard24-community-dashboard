@@ -13,32 +13,23 @@ export type FinanceTabKey =
 interface FinanceHeaderProps {
   activeTab: FinanceTabKey;
   onTabChange: (tab: FinanceTabKey) => void;
-  invoicesCount?: number;
-  paymentsCount?: number;
-  delinquencyCount?: number;
-  expensesCount?: number;
 }
 
 const FinanceHeader: React.FC<FinanceHeaderProps> = ({
   activeTab,
   onTabChange,
-  invoicesCount = 6,
-  paymentsCount = 4,
-  delinquencyCount = 2,
-  expensesCount = 5,
 }) => {
   const tabs: {
     key: FinanceTabKey;
     label: string;
-    count?: number;
     hasDot?: boolean;
   }[] = [
-    { key: "invoices", label: `Invoices (${invoicesCount})` },
-    { key: "payments", label: `Payments (${paymentsCount})` },
-    { key: "delinquency", label: `Delinquency (${delinquencyCount})` },
+    { key: "invoices", label: "Invoices" },
+    { key: "payments", label: "Payments" },
+    { key: "delinquency", label: "Delinquency" },
     {
       key: "expenses",
-      label: `Expenses / Vendors (${expensesCount})`,
+      label: "Expenses / Vendors",
       hasDot: true,
     },
     { key: "fees", label: "Fees & Charges" },

@@ -28,7 +28,7 @@ const BookingsReservationsTable: React.FC<BookingsReservationsTableProps> = ({
     {
       header: "AMENITY SPACE",
       accessorKey: "amenityName",
-      headerClassName: "text-[11px] font-semibold text-[#64748b] tracking-wider uppercase py-4 px-4",
+      headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 tracking-wider uppercase py-4 px-4",
       cellClassName: "py-4 px-4",
       render: (_, row) => (
         <div className="flex flex-col">
@@ -44,7 +44,7 @@ const BookingsReservationsTable: React.FC<BookingsReservationsTableProps> = ({
     {
       header: "RESIDENT & LOT",
       accessorKey: "residentName",
-      headerClassName: "text-[11px] font-semibold text-[#64748b] tracking-wider uppercase py-4 px-4",
+      headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 tracking-wider uppercase py-4 px-4",
       cellClassName: "py-4 px-4",
       render: (_, row) => (
         <div className="flex flex-col">
@@ -60,7 +60,7 @@ const BookingsReservationsTable: React.FC<BookingsReservationsTableProps> = ({
     {
       header: "DATE & TIME SLOT",
       accessorKey: "scheduledDate",
-      headerClassName: "text-[11px] font-semibold text-[#64748b] tracking-wider uppercase py-4 px-4",
+      headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 tracking-wider uppercase py-4 px-4",
       cellClassName: "py-4 px-4",
       render: (_, row) => (
         <div className="flex flex-col">
@@ -76,7 +76,7 @@ const BookingsReservationsTable: React.FC<BookingsReservationsTableProps> = ({
     {
       header: "GUESTS & PURPOSE",
       accessorKey: "guestCount",
-      headerClassName: "text-[11px] font-semibold text-[#64748b] tracking-wider uppercase py-4 px-4",
+      headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 tracking-wider uppercase py-4 px-4",
       cellClassName: "py-4 px-4",
       render: (_, row) => (
         <div className="flex flex-col max-w-xs">
@@ -92,7 +92,7 @@ const BookingsReservationsTable: React.FC<BookingsReservationsTableProps> = ({
     {
       header: "STATUS",
       accessorKey: "status",
-      headerClassName: "text-[11px] font-semibold text-[#64748b] tracking-wider uppercase py-4 px-4",
+      headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 tracking-wider uppercase py-4 px-4",
       cellClassName: "py-4 px-4",
       render: (_, row) => {
         const isConfirmed = row.status === "CONFIRMED";
@@ -123,14 +123,14 @@ const BookingsReservationsTable: React.FC<BookingsReservationsTableProps> = ({
     {
       header: "CREATED",
       accessorKey: "createdDate",
-      headerClassName: "text-[11px] font-semibold text-[#64748b] tracking-wider uppercase py-4 px-4",
+      headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 tracking-wider uppercase py-4 px-4",
       cellClassName: "py-4 px-4 text-xs text-[#94a3b8]",
       render: (_, row) => row.createdDate,
     },
     {
       header: "ACTIONS",
       accessorKey: "_id",
-      headerClassName: "text-[11px] font-semibold text-[#64748b] tracking-wider uppercase py-4 px-4 text-right",
+      headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 tracking-wider uppercase py-4 px-4 text-right",
       cellClassName: "py-4 px-4 text-right",
       render: (_, row) => {
         const isPending = row.status === "PENDING APPROVAL";
@@ -170,15 +170,21 @@ const BookingsReservationsTable: React.FC<BookingsReservationsTableProps> = ({
   ];
 
   return (
-    <div className="rounded-2xl border border-white/5 bg-[#0f172a]/50 backdrop-blur-md overflow-hidden">
+    <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#0c1322] shadow-sm">
       <ReusableTable
         data={data}
         columns={columns}
-        pagination
+        scroll={false}
+        pagination={total > limit}
         currentPage={currentPage}
         setCurrentPage={setCurrentPage}
         limit={limit}
         total={total}
+        containerClassName="border-0 shadow-none bg-transparent"
+        tableClassName="bg-transparent"
+        headerClassName="bg-transparent"
+        headerRowClassName="border-b border-white/10 bg-[#080d19]/80 hover:bg-[#080d19]/80"
+        rowClassName="border-b border-white/5 hover:bg-white/[0.02] transition-colors"
       />
     </div>
   );

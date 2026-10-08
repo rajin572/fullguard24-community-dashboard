@@ -59,12 +59,11 @@ const BookingsReservationsView: React.FC<BookingsReservationsViewProps> = ({
   return (
     <div className="space-y-4">
       {/* Filter toolbar */}
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="bg-[#0c1322] border border-white/10 rounded-2xl p-4 flex flex-wrap items-center gap-3 shadow-sm mb-6">
         <div className="w-full sm:w-72">
           <ReuseSearchInput
             placeholder="Filter resident, lot..."
             setSearch={setSearchTerm}
-            className="bg-[#0b1324] border-white/10"
           />
         </div>
 
@@ -74,7 +73,6 @@ const BookingsReservationsView: React.FC<BookingsReservationsViewProps> = ({
             onChange={setSelectedAmenity}
             options={AMENITY_FILTER_OPTIONS}
             placeholder="All Amenities"
-            className="bg-[#0b1324] border-white/10"
           />
         </div>
 
@@ -84,7 +82,6 @@ const BookingsReservationsView: React.FC<BookingsReservationsViewProps> = ({
             onChange={setSelectedStatus}
             options={STATUS_FILTER_OPTIONS}
             placeholder="All Booking Statuses"
-            className="bg-[#0b1324] border-white/10"
           />
         </div>
 
@@ -93,7 +90,7 @@ const BookingsReservationsView: React.FC<BookingsReservationsViewProps> = ({
             type="date"
             value={selectedDate}
             onChange={(e) => setSelectedDate(e.target.value)}
-            className="bg-[#0b1324] border-white/10 text-white text-xs h-10 px-3 rounded-xl"
+            className="bg-[#080d19] border-white/10 text-white text-xs sm:text-sm h-9 sm:h-10 px-3.5 rounded-xl cursor-pointer"
             placeholder="MM/DD/YYYY"
           />
         </div>

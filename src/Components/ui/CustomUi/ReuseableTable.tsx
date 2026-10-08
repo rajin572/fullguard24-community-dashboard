@@ -81,12 +81,12 @@ const ReusableTable = <T,>({
                 <Table className={cn(' rounded-2xl! w-full', { 'min-w-max': scroll }, tableClassName)}>
                     {caption && <TableCaption>{caption}</TableCaption>}
 
-                    <TableHeader className={cn('rounded-2xl!', headerClassName || 'bg-[#F5F5F5]')}>
-                        <TableRow className={headerRowClassName}>
+                    <TableHeader className={cn('rounded-2xl!', headerClassName || 'bg-transparent')}>
+                        <TableRow className={cn("border-b border-white/10 bg-[#080d19]/80 hover:bg-[#080d19]/80", headerRowClassName)}>
                             {columns.map((column, index) => (
                                 <TableHead
                                     key={index}
-                                    className={cn("text-base font-bold px-5 py-4", column.headerClassName)}
+                                    className={cn("text-[11px] font-semibold text-[#9fb3cf]/70 tracking-wider uppercase px-4 py-4", column.headerClassName)}
                                     style={{
                                         width: formatWidth(column.width),
                                         minWidth: formatWidth(column.width) || (scroll ? '150px' : "auto"),
@@ -107,7 +107,7 @@ const ReusableTable = <T,>({
                             <TableRow>
                                 <TableCell
                                     colSpan={columns.length}
-                                    className="text-center text-gray-500 py-8"
+                                    className="text-center text-[#9fb3cf]/60 py-8 text-sm"
                                 >
                                     No data available
                                 </TableCell>
@@ -117,13 +117,13 @@ const ReusableTable = <T,>({
                                 <TableRow
                                     key={rowIndex}
                                     onClick={() => onRowClick?.(row)}
-                                    className={cn(onRowClick ? 'cursor-pointer' : '', rowClassName)}
+                                    className={cn(onRowClick ? 'cursor-pointer' : '', "border-b border-white/5 hover:bg-white/[0.02] transition-colors", rowClassName)}
                                 >
                                     {columns.map((column, colIndex) => (
                                         <TableCell
                                             key={colIndex}
                                             className={cn(
-                                                "px-5 py-4 text-base",
+                                                "px-4 py-4 text-xs sm:text-sm",
                                                 "max-w-125 md:max-w-none",
                                                 column.cellClassName,
                                                 {

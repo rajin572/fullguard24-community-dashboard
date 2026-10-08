@@ -138,7 +138,7 @@ const CreateAmenityModal: React.FC<CreateAmenityModalProps> = ({
       onOpenChange={onOpenChange}
       title="Create New Amenity"
       headerClassName="hidden"
-      className="max-w-2xl bg-[#0d1527] border-white/10 text-white max-h-[90vh] overflow-y-auto p-6"
+      className="max-w-2xl bg-[#0d1527] border-white/10 text-white p-6"
     >
       {/* Header */}
       <div className="flex items-start gap-3 pb-4 border-b border-white/5">

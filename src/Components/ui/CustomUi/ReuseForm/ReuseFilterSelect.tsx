@@ -60,23 +60,23 @@ const ReuseFilterSelect: React.FC<ReuseFilterSelectProps> = ({
             >
                 <SelectTrigger
                     className={cn(
-                        "h-10 px-3.5 text-xs bg-[#F4F4F6] text-[#1A1A1E] border-0 rounded-xl outline-none shadow-none ring-0 min-w-[140px] focus-visible:ring-0 focus-visible:border-0 hover:bg-[#EBEBEF] cursor-pointer",
+                        "h-9 sm:h-10 px-3.5 text-xs sm:text-sm bg-[#080d19] text-white border border-white/10 rounded-xl outline-none shadow-none ring-0 min-w-[140px] hover:bg-[#0c1322] cursor-pointer focus:border-[#2061ef] transition-colors",
                         triggerClassName
                     )}
                 >
-                    <SelectValue className="placeholder:text-base-color/50!" placeholder={placeholder} />
+                    <SelectValue className="placeholder:text-[#9fb3cf]/50!" placeholder={placeholder} />
                 </SelectTrigger>
-                <SelectContent className={cn("rounded-xl border-[#E4E4E7] shadow-lg", contentClassName)}>
+                <SelectContent className={cn("rounded-xl bg-[#10192c] border border-white/10 text-white shadow-xl", contentClassName)}>
                     {allowClear && value && (
                         <>
-                            <SelectItem value="__clear__" className="text-xs italic text-muted-foreground">
+                            <SelectItem value="__clear__" className="text-xs italic text-[#9fb3cf]">
                                 Clear selection
                             </SelectItem>
-                            <div className="border-t my-1" />
+                            <div className="border-t border-white/10 my-1" />
                         </>
                     )}
                     {options.map((option) => (
-                        <SelectItem key={option.value} value={option.value} className="text-xs">
+                        <SelectItem key={option.value} value={option.value} className="text-xs sm:text-sm text-slate-200 focus:bg-white/10 focus:text-white cursor-pointer">
                             {option.label}
                         </SelectItem>
                     ))}

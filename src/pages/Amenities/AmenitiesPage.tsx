@@ -170,8 +170,6 @@ const AmenitiesPage = ({ initialTab }: AmenitiesPageProps) => {
         <AmenitiesHeader
           activeTab={activeTab}
           onTabChange={setActiveTab}
-          amenitiesCount={amenities.length}
-          pendingRequestsCount={2}
         />
 
         {/* 4 Stat Cards */}

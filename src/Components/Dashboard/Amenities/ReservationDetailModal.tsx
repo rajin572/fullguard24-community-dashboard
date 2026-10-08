@@ -25,7 +25,7 @@ const ReservationDetailModal: React.FC<ReservationDetailModalProps> = ({
       onOpenChange={onOpenChange}
       title={`RESERVATION #${reservation.reservationCode}`}
       headerClassName="hidden"
-      className="max-w-lg bg-[#0d1527] border-white/10 text-white max-h-[90vh] overflow-y-auto p-6"
+      className="max-w-lg bg-[#0d1527] border-white/10 text-white p-6"
     >
       {/* Header */}
       <div className="pb-4 border-b border-white/5">

@@ -13,10 +13,6 @@ import FeesChargesView from "@/Components/Dashboard/Finance/FeesCharges/FeesChar
 import BankReconciliationView from "@/Components/Dashboard/Finance/BankReconciliation/BankReconciliationView";
 import {
   DUMMY_FINANCE_STATS,
-  DUMMY_INVOICES,
-  DUMMY_PAYMENTS,
-  DUMMY_DELINQUENCY,
-  DUMMY_EXPENSES,
 } from "@/Components/Dashboard/Finance/financeDummyData";
 // import { useGetFinanceStatsQuery } from "@/redux/features/finance/financeApi";
 
@@ -87,10 +83,6 @@ const FinancePage: React.FC<FinancePageProps> = ({ initialTab = "fees" }) => {
       <FinanceHeader
         activeTab={activeTab}
         onTabChange={handleTabChange}
-        invoicesCount={DUMMY_INVOICES.length}
-        paymentsCount={DUMMY_PAYMENTS.length}
-        delinquencyCount={DUMMY_DELINQUENCY.length}
-        expensesCount={DUMMY_EXPENSES.length}
       />
 
       {/* Top 3 Summary Stat Cards */}

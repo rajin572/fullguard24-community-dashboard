@@ -44,13 +44,16 @@ const ReuseSearchInput: React.FC<ReuseSearchInputProps> = ({
     return (
         <div className={cn(`relative`, className)}>
             {showIcon && (
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 size-4" />
+                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#9fb3cf]/70 size-4 pointer-events-none" />
             )}
             <Input
                 type="text"
                 placeholder={placeholder}
                 onChange={handleSearch}
-                className={cn(`${showIcon ? 'pl-10' : 'px-4'} py-5 border-[#E5E5E5] bg-[#F5F5F5] placeholder:text-base-color/50! outline-none! shadow-none! ring-0! text-base`, inputClassName)}
+                className={cn(
+                    `${showIcon ? 'pl-10' : 'px-4'} h-9 sm:h-10 border border-white/10 bg-[#080d19] text-white placeholder:text-[#9fb3cf]/50 rounded-xl text-xs sm:text-sm focus-visible:ring-1 focus-visible:ring-[#2061ef] focus-visible:border-[#2061ef] transition-colors outline-none shadow-none`,
+                    inputClassName
+                )}
             />
         </div>
     );

@@ -71,32 +71,32 @@ const InvoicesView: React.FC = () => {
   return (
     <div className="space-y-4">
       {/* Search & Actions Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="bg-[#0c1322] border border-white/10 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm mb-6">
         <div className="flex-1 max-w-md">
           <ReuseSearchInput
             placeholder="Search invoice number, lot, resident..."
             setSearch={setSearchTerm}
             setPage={setCurrentPage}
-            className="w-full bg-[#11192e] border-white/10 text-white placeholder:text-slate-500 rounded-xl"
           />
         </div>
 
         <div className="flex flex-wrap items-center gap-3 shrink-0">
-          <ReuseFilterSelect
-            placeholder="Status"
-            value={statusFilter}
-            onChange={(val) => {
-              setStatusFilter(val);
-              setCurrentPage(1);
-            }}
-            options={[
-              { label: "All", value: "All" },
-              { label: "Overdue", value: "Overdue" },
-              { label: "Paid", value: "Paid" },
-              { label: "Pending", value: "Pending" },
-            ]}
-            className="w-32 bg-[#11192e] border-white/10 text-white rounded-xl text-xs h-10"
-          />
+          <div className="w-32">
+            <ReuseFilterSelect
+              placeholder="Status"
+              value={statusFilter}
+              onChange={(val) => {
+                setStatusFilter(val);
+                setCurrentPage(1);
+              }}
+              options={[
+                { label: "All", value: "All" },
+                { label: "Overdue", value: "Overdue" },
+                { label: "Paid", value: "Paid" },
+                { label: "Pending", value: "Pending" },
+              ]}
+            />
+          </div>
 
           <Button
             type="button"

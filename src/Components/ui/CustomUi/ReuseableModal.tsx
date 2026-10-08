@@ -50,13 +50,13 @@ function ReusableModal({
         <Dialog open={open} onOpenChange={onOpenChange}>
             {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
 
-            <DialogContent className={cn(maxWidth, className)}>
+            <DialogContent className={cn(maxWidth, "max-h-[88vh] flex flex-col overflow-hidden", className)}>
                 <DialogHeader className={headerClassName}>
                     <DialogTitle className='text-lg sm:text-xl lg:text-2xl font-bold'>{title}</DialogTitle>
                     {description && <DialogDescription>{description}</DialogDescription>}
                 </DialogHeader>
 
-                <div className={cn("py-4 px-1 max-h-[70vh] overflow-y-auto", bodyClassName)}>{children}</div>
+                <div className={cn("py-4 px-1 flex-1 overflow-y-auto min-h-0", bodyClassName)}>{children}</div>
 
                 {(footer || showCloseButton) && (
                     <DialogFooter className={footerClassName}>

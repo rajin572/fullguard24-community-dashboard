@@ -51,13 +51,12 @@ const AmenitiesDirectoryView: React.FC<AmenitiesDirectoryViewProps> = ({
   return (
     <div className="space-y-5">
       {/* Search & Filter Toolbar */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="bg-[#0c1322] border border-white/10 rounded-2xl p-4 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4 mb-6 shadow-sm">
         <div className="flex flex-wrap items-center gap-3 flex-1">
           <div className="w-full sm:w-80">
             <ReuseSearchInput
               placeholder="Search amenity name, location, facilities..."
               setSearch={setSearchTerm}
-              className="bg-[#0b1324]! border-white/10"
             />
           </div>
 
@@ -67,7 +66,6 @@ const AmenitiesDirectoryView: React.FC<AmenitiesDirectoryViewProps> = ({
               onChange={setSelectedCategory}
               options={CATEGORY_OPTIONS}
               placeholder="All Categories"
-              className="bg-[#0b1324]! border-white/10"
             />
           </div>
 
@@ -77,19 +75,18 @@ const AmenitiesDirectoryView: React.FC<AmenitiesDirectoryViewProps> = ({
               onChange={setSelectedStatus}
               options={STATUS_OPTIONS}
               placeholder="All Statuses"
-              className="bg-[#0b1324]! border-white/10"
             />
           </div>
         </div>
 
         <div className="flex items-center gap-4 shrink-0 self-end lg:self-auto">
-          <span className="text-xs text-[#94a3b8] font-medium">
+          <span className="text-xs text-[#9fb3cf] font-medium">
             {amenities.length} facilities active
           </span>
           <button
             type="button"
             onClick={onOpenCreate}
-            className="px-4 py-2.5 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-xs sm:text-sm font-semibold flex items-center gap-2 shadow-md transition-all cursor-pointer"
+            className="px-4 py-2 rounded-xl bg-[#2061ef] hover:bg-[#1b52cb] text-white text-xs sm:text-sm font-semibold flex items-center gap-2 shadow-md transition-all cursor-pointer"
           >
             <Plus className="size-4 stroke-[2.5]" />
             Create Amenity

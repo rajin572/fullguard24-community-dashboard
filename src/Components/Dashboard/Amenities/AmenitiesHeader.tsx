@@ -8,15 +8,11 @@ export type AmenitiesHeaderTab = "directory" | "bookings" | "schedule";
 interface AmenitiesHeaderProps {
   activeTab?: AmenitiesHeaderTab;
   onTabChange?: (tab: AmenitiesHeaderTab) => void;
-  amenitiesCount?: number;
-  pendingRequestsCount?: number;
 }
 
 const AmenitiesHeader: React.FC<AmenitiesHeaderProps> = ({
   activeTab = "directory",
   onTabChange,
-  amenitiesCount = 7,
-  pendingRequestsCount = 2,
 }) => {
   const navigate = useNavigate();
 
@@ -65,7 +61,7 @@ const AmenitiesHeader: React.FC<AmenitiesHeaderProps> = ({
               : "text-[#94a3b8] hover:text-white hover:bg-white/5"
           )}
         >
-          Amenities Directory ({amenitiesCount})
+          Amenities Directory
         </button>
 
         <button
@@ -79,11 +75,6 @@ const AmenitiesHeader: React.FC<AmenitiesHeaderProps> = ({
           )}
         >
           <span>Bookings &amp; Reservations</span>
-          {pendingRequestsCount > 0 && (
-            <span className="size-4.5 rounded-full bg-[#f59e0b] text-black font-bold text-[11px] flex items-center justify-center">
-              {pendingRequestsCount}
-            </span>
-          )}
         </button>
 
         <button

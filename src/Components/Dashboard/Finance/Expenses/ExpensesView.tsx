@@ -95,23 +95,24 @@ const ExpensesView: React.FC = () => {
         </div>
 
         <div className="flex flex-wrap items-center gap-3 shrink-0">
-          <ReuseFilterSelect
-            placeholder="Category"
-            value={categoryFilter}
-            onChange={(val) => {
-              setCategoryFilter(val);
-              setCurrentPage(1);
-            }}
-            options={[
-              { label: "All Categories", value: "All Categories" },
-              { label: "Security & Guarding", value: "Security & Guarding" },
-              { label: "Landscaping & Grounds", value: "Landscaping & Grounds" },
-              { label: "Electrical & Street Lighting", value: "Electrical & Street Lighting" },
-              { label: "Gate Automation & Barriers", value: "Gate Automation & Barriers" },
-              { label: "Legal & Professional", value: "Legal & Professional" },
-            ]}
-            className="w-44 bg-[#0b1324] border-white/10 text-white rounded-xl text-xs h-10"
-          />
+          <div className="w-52">
+            <ReuseFilterSelect
+              placeholder="Category"
+              value={categoryFilter}
+              onChange={(val) => {
+                setCategoryFilter(val);
+                setCurrentPage(1);
+              }}
+              options={[
+                { label: "All Categories", value: "All Categories" },
+                { label: "Security & Guarding", value: "Security & Guarding" },
+                { label: "Landscaping & Grounds", value: "Landscaping & Grounds" },
+                { label: "Electrical & Street Lighting", value: "Electrical & Street Lighting" },
+                { label: "Gate Automation & Barriers", value: "Gate Automation & Barriers" },
+                { label: "Legal & Professional", value: "Legal & Professional" },
+              ]}
+            />
+          </div>
 
           <Button
             type="button"
