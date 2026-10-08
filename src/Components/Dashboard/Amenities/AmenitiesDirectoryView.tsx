@@ -57,7 +57,7 @@ const AmenitiesDirectoryView: React.FC<AmenitiesDirectoryViewProps> = ({
             <ReuseSearchInput
               placeholder="Search amenity name, location, facilities..."
               setSearch={setSearchTerm}
-              className="bg-[#0b1324] border-white/10"
+              className="bg-[#0b1324]! border-white/10"
             />
           </div>
 
@@ -67,7 +67,7 @@ const AmenitiesDirectoryView: React.FC<AmenitiesDirectoryViewProps> = ({
               onChange={setSelectedCategory}
               options={CATEGORY_OPTIONS}
               placeholder="All Categories"
-              className="bg-[#0b1324] border-white/10"
+              className="bg-[#0b1324]! border-white/10"
             />
           </div>
 
@@ -77,7 +77,7 @@ const AmenitiesDirectoryView: React.FC<AmenitiesDirectoryViewProps> = ({
               onChange={setSelectedStatus}
               options={STATUS_OPTIONS}
               placeholder="All Statuses"
-              className="bg-[#0b1324] border-white/10"
+              className="bg-[#0b1324]! border-white/10"
             />
           </div>
         </div>

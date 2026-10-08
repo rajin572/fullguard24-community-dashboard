@@ -9,6 +9,7 @@ import SecurityPage from "@/pages/Security/SecurityPage";
 import MaintenancePage from "@/pages/Maintenance/MaintenancePage";
 import AmenitiesPage from "@/pages/Amenities/AmenitiesPage";
 import FinancePage from "@/pages/Finance/FinancePage";
+import GovernancePage from "@/pages/Governance/GovernancePage";
 
 import {
   LayoutGrid,
@@ -211,12 +212,29 @@ export const adminRoutes: NavGroup[] = [
         url: "governance",
         icon: Vote,
         showChevron: true,
-        element: (
-          <ModulePlaceholderPage
-            title="Governance"
-            description="Community board voting, resolutions, AGM minutes, and digital ballot boxes."
-          />
-        ),
+        element: <GovernancePage />,
+        items: [
+          {
+            title: "Elections & Certification",
+            url: "governance/elections",
+            element: <GovernancePage initialTab="elections" />,
+          },
+          {
+            title: "Meetings & Agendas",
+            url: "governance/meetings",
+            element: <GovernancePage initialTab="meetings" />,
+          },
+          {
+            title: "Community Notices",
+            url: "governance/notices",
+            element: <GovernancePage initialTab="notices" />,
+          },
+          {
+            title: "Document Library",
+            url: "governance/documents",
+            element: <GovernancePage initialTab="documents" />,
+          },
+        ],
       },
       {
         title: "Settings",

@@ -20,3 +20,4 @@ export * from "./security.type";
 export * from "./maintenance.type";
 export * from "./amenity.type";
 export * from "./finance.type";
+export * from "./governance.type";
