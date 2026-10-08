@@ -154,6 +154,7 @@ function SidebarMenuCollapsible({
     item.title === "Residents & Lots" ||
     item.title === "Maintenance" ||
     item.title === "Amenities" ||
+    item.title === "Finance" ||
     isParentActive
   );
 

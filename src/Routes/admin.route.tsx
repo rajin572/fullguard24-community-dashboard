@@ -8,6 +8,7 @@ import VisitorsPage from "@/pages/Visitors/VisitorsPage";
 import SecurityPage from "@/pages/Security/SecurityPage";
 import MaintenancePage from "@/pages/Maintenance/MaintenancePage";
 import AmenitiesPage from "@/pages/Amenities/AmenitiesPage";
+import FinancePage from "@/pages/Finance/FinancePage";
 
 import {
   LayoutGrid,
@@ -159,12 +160,39 @@ export const adminRoutes: NavGroup[] = [
         url: "finance",
         icon: DollarSign,
         showChevron: true,
-        element: (
-          <ModulePlaceholderPage
-            title="Finance"
-            description="Manage HOA dues, billing invoices, vendor disbursements, and financial reports."
-          />
-        ),
+        element: <FinancePage initialTab="fees" />,
+        items: [
+          {
+            title: "Invoices",
+            url: "finance/invoices",
+            element: <FinancePage initialTab="invoices" />,
+          },
+          {
+            title: "Payments",
+            url: "finance/payments",
+            element: <FinancePage initialTab="payments" />,
+          },
+          {
+            title: "Delinquency",
+            url: "finance/delinquency",
+            element: <FinancePage initialTab="delinquency" />,
+          },
+          {
+            title: "Expenses / Vendors",
+            url: "finance/expenses",
+            element: <FinancePage initialTab="expenses" />,
+          },
+          {
+            title: "Fees & Charges",
+            url: "finance/fees",
+            element: <FinancePage initialTab="fees" />,
+          },
+          {
+            title: "Community Accounting & Re...",
+            url: "finance/reconciliation",
+            element: <FinancePage initialTab="reconciliation" />,
+          },
+        ],
       },
       {
         title: "Payroll & HR",
