@@ -21,6 +21,7 @@ export const tagTypes = {
   amenity: "Amenity",
   finance: "Finance",
   governance: "Governance",
+  payroll: "Payroll",
 };
 
 export const tagTypesList = [
@@ -46,4 +47,5 @@ export const tagTypesList = [
   tagTypes.amenity,
   tagTypes.finance,
   tagTypes.governance,
+  tagTypes.payroll,
 ];

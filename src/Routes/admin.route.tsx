@@ -1,6 +1,5 @@
 import UserManagementPage from "@/pages/UserManagement/UserManagementPage";
 import OverviewPage from "@/pages/Overview/Overview";
-import ModulePlaceholderPage from "@/pages/ModulePlaceholder/ModulePlaceholderPage";
 import LotRegisterPage from "@/pages/ResidentsLots/LotRegisterPage";
 import HouseholdsPage from "@/pages/ResidentsLots/HouseholdsPage";
 import VerificationRequestsPage from "@/pages/ResidentsLots/VerificationRequestsPage";
@@ -10,6 +9,7 @@ import MaintenancePage from "@/pages/Maintenance/MaintenancePage";
 import AmenitiesPage from "@/pages/Amenities/AmenitiesPage";
 import FinancePage from "@/pages/Finance/FinancePage";
 import GovernancePage from "@/pages/Governance/GovernancePage";
+import PayrollPage from "@/pages/Payroll/PayrollPage";
 import SettingsPage from "@/pages/Settings/SettingsPage";
 
 import {
@@ -201,12 +201,49 @@ export const adminRoutes: NavGroup[] = [
         url: "payroll-hr",
         icon: Briefcase,
         showChevron: true,
-        element: (
-          <ModulePlaceholderPage
-            title="Payroll & HR"
-            description="Manage on-site staff, guard shifts, payroll runs, and staff certifications."
-          />
-        ),
+        element: <PayrollPage initialTab="employees" />,
+        items: [
+          {
+            title: "Staff & Employees",
+            url: "payroll-hr/employees",
+            element: <PayrollPage initialTab="employees" />,
+          },
+          {
+            title: "Payroll Runs",
+            url: "payroll-hr/payroll",
+            element: <PayrollPage initialTab="payroll-runs" />,
+          },
+          {
+            title: "Timesheets",
+            url: "payroll-hr/timesheets",
+            element: <PayrollPage initialTab="timesheets" />,
+          },
+          {
+            title: "Leave",
+            url: "payroll-hr/leave",
+            element: <PayrollPage initialTab="leave" />,
+          },
+          {
+            title: "Payslips",
+            url: "payroll-hr/payslips",
+            element: <PayrollPage initialTab="payslips" />,
+          },
+          {
+            title: "Statutory & SO01",
+            url: "payroll-hr/statutory",
+            element: <PayrollPage initialTab="statutory" />,
+          },
+          {
+            title: "HR Documents",
+            url: "payroll-hr/documents",
+            element: <PayrollPage initialTab="documents" />,
+          },
+          {
+            title: "Audit Trail",
+            url: "payroll-hr/audit",
+            element: <PayrollPage initialTab="audit" />,
+          },
+        ],
       },
       {
         title: "Governance",

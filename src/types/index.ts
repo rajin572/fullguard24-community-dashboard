@@ -21,3 +21,4 @@ export * from "./maintenance.type";
 export * from "./amenity.type";
 export * from "./finance.type";
 export * from "./governance.type";
+export * from "./payroll.type";
