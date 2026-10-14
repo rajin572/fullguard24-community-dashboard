@@ -1,4 +1,3 @@
-import UserManagementPage from "@/pages/UserManagement/UserManagementPage";
 import OverviewPage from "@/pages/Overview/Overview";
 import LotRegisterPage from "@/pages/ResidentsLots/LotRegisterPage";
 import HouseholdsPage from "@/pages/ResidentsLots/HouseholdsPage";
@@ -302,12 +301,6 @@ export const adminRoutes: NavGroup[] = [
             element: <SettingsPage initialTab="audit" />,
           },
         ],
-      },
-      // Keep user-management route for backwards compatibility
-      {
-        title: "User Management",
-        url: "user-management",
-        element: <UserManagementPage />,
       },
     ],
   },

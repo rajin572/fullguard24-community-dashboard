@@ -1,6 +1,5 @@
 export const tagTypes = {
   auth: "Auth",
-  user: "User",
   dashboard: "Dashboard",
   owner: "Owner",
   listing: "Listing",
@@ -26,7 +25,6 @@ export const tagTypes = {
 
 export const tagTypesList = [
   tagTypes.auth,
-  tagTypes.user,
   tagTypes.dashboard,
   tagTypes.owner,
   tagTypes.listing,
