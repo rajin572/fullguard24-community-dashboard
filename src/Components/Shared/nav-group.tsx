@@ -149,9 +149,9 @@ function SidebarMenuCollapsible({
 }) {
   const { setOpenMobile } = useSidebar();
   const isParentActive = checkIsActive(href, item, true);
-  // Keep Residents & Lots and Maintenance open by default as shown in the design image
+  // Keep Residents and Maintenance open by default as shown in the design image
   const [open, setOpen] = useState(
-    item.title === "Residents & Lots" ||
+    item.title === "Residents" ||
     item.title === "Maintenance" ||
     item.title === "Amenities" ||
     item.title === "Finance" ||
@@ -333,13 +333,6 @@ function checkIsActive(
       : "";
 
   if (itemUrl && cleanHref === itemUrl) {
-    return true;
-  }
-
-  if (
-    cleanHref === "/admin/residents-lots" &&
-    (item as NavSubItem).title === "Lot Register"
-  ) {
     return true;
   }
 

@@ -11,7 +11,6 @@ export * from "./adminTeam.type";
 export * from "./legalDocuments.type";
 export * from "./dashboard.type";
 export * from "./settings.type";
-export * from "./lot.type";
 export * from "./household.type";
 export * from "./verification.type";
 export * from "./visitor.type";

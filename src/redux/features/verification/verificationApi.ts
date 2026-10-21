@@ -45,7 +45,7 @@ const verificationApi = baseApi.injectEndpoints({
         method: "POST",
         body,
       }),
-      invalidatesTags: [tagTypes.verification, tagTypes.household, tagTypes.lot],
+      invalidatesTags: [tagTypes.verification, tagTypes.household],
     }),
 
     rejectVerification: builder.mutation<unknown, { params: { id: string }; body: IRejectVerificationPayload }>({

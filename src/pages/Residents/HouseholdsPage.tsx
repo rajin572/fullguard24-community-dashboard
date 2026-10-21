@@ -1,6 +1,6 @@
 import { useState } from "react";
 import PageWraper from "@/Components/ui/CustomUi/PageWraper";
-import LotRegisterHeader from "@/Components/Dashboard/LotRegister/LotRegisterHeader";
+import ResidentsHeader from "@/Components/Dashboard/Households/ResidentsHeader";
 import HouseholdInfoBanner from "@/Components/Dashboard/Households/HouseholdInfoBanner";
 import HouseholdGrid from "@/Components/Dashboard/Households/HouseholdGrid";
 import HouseholdProfileModal from "@/Components/Dashboard/Households/HouseholdProfileModal";
@@ -38,9 +38,8 @@ const HouseholdsPage = () => {
   return (
     <PageWraper className="space-y-6">
       {/* 1. Top Header with title & module tabs (Residents / Households active) */}
-      <LotRegisterHeader
-        activeTab="residents"
-        lotCount={10}
+      <ResidentsHeader
+        activeTab="households"
         verificationCount={3}
       />
 

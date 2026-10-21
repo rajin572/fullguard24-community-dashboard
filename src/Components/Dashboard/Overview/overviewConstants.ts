@@ -10,7 +10,7 @@ import {
 import { AttentionKind, OverviewTone } from "@/types";
 
 export const ATTENTION_ROUTES: Record<AttentionKind, string> = {
-  VERIFICATIONS: "/admin/residents-lots/verifications",
+  VERIFICATIONS: "/admin/residents/verifications",
   BANK_RECONCILIATION: "/admin/finance/reconciliation",
   VISITOR_EXCEPTIONS: "/admin/visitors/exceptions",
   AMENITY_BOOKINGS: "/admin/amenities/bookings",

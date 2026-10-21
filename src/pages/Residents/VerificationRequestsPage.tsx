@@ -1,6 +1,6 @@
 import { useState } from "react";
 import PageWraper from "@/Components/ui/CustomUi/PageWraper";
-import LotRegisterHeader from "@/Components/Dashboard/LotRegister/LotRegisterHeader";
+import ResidentsHeader from "@/Components/Dashboard/Households/ResidentsHeader";
 import VerificationInfoBanner from "@/Components/Dashboard/VerificationRequests/VerificationInfoBanner";
 import VerificationRequestCard from "@/Components/Dashboard/VerificationRequests/VerificationRequestCard";
 import ExamineDocumentsModal from "@/Components/Dashboard/VerificationRequests/ExamineDocumentsModal";
@@ -50,9 +50,8 @@ const VerificationRequestsPage = () => {
   return (
     <PageWraper className="space-y-6">
       {/* 1. Top Header with title & module tabs (Verification Requests active) */}
-      <LotRegisterHeader
+      <ResidentsHeader
         activeTab="verifications"
-        lotCount={10}
         verificationCount={verifications.length}
       />
 

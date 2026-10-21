@@ -112,7 +112,7 @@ export const DUMMY_SETTINGS_USERS: ISettingsUser[] = [
 export const DUMMY_PERMISSION_MATRIX: IPermissionMatrixRow[] = [
   {
     _id: "perm-residents",
-    module: "Residents & Lots",
+    module: "Residents",
     view: { label: "All", style: "text" },
     create: { label: "Admin/PM", style: "text" },
     edit: { label: "Admin/PM", style: "text" },

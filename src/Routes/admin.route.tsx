@@ -1,8 +1,6 @@
 import OverviewPage from "@/pages/Overview/Overview";
-import LotRegisterPage from "@/pages/ResidentsLots/LotRegisterPage";
-import HouseholdsPage from "@/pages/ResidentsLots/HouseholdsPage";
-import VerificationRequestsPage from "@/pages/ResidentsLots/VerificationRequestsPage";
-import VisitorsPage from "@/pages/Visitors/VisitorsPage";
+import HouseholdsPage from "@/pages/Residents/HouseholdsPage";
+import VerificationRequestsPage from "@/pages/Residents/VerificationRequestsPage";import VisitorsPage from "@/pages/Visitors/VisitorsPage";
 import SecurityPage from "@/pages/Security/SecurityPage";
 import MaintenancePage from "@/pages/Maintenance/MaintenancePage";
 import AmenitiesPage from "@/pages/Amenities/AmenitiesPage";
@@ -37,25 +35,20 @@ export const adminRoutes: NavGroup[] = [
         element: <OverviewPage />,
       },
       {
-        title: "Residents & Lots",
-        url: "residents-lots",
+        title: "Residents",
+        url: "residents",
         icon: Users,
         showChevron: true,
-        element: <LotRegisterPage />,
+        element: <HouseholdsPage />,
         items: [
           {
-            title: "Lot Register",
-            url: "residents-lots/lot-register",
-            element: <LotRegisterPage />,
-          },
-          {
             title: "Residents / Households",
-            url: "residents-lots/residents",
+            url: "residents/households",
             element: <HouseholdsPage />,
           },
           {
             title: "Verification Requests",
-            url: "residents-lots/verifications",
+            url: "residents/verifications",
             element: <VerificationRequestsPage />,
           },
         ],

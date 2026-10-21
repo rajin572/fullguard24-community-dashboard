@@ -37,7 +37,7 @@ const householdApi = baseApi.injectEndpoints({
         method: "POST",
         body: req.body,
       }),
-      invalidatesTags: [tagTypes.household, tagTypes.lot],
+      invalidatesTags: [tagTypes.household],
     }),
 
     updateHousehold: builder.mutation({
@@ -46,7 +46,7 @@ const householdApi = baseApi.injectEndpoints({
         method: "PATCH",
         body: req.body,
       }),
-      invalidatesTags: [tagTypes.household, tagTypes.lot],
+      invalidatesTags: [tagTypes.household],
     }),
 
     deleteHousehold: builder.mutation({
@@ -54,7 +54,7 @@ const householdApi = baseApi.injectEndpoints({
         url: `/admin/households/${req.params?.id}`,
         method: "DELETE",
       }),
-      invalidatesTags: [tagTypes.household, tagTypes.lot],
+      invalidatesTags: [tagTypes.household],
     }),
   }),
 });
