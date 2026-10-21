@@ -17,7 +17,7 @@ export const DUMMY_COMMUNITY_NOTICES: ICommunityNotice[] = [
     priority: "IMPORTANT",
     category: "Operations",
     content:
-      "Jamaica Public Service (JPS) has scheduled grid maintenance on Tuesday, Aug 25, from 9:00 AM to 3:00 PM affecting Greater Portmore and Phoenix Park. GeminiSecure backup battery arrays and solar gate backups will operate normally. Guardhouse intercoms remain 100% active.",
+      "Jamaica Public Service (JPS) has scheduled grid maintenance on Tuesday, Aug 25, from 9:00 AM to 3:00 PM affecting Greater Portmore and Phoenix Park. Gemini Secure backup battery arrays and solar gate backups will operate normally. Guardhouse intercoms remain 100% active.",
     date: "2026-08-23",
     issuedBy: "Community Executive Committee (Estate Management)",
     senderRole: "Estate Management",

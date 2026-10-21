@@ -55,7 +55,7 @@ const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({
     hireDate: undefined,
     probationEndDate: undefined,
     supervisor: "Operations Manager",
-    assignedPost: "Phoenix Park Village 2 Grounds",
+    assignedPost: "Phoenix Park Village 1 Grounds",
     weeklyHours: "40",
     overtimeEligible: true,
 
@@ -221,8 +221,8 @@ const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({
                   isCurrent
                     ? "bg-[#a855f7] text-white shadow-md shadow-purple-950/40"
                     : isCompleted
-                    ? "bg-purple-900/20 text-purple-300 hover:bg-purple-900/30"
-                    : "text-[#9fb3cf]/60 hover:text-white hover:bg-white/5"
+                      ? "bg-purple-900/20 text-purple-300 hover:bg-purple-900/30"
+                      : "text-[#9fb3cf]/60 hover:text-white hover:bg-white/5"
                 )}
               >
                 {isCompleted ? (
@@ -337,7 +337,7 @@ const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({
                 control={form.control}
                 name="streetAddress"
                 label={<span className="text-xs font-semibold text-[#9fb3cf]">Residential Street Address</span>}
-                placeholder="Lot 42, Palm Crescent, Phoenix Park Village 2"
+                placeholder="Lot 42, Palm Crescent, Phoenix Park Village 1"
                 inputClassName="bg-[#080d19]! border-white/10! text-white! rounded-xl! text-xs! sm:text-sm! py-2.5!"
               />
 
@@ -439,7 +439,7 @@ const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({
                   control={form.control}
                   name="assignedPost"
                   label={<span className="text-xs font-semibold text-[#9fb3cf]">Assigned Work Post / Area</span>}
-                  placeholder="e.g. Phoenix Park Village 2 Central Depot"
+                  placeholder="e.g. Phoenix Park Village 1 Central Depot"
                   inputClassName="bg-[#080d19]! border-white/10! text-white! rounded-xl! text-xs! sm:text-sm! py-2.5!"
                 />
               </div>

@@ -165,7 +165,7 @@ const PayrollRunsView: React.FC<PayrollRunsViewProps> = () => {
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
             <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 text-[10px] font-bold tracking-wider uppercase mb-1.5">
-              PERIOD: PPV2-PAY-2026-10
+              PERIOD: PPV1-PAY-2026-10
             </div>
             <h2 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
               October 2026 Monthly Community Staff Payroll

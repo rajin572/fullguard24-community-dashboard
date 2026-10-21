@@ -171,7 +171,7 @@ const ResidentSosAlertsView: React.FC<ResidentSosAlertsViewProps> = ({
           </h3>
 
           <p className="text-xs sm:text-sm text-[#9fb3cf] max-w-lg mt-2 leading-relaxed">
-            Phoenix Park Village 2 security perimeter is peaceful. SOS panic alerts triggered by residents will appear immediately here.
+            Phoenix Park Village 1 security perimeter is peaceful. SOS panic alerts triggered by residents will appear immediately here.
           </p>
         </div>
       )}

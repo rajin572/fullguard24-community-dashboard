@@ -176,7 +176,7 @@ const LotDetailDrawer: React.FC<LotDetailDrawerProps> = ({
                 {
                   id: "act-1",
                   title: "HOA Maintenance Payment Verified",
-                  meta: "Sept 2, 2026 • Receipt #RCC-PPV2-99124",
+                  meta: "Sept 2, 2026 • Receipt #RCC-PPV1-99124",
                   dotColor: "green",
                 },
                 {

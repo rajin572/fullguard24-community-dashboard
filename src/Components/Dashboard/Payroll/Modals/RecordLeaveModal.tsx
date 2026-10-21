@@ -29,7 +29,7 @@ const RecordLeaveModal: React.FC<RecordLeaveModalProps> = ({
   const form = useForm<RecordLeaveFormValues>({
     resolver: zodResolver(recordLeaveSchema),
     defaultValues: {
-      targetEmployee: "Marsha Campbell (PPV2-EMP-001) • Community General Manager",
+      targetEmployee: "Marsha Campbell (PPV1-EMP-001) • Community General Manager",
       leaveType: "Annual Vacation Leave (Holidays w/ Pay Act)",
       totalDays: 3,
       startDate: new Date("2026-10-10"),
@@ -111,20 +111,20 @@ const RecordLeaveModal: React.FC<RecordLeaveModalProps> = ({
             label={<span className="text-xs font-semibold text-white">Target Community Employee *</span>}
             triggerClassName="bg-[#080d19]! border-white/10! text-white! text-xs! h-10! py-2!"
           >
-            <SelectItem value="Marsha Campbell (PPV2-EMP-001) • Community General Manager">
-              Marsha Campbell (PPV2-EMP-001) • Community General Manager
+            <SelectItem value="Marsha Campbell (PPV1-EMP-001) • Community General Manager">
+              Marsha Campbell (PPV1-EMP-001) • Community General Manager
             </SelectItem>
-            <SelectItem value="Dwayne Richards (PPV2-EMP-002) • Head Groundsman">
-              Dwayne &quot;Tallman&quot; Richards (PPV2-EMP-002) • Head Groundsman
+            <SelectItem value="Dwayne Richards (PPV1-EMP-002) • Head Groundsman">
+              Dwayne &quot;Tallman&quot; Richards (PPV1-EMP-002) • Head Groundsman
             </SelectItem>
-            <SelectItem value="Paulette Tomlinson (PPV2-EMP-003) • Senior Admin">
-              Paulette Tomlinson (PPV2-EMP-003) • Senior Admin
+            <SelectItem value="Paulette Tomlinson (PPV1-EMP-003) • Senior Admin">
+              Paulette Tomlinson (PPV1-EMP-003) • Senior Admin
             </SelectItem>
-            <SelectItem value="Leroy Sterling (PPV2-EMP-004) • Facilities Technician">
-              Leroy Sterling (PPV2-EMP-004) • Facilities Technician
+            <SelectItem value="Leroy Sterling (PPV1-EMP-004) • Facilities Technician">
+              Leroy Sterling (PPV1-EMP-004) • Facilities Technician
             </SelectItem>
-            <SelectItem value="Shanique Edwards (PPV2-EMP-005) • Clubhouse Custodian">
-              Shanique Edwards (PPV2-EMP-005) • Clubhouse Custodian
+            <SelectItem value="Shanique Edwards (PPV1-EMP-005) • Clubhouse Custodian">
+              Shanique Edwards (PPV1-EMP-005) • Clubhouse Custodian
             </SelectItem>
           </FormSelect>
 

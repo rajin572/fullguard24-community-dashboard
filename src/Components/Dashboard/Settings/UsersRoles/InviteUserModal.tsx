@@ -118,7 +118,7 @@ const InviteUserModal: React.FC<InviteUserModalProps> = ({
           name="email"
           type="email"
           label={<SettingsFieldLabel bold={false}>Email Address</SettingsFieldLabel>}
-          placeholder="e.g. tbrown@phoenixparkvillage2.jm"
+          placeholder="e.g. tbrown@phoenixparkvillage1.jm"
           className="gap-0.5"
           inputClassName={fieldClassName}
         />

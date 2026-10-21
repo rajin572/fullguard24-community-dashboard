@@ -10,7 +10,7 @@ const minutesAgo = (minutes: number) => dayjs().subtract(minutes, "minute").toIS
 
 export const DUMMY_COMMUNITY_SETTINGS: ICommunitySettings = {
   _id: "community-1",
-  legalName: "Phoenix Park Village 2 (Citizens Association & Community)",
+  legalName: "Phoenix Park Village 1 (Citizens Association & Community)",
   parish: "St. Catherine, Jamaica",
   postalZone: "Greater Portmore",
   developmentPhases: [
@@ -47,7 +47,7 @@ export const DUMMY_SETTINGS_USERS: ISettingsUser[] = [
   {
     _id: "user-1",
     fullName: "Winston Sterling, CD",
-    email: "wsterling@phoenixparkvillage2.jm",
+    email: "wsterling@phoenixparkvillage1.jm",
     phone: "+1 (876) 555-8822",
     role: "president",
     status: "DEACTIVATED",
@@ -56,7 +56,7 @@ export const DUMMY_SETTINGS_USERS: ISettingsUser[] = [
   {
     _id: "user-2",
     fullName: "Patricia B. Higgins",
-    email: "phiggins@phoenixparkvillage2.jm",
+    email: "phiggins@phoenixparkvillage1.jm",
     phone: "+1 (876) 555-4120",
     role: "vice_president",
     status: "ACTIVE",
@@ -65,7 +65,7 @@ export const DUMMY_SETTINGS_USERS: ISettingsUser[] = [
   {
     _id: "user-3",
     fullName: "Beverley Taylor-Rattray",
-    email: "secretary@phoenixparkvillage2.jm",
+    email: "secretary@phoenixparkvillage1.jm",
     phone: "+1 (876) 555-9031",
     role: "secretary",
     status: "ACTIVE",
@@ -74,7 +74,7 @@ export const DUMMY_SETTINGS_USERS: ISettingsUser[] = [
   {
     _id: "user-4",
     fullName: "Marcus Campbell",
-    email: "treasurer@phoenixparkvillage2.jm",
+    email: "treasurer@phoenixparkvillage1.jm",
     phone: "+1 (876) 555-0194",
     role: "treasurer",
     status: "ACTIVE",
@@ -83,7 +83,7 @@ export const DUMMY_SETTINGS_USERS: ISettingsUser[] = [
   {
     _id: "user-5",
     fullName: "Neville G. Crawford",
-    email: "propertymanager@phoenixparkvillage2.jm",
+    email: "propertymanager@phoenixparkvillage1.jm",
     phone: "+1 (876) 555-7700",
     role: "property_manager",
     status: "ACTIVE",
@@ -92,7 +92,7 @@ export const DUMMY_SETTINGS_USERS: ISettingsUser[] = [
   {
     _id: "user-6",
     fullName: "Clerical Desk (Tashoya Brown)",
-    email: "adminstaff@phoenixparkvillage2.jm",
+    email: "adminstaff@phoenixparkvillage1.jm",
     phone: "+1 (876) 555-2201",
     role: "admin_staff",
     status: "ACTIVE",
@@ -100,8 +100,8 @@ export const DUMMY_SETTINGS_USERS: ISettingsUser[] = [
   },
   {
     _id: "user-7",
-    fullName: "FullGuard Tenant Admin",
-    email: "tenantadmin@fullguard24.com",
+    fullName: "Gemini Secure Tenant Admin",
+    email: "tenantadmin@geminisecure24.com",
     phone: "+1 (876) 900-0000",
     role: "super_admin",
     status: "ACTIVE",

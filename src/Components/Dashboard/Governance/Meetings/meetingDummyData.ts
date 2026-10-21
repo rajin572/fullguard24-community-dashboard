@@ -29,7 +29,7 @@ export const DUMMY_MEETINGS: IMeeting[] = [
     startsAt: "2026-09-16T19:00:00",
     endsAt: "2026-09-16T20:30:00",
     status: "Confirmed",
-    venue: "Online via GeminiSecure Live",
+    venue: "Online via Gemini Secure Live",
     broadcastLabel: "Zoom Video Room",
     broadcastUrl: "",
     rsvpInPerson: 42,

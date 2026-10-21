@@ -36,7 +36,7 @@ export function NavUser({ user }: { user: IJwtPayload | null }) {
       .slice(0, 2) || "LG";
 
   const handleLogout = () => {
-    Cookies.remove("fullguard_community_accessToken");
+    Cookies.remove("gemini_secure_community_accessToken");
     navigate("/sign-in", { replace: true });
     window.location.reload();
   };

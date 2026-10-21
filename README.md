@@ -1,3 +1,3 @@
-# FullGuard Community Dashboard
+# Gemini Secure Community Dashboard
 
-FullGuard Community management portal for managing residents, lots, visitors, maintenance, security, and estate operations.
+Gemini Secure Community management portal for managing residents, lots, visitors, maintenance, security, and estate operations.

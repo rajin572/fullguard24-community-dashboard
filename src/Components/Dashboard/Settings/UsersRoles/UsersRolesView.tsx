@@ -52,7 +52,7 @@ const UsersRolesView: React.FC = () => {
     <div className="space-y-5">
       <SettingsSectionCard
         title="Community User Accounts & Role Assignments"
-        description="Staff and executive seats provisioned inside the Phoenix Park Village 2 tenant."
+        description="Staff and executive seats provisioned inside the Phoenix Park Village 1 tenant."
         action={
           <Button
             type="button"

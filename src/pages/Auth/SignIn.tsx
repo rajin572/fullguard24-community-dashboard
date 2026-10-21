@@ -1,4 +1,4 @@
-import AuthLayout from "@/Components/Shared/AuthLayout";
+import AuthLayout, { authButtonClassName, authInputClassName } from "@/Components/Shared/AuthLayout";
 import { Button } from "@/Components/ui/button";
 import { FormInput, FormPassword } from "@/Components/ui/CustomUi/ReuseForm/Form";
 import { FieldGroup } from "@/Components/ui/field";
@@ -13,8 +13,6 @@ import { MdOutlineEmail, MdPassword } from "react-icons/md";
 import { Link, useNavigate } from "react-router-dom";
 // import { toast } from "sonner";
 import { signInSchema, SignInFormValues } from "@/schemas/signIn";
-
-const inputClassName = "bg-primary-color! border-base-color/30!";
 
 const SignIn = () => {
     const form = useForm<SignInFormValues>({
@@ -40,10 +38,10 @@ const SignIn = () => {
     const onFinish = async (_data: SignInFormValues) => {
         // const res = await tryCatchWrapper(login, { body: _data }, { toastLoadingMessage: "Signing in..." });
         // if (res?.statusCode === 200 && res?.data?.user?.role === "admin") {
-        //     Cookies.remove("fullguard_community_forgetToken");
-        //     Cookies.remove("fullguard_community_forgetEmail");
-        //     Cookies.remove("fullguard_community_forgetOtpMatchToken");
-        //     Cookies.set("fullguard_community_accessToken", res?.data?.accessToken, {
+        //     Cookies.remove("gemini_secure_community_forgetToken");
+        //     Cookies.remove("gemini_secure_community_forgetEmail");
+        //     Cookies.remove("gemini_secure_community_forgetOtpMatchToken");
+        //     Cookies.set("gemini_secure_community_accessToken", res?.data?.accessToken, {
         //         path: "/",
         //         expires: 365,
         //         secure: false,
@@ -67,35 +65,35 @@ const SignIn = () => {
             cardDescription="Enter your credentials to access the admin dashboard"
         >
             <form noValidate onSubmit={form.handleSubmit(onFinish)}>
-                <FieldGroup>
+                <FieldGroup className="gap-5">
                     <FormInput
-                        prefix={<MdOutlineEmail size={18} />}
+                        prefix={<MdOutlineEmail size={18} className="text-secondbase-color" />}
                         control={form.control}
                         name="email"
                         label="Email Address"
                         placeholder="admin@dashboard.com"
-                        inputClassName={inputClassName}
+                        inputClassName={authInputClassName}
                     />
                     <FormPassword
-                        prefix={<MdPassword size={18} />}
+                        prefix={<MdPassword size={18} className="text-secondbase-color" />}
                         control={form.control}
                         name="password"
                         label="Password"
                         placeholder="Enter your password"
-                        inputClassName={inputClassName}
+                        inputClassName={authInputClassName}
                     />
 
                     <div className="flex items-center justify-between">
-                        <label className="flex items-center gap-2 text-sm text-gray-500 cursor-pointer">
-                            <input type="checkbox" className="accent-secondary-color" />
+                        <label className="flex items-center gap-2 text-sm text-secondbase-color cursor-pointer">
+                            <input type="checkbox" className="size-4 rounded accent-secondary-color" />
                             Remember me
                         </label>
-                        <Link to="/forgot-password" className="text-sm text-secondary-color font-semibold">
+                        <Link to="/forgot-password" className="text-sm text-cyan-400 font-semibold hover:text-cyan-300 transition-colors">
                             Forgot password?
                         </Link>
                     </div>
 
-                    <Button variant="secondary" className="w-full" type="submit">
+                    <Button className={authButtonClassName} type="submit">
                         Sign In
                     </Button>
                 </FieldGroup>

@@ -10,7 +10,6 @@ import { NavUser } from "./nav-user";
 import { adminRoutes } from "@/Routes/admin.route";
 import useUserData from "@/hooks/useUserData";
 import { IJwtPayload } from "@/types";
-import { AllImages } from "@/assets/AllImages";
 import { Link } from "react-router-dom";
 
 export function AppSidebar() {
@@ -19,7 +18,7 @@ export function AppSidebar() {
   const userData: IJwtPayload = liveUser ?? {
     userId: "1",
     fullName: "Community Super Admin",
-    email: "admin@fullguard24.com",
+    email: "admin@geminisecure24.com",
     role: "Admin",
     phone: "+1 876 555-0100",
     profileImage: null,
@@ -37,11 +36,17 @@ export function AppSidebar() {
           to="/admin/overview"
           className="flex items-center gap-2 px-2 py-1.5 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0"
         >
-          <img
-            src={AllImages.logo}
-            alt="FullGuard Community"
-            className="h-8 w-auto max-w-[175px] object-contain"
-          />
+          <span className="flex flex-col gap-1 whitespace-nowrap group-data-[collapsible=icon]:hidden">
+            <span className="text-2xl font-extrabold tracking-tight leading-none text-white">
+              GEMINI <span className="text-cyan-400">SECURE</span>
+            </span>
+            <span className="text-[10px] font-semibold uppercase tracking-[0.42em] leading-none text-secondbase-color">
+              Community
+            </span>
+          </span>
+          <span className="hidden text-lg font-extrabold leading-none text-white group-data-[collapsible=icon]:inline">
+            G<span className="text-cyan-400">S</span>
+          </span>
         </Link>
       </SidebarHeader>
 

@@ -42,7 +42,7 @@ const PayrollHeader: React.FC<PayrollHeaderProps> = ({
           {/* Green dot community context pill */}
           <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[#00c57e] text-[11px] font-semibold tracking-wide uppercase mb-2">
             <span className="size-1.5 rounded-full bg-[#00c57e] animate-pulse" />
-            COMMUNITY-EMPLOYED STAFF • PHOENIX PARK VILLAGE 2
+            COMMUNITY-EMPLOYED STAFF • Phoenix Park Village 1
           </div>
           <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
             Payroll &amp; HR

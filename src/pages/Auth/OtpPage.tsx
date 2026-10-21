@@ -4,7 +4,7 @@ import OTPInput from "react-otp-input";
 import { Link, useNavigate } from "react-router-dom";
 import Cookies from "js-cookie";
 import { toast } from "sonner";
-import AuthLayout from "@/Components/Shared/AuthLayout";
+import AuthLayout, { authButtonClassName } from "@/Components/Shared/AuthLayout";
 import { Button } from "@/Components/ui/button";
 import { OTP_LENGTH, otpSchema } from "@/schemas/otp";
 // import { useForgetOtpVerifyMutation, useResendForgetOTPMutation } from "@/redux/features/auth/authApi";
@@ -15,7 +15,7 @@ const OTPVerify = () => {
   const [otp, setOtp] = useState("");
 
   const forgottenEmail = JSON.parse(
-    Cookies.get("fullguard_community_forgetEmail") || "null"
+    Cookies.get("gemini_secure_community_forgetEmail") || "null"
   ) ?? "admin@dashboard.com";
 
   // const [otpMatch] = useForgetOtpVerifyMutation();
@@ -34,10 +34,10 @@ const OTPVerify = () => {
     //   { toastLoadingMessage: "Verifying OTP..." }
     // );
     // if (res?.statusCode === 200) {
-    //   Cookies.remove("fullguard_community_forgetToken");
-    //   Cookies.remove("fullguard_community_forgetEmail");
+    //   Cookies.remove("gemini_secure_community_forgetToken");
+    //   Cookies.remove("gemini_secure_community_forgetEmail");
     //   Cookies.set(
-    //     "fullguard_community_forgetOtpMatchToken",
+    //     "gemini_secure_community_forgetOtpMatchToken",
     //     res.data,
     //     {
     //       path: "/",
@@ -69,7 +69,7 @@ const OTPVerify = () => {
       cardDescription={`Enter the ${OTP_LENGTH}-digit code sent to your email`}
     >
       <div className="text-center">
-        <p className="text-sm text-gray-500">We sent a {OTP_LENGTH}-digit code to:</p>
+        <p className="text-sm text-secondbase-color">We sent a {OTP_LENGTH}-digit code to:</p>
         <p className="text-sm font-bold text-base-color mt-1">{forgottenEmail}</p>
       </div>
 
@@ -77,7 +77,7 @@ const OTPVerify = () => {
         <p className="text-sm font-medium text-base-color text-center mb-3">Enter OTP Code</p>
         <div className="flex justify-center">
           <OTPInput
-            inputStyle="!w-[50px] h-[50px] sm:!w-[56px] sm:!h-[56px] text-lg !bg-primary-color border !border-base-color/30 rounded-lg !mr-2.5 last:!mr-0 !text-base-color"
+            inputStyle="!w-[50px] h-[50px] sm:!w-[56px] sm:!h-[56px] text-lg !bg-[#0b1324] border !border-white/10 focus:!border-cyan-400/60 outline-none rounded-lg font-semibold !mr-2.5 last:!mr-0 !text-base-color"
             value={otp}
             onChange={setOtp}
             numInputs={OTP_LENGTH}
@@ -86,23 +86,23 @@ const OTPVerify = () => {
         </div>
       </div>
 
-      <p className="text-sm text-gray-500 text-center mt-4">
+      <p className="text-sm text-secondbase-color text-center mt-4">
         Didn't receive the code?{" "}
         <span
           onClick={handleResendOtp}
-          className="text-secondary-color font-semibold cursor-pointer hover:underline"
+          className="text-cyan-400 font-semibold cursor-pointer hover:underline"
         >
           Resend OTP
         </span>
       </p>
 
-      <Button onClick={handleOTPSubmit} variant="secondary" className="w-full mt-5" type="button">
+      <Button onClick={handleOTPSubmit} className={`${authButtonClassName} mt-6`} type="button">
         Verify OTP
       </Button>
 
       <Link
         to="/forgot-password"
-        className="flex items-center justify-center text-sm font-medium text-base-color hover:text-secondary-color transition-colors mt-4"
+        className="flex items-center justify-center text-sm font-medium text-base-color hover:text-cyan-400 transition-colors mt-4"
       >
         Change Email
       </Link>

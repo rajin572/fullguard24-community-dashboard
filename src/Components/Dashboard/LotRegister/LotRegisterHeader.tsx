@@ -43,7 +43,7 @@ const LotRegisterHeader: React.FC<LotRegisterHeaderProps> = ({
             Resident &amp; Lot Management Registry
           </h1>
           <p className="text-xs sm:text-sm text-[#9fb3cf] mt-0.5">
-            Phoenix Park Village 2 Master Register • 340 Units, Resident Profiles &amp; Onboarding Verification Workflow
+            Phoenix Park Village 1 Master Register • 340 Units, Resident Profiles &amp; Onboarding Verification Workflow
           </p>
         </div>
       </div>

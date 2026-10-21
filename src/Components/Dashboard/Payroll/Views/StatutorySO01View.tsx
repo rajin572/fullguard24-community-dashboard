@@ -138,7 +138,7 @@ const StatutorySO01View: React.FC = () => {
           <FileSpreadsheet className="size-5 text-cyan-400" />
           <div>
             <span className="text-[10px] text-[#9fb3cf] uppercase tracking-wider block">SO01 Schedule Batch Ref</span>
-            <span className="text-xs font-mono font-bold text-white">SO01-PPV2-2026-10</span>
+            <span className="text-xs font-mono font-bold text-white">SO01-PPV1-2026-10</span>
           </div>
         </div>
       </div>

@@ -1,7 +1,7 @@
 import { IGetOperationalAlertsResponse } from "@/types";
 
 export const DUMMY_OPERATIONAL_ALERTS: IGetOperationalAlertsResponse["data"] = {
-  estateName: "Phoenix Park 2",
+  estateName: "Phoenix Park Village 1",
   statusMessage: "All estate systems operational • Live sync active",
   alerts: [
     {

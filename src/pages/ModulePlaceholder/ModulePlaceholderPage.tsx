@@ -9,7 +9,7 @@ interface ModulePlaceholderPageProps {
 
 const ModulePlaceholderPage: React.FC<ModulePlaceholderPageProps> = ({
   title,
-  description = "This module is configured and active in FullGuard Community.",
+  description = "This module is configured and active in Gemini Secure Community.",
 }) => {
   return (
     <PageWraper title={title} description={description}>
@@ -19,7 +19,7 @@ const ModulePlaceholderPage: React.FC<ModulePlaceholderPageProps> = ({
         </div>
         <h3 className="text-xl font-bold text-white mb-2">{title} Module</h3>
         <p className="text-sm text-secondbase-color max-w-md">
-          {description} Real-time data streams and workflows are active in FullGuard Community.
+          {description} Real-time data streams and workflows are active in Gemini Secure Community.
         </p>
       </div>
     </PageWraper>

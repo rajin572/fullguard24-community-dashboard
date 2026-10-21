@@ -13,7 +13,7 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
   // Track token change — this picks up token after login
   useEffect(() => {
     const interval = setInterval(() => {
-      const currentToken = Cookies.get("fullguard_community_accessToken");
+      const currentToken = Cookies.get("gemini_secure_community_accessToken");
       setToken((prevToken) =>
         prevToken !== currentToken ? currentToken : prevToken
       );
@@ -28,7 +28,7 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
 
     const user = decodedToken(token);
     if (!user) {
-      Cookies.remove("fullguard_community_accessToken");
+      Cookies.remove("gemini_secure_community_accessToken");
       toast.error("Invalid token. Please log in again.");
       return;
     }

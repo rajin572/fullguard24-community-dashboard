@@ -87,7 +87,7 @@ const TimesheetsView: React.FC = () => {
       accessorKey: "totalHours",
       headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 uppercase py-4 px-4 text-center",
       cellClassName: "py-4 px-4 text-xs text-cyan-400 font-mono text-center",
-      render: (_, row) => (row.employeeId === "PPV2-EMP-004" ? "+16h" : "0h"),
+      render: (_, row) => (row.employeeId === "PPV1-EMP-004" ? "+16h" : "0h"),
     },
     {
       header: "TOTAL HOURS",

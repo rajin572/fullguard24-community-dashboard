@@ -24,17 +24,17 @@ const FinanceHeader: React.FC<FinanceHeaderProps> = ({
     label: string;
     hasDot?: boolean;
   }[] = [
-    { key: "invoices", label: "Invoices" },
-    { key: "payments", label: "Payments" },
-    { key: "delinquency", label: "Delinquency" },
-    {
-      key: "expenses",
-      label: "Expenses / Vendors",
-      hasDot: true,
-    },
-    { key: "fees", label: "Fees & Charges" },
-    { key: "reconciliation", label: "Bank Reconciliation" },
-  ];
+      { key: "invoices", label: "Invoices" },
+      { key: "payments", label: "Payments" },
+      { key: "delinquency", label: "Delinquency" },
+      {
+        key: "expenses",
+        label: "Expenses / Vendors",
+        hasDot: true,
+      },
+      { key: "fees", label: "Fees & Charges" },
+      { key: "reconciliation", label: "Bank Reconciliation" },
+    ];
 
   return (
     <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 pb-1">
@@ -48,7 +48,7 @@ const FinanceHeader: React.FC<FinanceHeaderProps> = ({
             Community Financial Operations & General Ledger
           </h1>
           <p className="text-xs md:text-sm text-slate-400 mt-1 max-w-2xl">
-            Phoenix Park Village 2 Community corporation accounts, collection gateways, and bank reconciliations.
+            Phoenix Park Village 1 Community corporation accounts, collection gateways, and bank reconciliations.
           </p>
         </div>
       </div>

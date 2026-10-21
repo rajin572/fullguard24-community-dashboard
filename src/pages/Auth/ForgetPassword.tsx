@@ -1,5 +1,5 @@
 "use client";
-import AuthLayout from "@/Components/Shared/AuthLayout";
+import AuthLayout, { authButtonClassName, authInputClassName } from "@/Components/Shared/AuthLayout";
 import { Button } from "@/Components/ui/button";
 import { FormInput } from "@/Components/ui/CustomUi/ReuseForm/Form";
 import { FieldGroup } from "@/Components/ui/field";
@@ -43,13 +43,13 @@ const ForgotPassword = () => {
         // );
         // if (res?.statusCode === 200) {
         //     form.reset();
-        //     Cookies?.remove("fullguard_community_forgetOtpMatchToken")
-        //     Cookies.set("fullguard_community_forgetToken", res.data.forgetToken, {
+        //     Cookies?.remove("gemini_secure_community_forgetOtpMatchToken")
+        //     Cookies.set("gemini_secure_community_forgetToken", res.data.forgetToken, {
         //         path: "/",
         //         expires: 1,
         //     });
         //     Cookies.set(
-        //         "fullguard_community_forgetEmail",
+        //         "gemini_secure_community_forgetEmail",
         //         JSON.stringify(_data.email),
         //         {
         //             path: "/",
@@ -68,16 +68,16 @@ const ForgotPassword = () => {
             cardDescription="Enter your email address and we will send you a verification code"
         >
             <form noValidate onSubmit={form.handleSubmit(onFinish)}>
-                <FieldGroup>
+                <FieldGroup className="gap-5">
                     <FormInput
-                        prefix={<MdOutlineEmail size={18} />}
+                        prefix={<MdOutlineEmail size={18} className="text-secondbase-color" />}
                         control={form.control}
                         name="email"
                         label="Email Address"
                         placeholder="admin@dashboard.com"
-                        inputClassName="bg-primary-color! border-base-color/30!"
+                        inputClassName={authInputClassName}
                     />
-                    <Button variant="secondary" className="w-full" type="submit">
+                    <Button className={authButtonClassName} type="submit">
                         Send OTP Code
                     </Button>
                 </FieldGroup>
@@ -85,7 +85,7 @@ const ForgotPassword = () => {
 
             <Link
                 to="/sign-in"
-                className="flex items-center justify-center gap-2 text-sm text-gray-500 hover:text-base-color transition-colors mt-6"
+                className="flex items-center justify-center gap-2 text-sm text-secondbase-color hover:text-base-color transition-colors mt-6 pt-5 border-t border-white/5"
             >
                 <FaArrowLeftLong className="size-3.5" />
                 Back to Login

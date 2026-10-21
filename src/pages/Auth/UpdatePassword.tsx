@@ -1,5 +1,5 @@
 "use client";
-import AuthLayout from "@/Components/Shared/AuthLayout";
+import AuthLayout, { authButtonClassName, authInputClassName } from "@/Components/Shared/AuthLayout";
 import { Button } from "@/Components/ui/button";
 import { FormPassword } from "@/Components/ui/CustomUi/ReuseForm/Form";
 import { FieldGroup } from "@/Components/ui/field";
@@ -47,11 +47,11 @@ const UpdatePassword = () => {
         // );
         // if (res?.statusCode === 200) {
         //     form.reset();
-        //     Cookies.remove("fullguard_community_forgetOtpMatchToken");
+        //     Cookies.remove("gemini_secure_community_forgetOtpMatchToken");
         //     router("/sign-in");
         // }
         form.reset();
-        Cookies.remove("fullguard_community_forgetOtpMatchToken");
+        Cookies.remove("gemini_secure_community_forgetOtpMatchToken");
         router("/sign-in");
     };
     return (
@@ -61,24 +61,24 @@ const UpdatePassword = () => {
             cardDescription="Choose a strong password to protect your account."
         >
             <form noValidate onSubmit={form.handleSubmit(onFinish)}>
-                <FieldGroup>
+                <FieldGroup className="gap-5">
                     <FormPassword
-                        prefix={<MdPassword size={18} />}
+                        prefix={<MdPassword size={18} className="text-secondbase-color" />}
                         control={form.control}
                         name="password"
                         label="New Password"
                         placeholder="Enter your password"
-                        inputClassName="bg-primary-color! border-base-color/30!"
+                        inputClassName={authInputClassName}
                     />
                     <FormPassword
-                        prefix={<MdPassword size={18} />}
+                        prefix={<MdPassword size={18} className="text-secondbase-color" />}
                         control={form.control}
                         name="confirmPassword"
                         label="Confirm New Password"
                         placeholder="Enter your password"
-                        inputClassName="bg-primary-color! border-base-color/30!"
+                        inputClassName={authInputClassName}
                     />
-                    <Button variant="secondary" className="w-full" type="submit">
+                    <Button className={authButtonClassName} type="submit">
                         Reset Password
                     </Button>
                 </FieldGroup>
@@ -86,7 +86,7 @@ const UpdatePassword = () => {
 
             <Link
                 to="/sign-in"
-                className="flex items-center justify-center gap-2 text-sm text-gray-500 hover:text-base-color transition-colors mt-6"
+                className="flex items-center justify-center gap-2 text-sm text-secondbase-color hover:text-base-color transition-colors mt-6 pt-5 border-t border-white/5"
             >
                 <FaArrowLeftLong className="size-3.5" />
                 Back to Login

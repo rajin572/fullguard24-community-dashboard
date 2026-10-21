@@ -6,7 +6,7 @@ export const DUMMY_DASHBOARD_OVERVIEW: IDashboardOverviewData = {
     initials: "SA",
     roleLabel: "Community Super Admin",
     description:
-      "Highest administrative authority inside Phoenix Park Village 2. Controls community configurations, user management, and subscription tier features.",
+      "Highest administrative authority inside Phoenix Park Village 1. Controls community configurations, user management, and subscription tier features.",
   },
   attentionItems: [
     {

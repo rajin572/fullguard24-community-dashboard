@@ -85,11 +85,11 @@ const PayslipDetailModal: React.FC<PayslipDetailModalProps> = ({
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-white/10 pb-4">
             <div className="flex items-start gap-3">
               <div className="size-11 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-[#00c57e] font-extrabold text-sm flex items-center justify-center shrink-0">
-                PPV2
+                PPV1
               </div>
               <div>
                 <h3 className="text-base sm:text-lg font-bold text-white tracking-tight">
-                  Phoenix Park Village 2 Community Corporation
+                  Phoenix Park Village 1 Community Corporation
                 </h3>
                 <p className="text-[11px] text-[#9fb3cf] mt-0.5">
                   TRN: 002-841-992 • St. Catherine, Jamaica

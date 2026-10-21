@@ -34,7 +34,7 @@ const CertificateModal: React.FC<CertificateModalProps> = ({
         <p className="mt-4 text-sm font-semibold uppercase tracking-wider text-emerald-400">
           Official Certificate of Declaration
         </p>
-        <h3 className="mt-2 text-xl font-bold text-white">Phoenix Park Village 2</h3>
+        <h3 className="mt-2 text-xl font-bold text-white">Phoenix Park Village 1</h3>
         <p className="mt-1 text-xs text-slate-300">
           Democratic Executive Committee General Election 2026/2027
         </p>

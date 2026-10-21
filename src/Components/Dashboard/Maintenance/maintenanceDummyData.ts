@@ -27,7 +27,7 @@ export const DUMMY_WORK_ORDERS: IWorkOrderItem[] = [
     category: "Gate & Access Barrier",
     location: "Phase 2 North Exit Gate",
     priority: "high",
-    assignedContractor: "GeminiSecure Field Tech Team",
+    assignedContractor: "Gemini Secure Field Tech Team",
     status: "RESOLVED",
     reportedDate: "Aug 19, 2026 • 2:15 PM",
     description:
