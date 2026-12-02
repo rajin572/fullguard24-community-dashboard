@@ -1,36 +1,87 @@
-import React, { useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import { Plus, Rows4 } from "lucide-react";
+import { Column } from "@/Components/ui/CustomUi/ReuseableTable";
+import { IHrDocumentItem, IPayrollEmployee, IPayslipItem, ISalaryAuditTrailItem, ITimesheetRecord } from "@/types";
+import { cn } from "@/lib/utils";
 import {
-  X,
-  FileText,
-  DollarSign,
-  Clock,
-  Calendar,
-  CreditCard,
-  Briefcase,
-  User,
-  Download,
-  Eye,
-  Plus,
-} from "lucide-react";
-import ReuseableModal from "@/Components/ui/CustomUi/ReuseableModal";
-import ReusableTable, { Column } from "@/Components/ui/CustomUi/ReuseableTable";
-import {
-  IPayrollEmployee,
-  ISalaryAuditTrailItem,
-  ITimesheetRecord,
-  ILeaveBalance,
-  IPayslipItem,
-  IHrDocumentItem,
-} from "@/types";
-import {
+  DUMMY_HR_DOCUMENTS,
+  DUMMY_LEAVE_BALANCE,
+  DUMMY_PAYSLIPS,
   DUMMY_SALARY_AUDIT_TRAIL,
   DUMMY_TIMESHEETS,
-  DUMMY_LEAVE_BALANCES,
-  DUMMY_PAYSLIPS,
-  DUMMY_HR_DOCUMENTS,
+  ILeaveGovernanceRecord,
 } from "../payrollDummyData";
-import { cn } from "@/lib/utils";
+import PayrollModal from "../shared/PayrollModal";
+import PayrollPillTabs from "../shared/PayrollPillTabs";
+import PayrollTableCard from "../shared/PayrollTableCard";
+import PayrollTag, { statusTagVariant } from "../shared/PayrollTag";
+import { getInitials } from "../shared/PayrollAvatar";
+import { PAYROLL_DARK_BUTTON_CLASS, PAYROLL_PRIMARY_BUTTON_CLASS } from "../shared/payrollStyles";
+import UploadDocumentModal from "./UploadDocumentModal";
 // import { useGetEmployeeDetailsQuery } from "@/redux/features/payroll/payrollApi";
+
+type ProfileTab = "overview" | "employment" | "compensation" | "timesheets" | "leave" | "payslips" | "documents";
+
+const money = (value?: number) => `$${(value ?? 0).toLocaleString("en-US")}`;
+
+/** Bordered dark card that holds each block of the profile. */
+const ProfileSection: React.FC<{
+  title?: React.ReactNode;
+  subtitle?: React.ReactNode;
+  action?: React.ReactNode;
+  className?: string;
+  headerClassName?: string;
+  children: React.ReactNode;
+}> = ({ title, subtitle, action, className, headerClassName, children }) => (
+  <section className={cn("rounded-[12px] border border-[#213047] bg-[#050a1c]", className)}>
+    {title && (
+      <div className={cn("flex items-start justify-between gap-3 px-[16px] pt-[17px]", headerClassName)}>
+        <div>
+          <h3 className="text-[12px] font-semibold leading-[15px] text-[#f8fbff]">{title}</h3>
+          {subtitle && <p className="mt-[3px] text-[10px] leading-[12px] text-[#7f91ab]">{subtitle}</p>}
+        </div>
+        {action}
+      </div>
+    )}
+    {children}
+  </section>
+);
+
+/** "Label:    Value" line in the Overview cards. */
+const DetailRow: React.FC<{ label: string; value: React.ReactNode; valueClassName?: string }> = ({
+  label,
+  value,
+  valueClassName,
+}) => (
+  <div className="flex items-baseline justify-between gap-4">
+    <span className="shrink-0 text-[9.6px] leading-[12px] text-[#7f91ab]">{label}</span>
+    <span className={cn("text-right text-[10px] font-semibold leading-[12px] text-white", valueClassName)}>{value}</span>
+  </div>
+);
+
+/** Small labelled figure: "Position Title / Community General Manager". */
+const InfoTile: React.FC<{ label: string; value: React.ReactNode; valueClassName?: string; className?: string }> = ({
+  label,
+  value,
+  valueClassName,
+  className,
+}) => (
+  <div className={cn("rounded-[8px] border border-[#1d2b41] bg-[#121b2e] px-[12px] pt-[11px] pb-[16px]", className)}>
+    <p className="text-[9.8px] leading-[12px] text-[#7688a3]">{label}</p>
+    <p className={cn("mt-[6px] text-[12px] font-semibold leading-[15px] text-[#f8fbff]", valueClassName)}>{value}</p>
+  </div>
+);
+
+/** Shared look for the tables inside the profile cards. */
+const PROFILE_TABLE_PROPS = {
+  className: "rounded-[12px] border-[#213047] bg-[#050a1c]",
+  titleBarClassName: "min-h-[48px] border-[#1d2b41] px-[14px]",
+  titleClassName: "text-[12px] font-semibold",
+  headRowClassName: "h-[45px] border-[#202f46] bg-[#111a2d] hover:bg-[#111a2d]",
+  headClassName: "px-[14px] text-[10px] font-bold leading-[12px] text-[#8498b4]",
+  rowHeightClassName: "h-[44px] px-[14px]",
+  rowClassName: "border-[#1d2b41] hover:bg-white/[0.02]",
+} as const;
 
 interface EmployeeProfileModalProps {
   open: boolean;
@@ -40,15 +91,6 @@ interface EmployeeProfileModalProps {
   onEditEmployee: (employee: IPayrollEmployee) => void;
 }
 
-type ProfileSubTab =
-  | "overview"
-  | "employment"
-  | "compensation"
-  | "timesheets"
-  | "leave"
-  | "payslips"
-  | "documents";
-
 const EmployeeProfileModal: React.FC<EmployeeProfileModalProps> = ({
   open,
   onOpenChange,
@@ -56,725 +98,448 @@ const EmployeeProfileModal: React.FC<EmployeeProfileModalProps> = ({
   onViewPayslip,
   onEditEmployee,
 }) => {
-  const [activeSubTab, setActiveSubTab] = useState<ProfileSubTab>("overview");
+  const [activeTab, setActiveTab] = useState<ProfileTab>("overview");
+  const [isUploadOpen, setIsUploadOpen] = useState(false);
 
-  if (!employee) return null;
+  useEffect(() => {
+    if (open) setActiveTab("overview");
+  }, [open, employee?._id]);
 
-  // TODO: wire to useGetEmployeeDetailsQuery once endpoint exists
-  // const { data: employeeDetailsData } = useGetEmployeeDetailsQuery(employee._id, {
-  //   skip: !open || !employee?._id,
-  //   refetchOnMountOrArgChange: true,
-  // });
-  // const currentEmp = employeeDetailsData?.data ?? employee;
-  const currentEmp = employee;
+  // TODO: load the full record (and its timesheets, leave, payslips, documents) once the endpoint is live.
+  /*
+  const { data: employeeDetailsData } = useGetEmployeeDetailsQuery(employee?._id ?? "", {
+    skip: !open || !employee?._id,
+    refetchOnMountOrArgChange: true,
+  });
+  const details = employeeDetailsData?.data;
+  const profile = details?.employee ?? employee;
+  const timesheets = details?.timesheets ?? [];
+  const leaveActivity = details?.leaveRequests ?? [];
+  const leaveBalance = details?.leaveBalance;
+  const payslips = details?.payslips ?? [];
+  const documents = details?.documents ?? [];
+  const salaryHistory = details?.salaryHistory ?? [];
+  */
+  const profile = employee;
+  const employeeId = profile?.employeeId;
+  const timesheets = useMemo(() => DUMMY_TIMESHEETS.filter((row) => row.employeeId === employeeId), [employeeId]);
+  const payslips = useMemo(() => DUMMY_PAYSLIPS.filter((row) => row.employeeId === employeeId), [employeeId]);
+  const documents = useMemo(() => DUMMY_HR_DOCUMENTS.filter((row) => row.employeeId === employeeId), [employeeId]);
+  const salaryHistory = DUMMY_SALARY_AUDIT_TRAIL;
+  const leaveActivity: ILeaveGovernanceRecord[] = [];
+  const leaveBalance = DUMMY_LEAVE_BALANCE;
 
-  const fullName =
-    currentEmp.name || `${currentEmp.firstName || ""} ${currentEmp.lastName || ""}`.trim() || "Community Employee";
-  const initials =
-    currentEmp.avatarInitials ||
-    `${fullName.split(" ")[0]?.[0] || ""}${fullName.split(" ")[1]?.[0] || ""}`.toUpperCase();
-  const currentRate = currentEmp.basePayRate ?? currentEmp.payRate ?? 0;
-  const currentPosition = currentEmp.jobTitle || currentEmp.position || "Staff";
-  const currentTrn = currentEmp.trn || currentEmp.trnNumber || "—";
-  const currentNis = currentEmp.nis || currentEmp.nisNumber || "—";
+  if (!profile) return null;
 
-  const subTabs: { id: ProfileSubTab; label: string; icon: React.ReactNode }[] = [
-    { id: "overview", label: "Overview", icon: <User className="size-3.5" /> },
-    { id: "employment", label: "Employment", icon: <Briefcase className="size-3.5" /> },
-    { id: "compensation", label: "Compensation & Salary History", icon: <DollarSign className="size-3.5" /> },
-    { id: "timesheets", label: "Timesheets", icon: <Clock className="size-3.5" /> },
-    { id: "leave", label: "Leave", icon: <Calendar className="size-3.5" /> },
-    { id: "payslips", label: "Payslips", icon: <CreditCard className="size-3.5" /> },
-    { id: "documents", label: "Documents", icon: <FileText className="size-3.5" /> },
+  const fullName = profile.name || `${profile.firstName ?? ""} ${profile.lastName ?? ""}`.trim() || "Community Employee";
+  const position = profile.position || profile.jobTitle || "Staff";
+  const monthlyRate = profile.basePayRate ?? profile.payRate ?? 0;
+  const isHourly = profile.payType === "Hourly";
+  const employmentType = profile.employmentType
+    ? profile.employmentType.charAt(0) + profile.employmentType.slice(1).toLowerCase()
+    : "—";
+
+  const tabs: { id: ProfileTab; label: string }[] = [
+    { id: "overview", label: "Overview" },
+    { id: "employment", label: "Employment" },
+    { id: "compensation", label: "Compensation & Salary History" },
+    { id: "timesheets", label: `Timesheets (${timesheets.length})` },
+    { id: "leave", label: `Leave (${leaveActivity.length})` },
+    // The design shows the payslip count only while the tab is open.
+    { id: "payslips", label: activeTab === "payslips" ? `Payslips (${payslips.length})` : "Payslips" },
+    { id: "documents", label: `Documents (${documents.length})` },
   ];
 
-  // Compensation audit columns
-  const auditColumns: Column<ISalaryAuditTrailItem>[] = [
+  const salaryColumns: Column<ISalaryAuditTrailItem>[] = [
     {
-      header: "EFFECTIVE DATE",
+      header: "Effective Date",
       accessorKey: "effectiveDate",
-      headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 uppercase py-3 px-3",
-      cellClassName: "py-3 px-3 font-mono text-xs text-white",
-      render: (_, row) => row.effectiveDate,
+      width: 113,
+      render: (value) => <span className="text-[8px] font-semibold text-[#f8fbff]">{value}</span>,
     },
     {
-      header: "PREVIOUS RATE",
+      header: "Previous Rate",
       accessorKey: "previousRate",
-      headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 uppercase py-3 px-3",
-      cellClassName: "py-3 px-3 font-mono text-xs text-[#9fb3cf]",
-      render: (_, row) =>
-        typeof row.previousRate === "number"
-          ? `$${row.previousRate.toLocaleString()} ${row.rateType === "Hourly" ? "/ hr" : "/ mo"}`
-          : String(row.previousRate),
+      width: 113,
+      render: (value) => <span className="text-[8px] text-[#ff7582]">{String(value)}</span>,
     },
     {
-      header: "NEW RATE",
-      accessorKey: "newRate",
-      headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 uppercase py-3 px-3",
-      cellClassName: "py-3 px-3 font-mono text-xs text-emerald-400 font-bold",
-      render: (_, row) =>
-        row.newRate
-          ? `$${Number(row.newRate).toLocaleString()} ${row.rateType === "Hourly" ? "/ hr" : "/ mo"}`
-          : row.newCommittedRate || "—",
+      header: "New Committed Rate",
+      accessorKey: "newCommittedRate",
+      width: 150,
+      render: (_, row) => <span className="text-[8px] text-[#00dda5]">{row.newCommittedRate ?? String(row.newRate ?? "—")}</span>,
     },
     {
-      header: "CHANGE TYPE",
-      accessorKey: "changeType",
-      headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 uppercase py-3 px-3",
-      cellClassName: "py-3 px-3 text-xs text-slate-200",
+      header: "Authorized By",
+      accessorKey: "authorizedBy",
+      width: 164,
+      cellClassName: "whitespace-normal!",
       render: (_, row) => (
-        <span className="bg-purple-500/10 text-purple-300 border border-purple-500/20 px-2 py-0.5 rounded text-[10px] font-semibold">
-          {row.changeType || "Annual Review"}
-        </span>
+        <span className="block max-w-[80px] text-[8px] leading-[12px] text-[#e9ecf1]">{row.authorizedBy ?? row.approvedBy}</span>
       ),
     },
     {
-      header: "APPROVED BY",
-      accessorKey: "approvedBy",
-      headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 uppercase py-3 px-3",
-      cellClassName: "py-3 px-3 text-xs text-slate-300",
-      render: (_, row) => row.approvedBy || row.authorizedBy || "Board",
-    },
-    {
-      header: "REASON / NOTES",
-      accessorKey: "reason",
-      headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 uppercase py-3 px-3",
-      cellClassName: "py-3 px-3 text-xs text-[#9fb3cf]",
-      render: (_, row) => row.reason || row.justification || "—",
+      header: "Legal / Board Justification",
+      accessorKey: "justification",
+      cellClassName: "whitespace-normal!",
+      render: (_, row) => (
+        <span className="block max-w-[270px] text-[8px] leading-[12px] text-[#e9ecf1]">{row.justification ?? row.reason}</span>
+      ),
     },
   ];
 
-  // Timesheet columns
   const timesheetColumns: Column<ITimesheetRecord>[] = [
     {
-      header: "DATE / PERIOD",
+      header: "Pay Period",
       accessorKey: "payPeriod",
-      headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 uppercase py-3 px-3",
-      cellClassName: "py-3 px-3 font-mono text-xs text-white",
-      render: (_, row) => row.date || row.payPeriod,
+      width: 215,
+      render: (value) => <span className="text-[8.5px] font-semibold text-[#f8fbff]">{value}</span>,
     },
     {
-      header: "SHIFT / HOURS",
-      accessorKey: "totalHours",
-      headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 uppercase py-3 px-3",
-      cellClassName: "py-3 px-3 text-xs text-slate-200",
-      render: (_, row) => row.shift || "Standard Full Day",
-    },
-    {
-      header: "REGULAR HRS",
+      header: "Regular",
       accessorKey: "regularHours",
-      headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 uppercase py-3 px-3 text-center",
-      cellClassName: "py-3 px-3 text-xs text-white font-mono text-center",
-      render: (_, row) => `${row.regularHours}h`,
+      width: 99,
+      render: (value) => <span className="text-[8.5px] text-[#e9ecf1]">{`${value}h`}</span>,
     },
     {
-      header: "OVERTIME HRS",
+      header: "Overtime (1.5X)",
+      accessorKey: "overtime15x",
+      width: 139,
+      render: (value) => <span className="text-[8.5px] text-[#02c492]">{`${value ?? 0}h`}</span>,
+    },
+    {
+      header: "Holiday / Rest (2.0X)",
+      accessorKey: "holidayRest20x",
+      width: 174,
+      render: (value) => <span className="text-[8.5px] text-[#d29908]">{`${value ?? 0}h`}</span>,
+    },
+    {
+      header: "Total",
       accessorKey: "totalHours",
-      headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 uppercase py-3 px-3 text-center",
-      cellClassName: "py-3 px-3 text-xs text-amber-400 font-mono text-center font-bold",
-      render: (_, row) => `${row.overtimeHours ?? row.overtime15x ?? 0}h`,
+      width: 86,
+      render: (value) => <span className="text-[8.5px] font-semibold text-[#f8fbff]">{`${value}h`}</span>,
     },
     {
-      header: "STATUS",
+      header: "Status",
       accessorKey: "status",
-      headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 uppercase py-3 px-3",
-      cellClassName: "py-3 px-3 text-xs",
-      render: (_, row) => (
-        <span
-          className={cn(
-            "px-2 py-0.5 rounded text-[10px] font-semibold tracking-wider uppercase",
-            row.status?.toUpperCase() === "APPROVED"
-              ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
-              : "bg-amber-500/10 text-amber-400 border border-amber-500/20"
-          )}
-        >
-          {row.status}
-        </span>
+      render: (value) => (
+        <PayrollTag variant={statusTagVariant(value)} className="h-[20px] rounded-[3px] px-[7px] text-[7.4px]">
+          {String(value).toUpperCase()}
+        </PayrollTag>
       ),
     },
-    {
-      header: "SUPERVISOR APPROVAL",
-      accessorKey: "approvedBy",
-      headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 uppercase py-3 px-3",
-      cellClassName: "py-3 px-3 text-xs text-[#9fb3cf]",
-      render: (_, row) => row.approvedBy || "Operations Manager",
-    },
   ];
 
-  // Leave columns
-  const leaveColumns: Column<ILeaveBalance>[] = [
-    {
-      header: "LEAVE CATEGORY",
-      accessorKey: "leaveType",
-      headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 uppercase py-3 px-3",
-      cellClassName: "py-3 px-3 text-xs font-semibold text-white",
-      render: (_, row) => row.leaveType,
-    },
-    {
-      header: "ANNUAL ALLOCATED",
-      accessorKey: "allocatedDays",
-      headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 uppercase py-3 px-3 text-center",
-      cellClassName: "py-3 px-3 text-xs text-slate-200 text-center font-mono",
-      render: (_, row) => `${row.allocatedDays} Days`,
-    },
-    {
-      header: "DAYS UTILISED",
-      accessorKey: "takenDays",
-      headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 uppercase py-3 px-3 text-center",
-      cellClassName: "py-3 px-3 text-xs text-amber-400 text-center font-mono font-bold",
-      render: (_, row) => `${row.takenDays} Days`,
-    },
-    {
-      header: "CURRENT BALANCE",
-      accessorKey: "remainingDays",
-      headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 uppercase py-3 px-3 text-center",
-      cellClassName: "py-3 px-3 text-xs text-emerald-400 text-center font-mono font-bold",
-      render: (_, row) => `${row.remainingDays} Days Available`,
-    },
-  ];
-
-  // Payslip columns
   const payslipColumns: Column<IPayslipItem>[] = [
     {
-      header: "PAY PERIOD",
-      accessorKey: "payPeriod",
-      headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 uppercase py-3 px-3",
-      cellClassName: "py-3 px-3 text-xs font-semibold text-white",
-      render: (_, row) => row.payPeriod,
+      header: "Period",
+      accessorKey: "periodLabel",
+      width: 260,
+      render: (_, row) => <span className="text-[8.5px] font-semibold text-[#f8fbff]">{row.periodLabel ?? row.payPeriod}</span>,
     },
     {
-      header: "PAY DATE",
-      accessorKey: "payPeriod",
-      headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 uppercase py-3 px-3",
-      cellClassName: "py-3 px-3 font-mono text-xs text-slate-300",
-      render: (_, row) => row.payDate || row.paymentDate || "—",
-    },
-    {
-      header: "GROSS PAY (JMD)",
+      header: "Gross Earnings",
       accessorKey: "grossEarnings",
-      headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 uppercase py-3 px-3",
-      cellClassName: "py-3 px-3 font-mono text-xs text-white",
-      render: (_, row) =>
-        `$${(row.grossPay ?? row.grossEarnings ?? 0).toLocaleString("en-US", { minimumFractionDigits: 2 })}`,
+      width: 111,
+      render: (value) => <span className="text-[8.5px] font-semibold text-[#f8fbff]">{money(value)}</span>,
     },
     {
-      header: "DEDUCTIONS (JMD)",
+      header: <>Employee<br />Deductions</>,
       accessorKey: "employeeDeductions",
-      headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 uppercase py-3 px-3",
-      cellClassName: "py-3 px-3 font-mono text-xs text-rose-400",
-      render: (_, row) =>
-        `-$${(row.totalDeductions ?? row.employeeDeductions ?? 0).toLocaleString("en-US", { minimumFractionDigits: 2 })}`,
+      width: 131,
+      render: (value) => <span className="text-[8.5px] text-[#ff5774]">-{money(value)}</span>,
     },
     {
-      header: "NET PAY (JMD)",
+      header: "Net Disbursed",
       accessorKey: "netDisbursed",
-      headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 uppercase py-3 px-3",
-      cellClassName: "py-3 px-3 font-mono text-xs text-emerald-400 font-bold",
-      render: (_, row) =>
-        `$${(row.netPay ?? row.netDisbursed ?? 0).toLocaleString("en-US", { minimumFractionDigits: 2 })}`,
+      width: 104,
+      render: (value) => <span className="text-[8.5px] text-[#00dda5]">{money(value)}</span>,
     },
     {
-      header: "ACTIONS",
+      header: "Employer Burden",
+      accessorKey: "employerBurden",
+      width: 119,
+      render: (value) => <span className="text-[8.5px] text-[#00cceb]">{money(value)}</span>,
+    },
+    {
+      header: "Action",
       accessorKey: "_id",
-      headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 uppercase py-3 px-3 text-right",
-      cellClassName: "py-3 px-3 text-right",
       render: (_, row) => (
-        <div className="flex items-center justify-end gap-2">
-          <button
-            type="button"
-            onClick={() => onViewPayslip(row)}
-            className="bg-[#2061ef]/20 border border-[#2061ef]/40 hover:bg-[#2061ef]/30 text-blue-300 text-xs px-2.5 py-1 rounded-md transition-colors font-medium flex items-center gap-1 cursor-pointer"
-          >
-            <Eye className="size-3" />
-            <span>View Slip</span>
-          </button>
-        </div>
-      ),
-    },
-  ];
-
-  // Document columns
-  const documentColumns: Column<IHrDocumentItem>[] = [
-    {
-      header: "DOCUMENT NAME",
-      accessorKey: "title",
-      headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 uppercase py-3 px-3",
-      cellClassName: "py-3 px-3 text-xs font-semibold text-white",
-      render: (_, row) => (
-        <div className="flex items-center gap-2">
-          <FileText className="size-4 text-purple-400" />
-          <span>{row.title}</span>
-        </div>
-      ),
-    },
-    {
-      header: "CATEGORY",
-      accessorKey: "category",
-      headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 uppercase py-3 px-3",
-      cellClassName: "py-3 px-3 text-xs text-slate-300",
-      render: (_, row) => (
-        <span className="bg-white/5 border border-white/10 px-2 py-0.5 rounded text-[10px]">
-          {row.category}
-        </span>
-      ),
-    },
-    {
-      header: "UPLOAD DATE",
-      accessorKey: "title",
-      headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 uppercase py-3 px-3",
-      cellClassName: "py-3 px-3 font-mono text-xs text-[#9fb3cf]",
-      render: (_, row) => row.uploadDate || row.uploadedDate || "—",
-    },
-    {
-      header: "FILE SIZE",
-      accessorKey: "fileSize",
-      headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 uppercase py-3 px-3",
-      cellClassName: "py-3 px-3 font-mono text-xs text-[#9fb3cf]",
-      render: (_, row) => row.fileSize,
-    },
-    {
-      header: "STATUS",
-      accessorKey: "title",
-      headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 uppercase py-3 px-3",
-      cellClassName: "py-3 px-3 text-xs",
-      render: (_, row) => (
-        <span className="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded text-[10px] font-semibold">
-          {row.status || "VERIFIED"}
-        </span>
-      ),
-    },
-    {
-      header: "ACTIONS",
-      accessorKey: "_id",
-      headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 uppercase py-3 px-3 text-right",
-      cellClassName: "py-3 px-3 text-right",
-      render: () => (
         <button
           type="button"
-          className="bg-white/5 border border-white/10 hover:bg-white/10 text-white text-xs px-2.5 py-1 rounded-md transition-colors font-medium inline-flex items-center gap-1 cursor-pointer"
+          onClick={() => onViewPayslip(row)}
+          className="inline-flex h-[39px] w-[86px] cursor-pointer flex-col items-center justify-center rounded-[8px] border border-[#0b6a86] bg-[#073f51] text-[8.5px] font-semibold leading-[13px] text-[#43d6ed] transition-colors hover:bg-[#0a4a5f]"
         >
-          <Download className="size-3" />
-          <span>Download</span>
+          <span>View</span>
+          <span>Payslip</span>
         </button>
       ),
     },
   ];
 
-  return (
-    <ReuseableModal
-      open={open}
-      onOpenChange={onOpenChange}
-      title=""
-      className="bg-[#0c1322] border-white/10 text-white max-w-4xl p-6 rounded-2xl max-h-[90vh]"
-      showCloseButton={false}
-      closeButtonClassName="hidden"
-      headerClassName="hidden"
-      bodyClassName="py-0 px-0 overflow-y-auto"
-    >
-      <div className="flex flex-col gap-6">
-        {/* Top Banner with Employee Information */}
-        <div className="bg-[#080d19] border border-white/10 rounded-2xl p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <div className="size-14 rounded-2xl bg-purple-600/20 border border-purple-500/30 text-purple-400 font-bold text-lg flex items-center justify-center shrink-0">
-              {initials}
-            </div>
-            <div>
-              <div className="flex items-center gap-2.5 flex-wrap">
-                <h2 className="text-xl font-bold text-white tracking-tight">
-                  {fullName}
-                </h2>
-                <span className="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[10px] px-2 py-0.5 rounded font-semibold tracking-wider uppercase flex items-center gap-1">
-                  <span className="size-1 rounded-full bg-emerald-400" />
-                  {currentEmp.status.toUpperCase()}
-                </span>
-              </div>
-              <p className="text-xs text-[#9fb3cf] mt-1">
-                {currentEmp.department} • {currentPosition}
-              </p>
-              <div className="flex items-center gap-3 text-[11px] text-[#9fb3cf]/70 font-mono mt-1.5 flex-wrap">
-                <span>TRN: {currentTrn}</span>
-                <span>•</span>
-                <span>NIS: {currentNis}</span>
-                <span>•</span>
-                <span>{currentEmp.phone}</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2 self-end sm:self-auto shrink-0">
-            <button
-              type="button"
-              onClick={() => onEditEmployee(currentEmp)}
-              className="bg-white/5 border border-white/10 hover:bg-white/10 text-white text-xs px-3.5 py-1.5 rounded-xl transition-colors font-semibold cursor-pointer"
-            >
-              Edit Details
-            </button>
-            <button
-              type="button"
-              onClick={() => onOpenChange(false)}
-              className="p-1.5 rounded-xl text-[#9fb3cf] hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
-            >
-              <X className="size-5" />
-            </button>
-          </div>
+  const customHeader = (
+    <div className="flex items-start gap-[15px] border-b border-[#202e45] pt-[26px] pb-[11px] pr-[38px]">
+      <span className="flex size-[56px] shrink-0 items-center justify-center rounded-[12px] bg-[#05b795] text-[16px] font-bold text-white">
+        {profile.avatarInitials || getInitials(fullName)}
+      </span>
+      <div className="min-w-0 flex-1 pt-[7px]">
+        <div className="flex flex-wrap items-center gap-[10px]">
+          <h2 className="text-[22px] font-bold leading-[26px] text-[#f8fbff]">{fullName}</h2>
+          <PayrollTag variant={statusTagVariant(profile.status)} className="h-[21px] rounded-[3px] border-[#0a5a4f] bg-[#073b33] px-[5px] text-[10px] font-medium">
+            {profile.status?.toUpperCase()}
+          </PayrollTag>
         </div>
-
-        {/* Sub-tab Navigation (Without Numbers) */}
-        <div className="flex items-center gap-1 overflow-x-auto no-scrollbar bg-[#080d19] p-1.5 rounded-xl border border-white/5">
-          {subTabs.map((tab) => {
-            const isActive = activeSubTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setActiveSubTab(tab.id)}
-                className={cn(
-                  "px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all whitespace-nowrap cursor-pointer shrink-0",
-                  isActive
-                    ? "bg-[#2061ef] text-white shadow-md shadow-blue-950/40"
-                    : "text-[#9fb3cf] hover:text-white hover:bg-white/5"
-                )}
-              >
-                {tab.icon}
-                <span>{tab.label}</span>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* SUBTAB 1: OVERVIEW */}
-        {activeSubTab === "overview" && (
-          <div className="space-y-5">
-            {/* 4 Stat Cards */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <div className="bg-[#080d19] border border-white/10 rounded-xl p-3.5">
-                <span className="text-[10px] font-bold text-[#9fb3cf] uppercase tracking-wider block">
-                  Base Pay Rate
-                </span>
-                <span className="text-base sm:text-lg font-bold text-white font-mono mt-1 block">
-                  ${currentRate.toLocaleString("en-US", { minimumFractionDigits: 2 })}
-                </span>
-                <span className="text-[10px] text-emerald-400 mt-0.5 block">
-                  {currentEmp.compensationType || currentEmp.payType || "Monthly"}
-                </span>
-              </div>
-
-              <div className="bg-[#080d19] border border-white/10 rounded-xl p-3.5">
-                <span className="text-[10px] font-bold text-[#9fb3cf] uppercase tracking-wider block">
-                  YTD Gross Pay
-                </span>
-                <span className="text-base sm:text-lg font-bold text-white font-mono mt-1 block">
-                  $1,450,000.00
-                </span>
-                <span className="text-[10px] text-[#9fb3cf] mt-0.5 block">
-                  Current Financial Year
-                </span>
-              </div>
-
-              <div className="bg-[#080d19] border border-white/10 rounded-xl p-3.5">
-                <span className="text-[10px] font-bold text-[#9fb3cf] uppercase tracking-wider block">
-                  YTD Statutory Taxes
-                </span>
-                <span className="text-base sm:text-lg font-bold text-rose-400 font-mono mt-1 block">
-                  $102,600.00
-                </span>
-                <span className="text-[10px] text-[#9fb3cf] mt-0.5 block">
-                  NIS, NHT, EdTax, PAYE
-                </span>
-              </div>
-
-              <div className="bg-[#080d19] border border-white/10 rounded-xl p-3.5">
-                <span className="text-[10px] font-bold text-[#9fb3cf] uppercase tracking-wider block">
-                  Leave Balance
-                </span>
-                <span className="text-base sm:text-lg font-bold text-emerald-400 font-mono mt-1 block">
-                  14 Days
-                </span>
-                <span className="text-[10px] text-[#9fb3cf] mt-0.5 block">
-                  Available Vacation &amp; Sick
-                </span>
-              </div>
-            </div>
-
-            {/* Personal & Employment details */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="bg-[#080d19] border border-white/10 rounded-xl p-4 space-y-3">
-                <span className="text-xs font-bold text-white uppercase tracking-wider block border-b border-white/5 pb-2">
-                  Personal Details &amp; Contact
-                </span>
-                <div className="grid grid-cols-2 gap-2 text-xs">
-                  <div>
-                    <span className="text-[#9fb3cf] block">Full Name:</span>
-                    <span className="text-white font-medium">{fullName}</span>
-                  </div>
-                  <div>
-                    <span className="text-[#9fb3cf] block">Email:</span>
-                    <span className="text-white font-medium truncate block">{currentEmp.email}</span>
-                  </div>
-                  <div>
-                    <span className="text-[#9fb3cf] block">Primary Phone:</span>
-                    <span className="text-white font-medium">{currentEmp.phone}</span>
-                  </div>
-                  <div>
-                    <span className="text-[#9fb3cf] block">TRN:</span>
-                    <span className="text-white font-mono">{currentTrn}</span>
-                  </div>
-                  <div>
-                    <span className="text-[#9fb3cf] block">NIS Number:</span>
-                    <span className="text-white font-mono">{currentNis}</span>
-                  </div>
-                  <div>
-                    <span className="text-[#9fb3cf] block">Parish:</span>
-                    <span className="text-white">St. Catherine</span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="bg-[#080d19] border border-white/10 rounded-xl p-4 space-y-3">
-                <span className="text-xs font-bold text-white uppercase tracking-wider block border-b border-white/5 pb-2">
-                  Employment &amp; Banking Summary
-                </span>
-                <div className="grid grid-cols-2 gap-2 text-xs">
-                  <div>
-                    <span className="text-[#9fb3cf] block">Department:</span>
-                    <span className="text-white font-medium">{currentEmp.department}</span>
-                  </div>
-                  <div>
-                    <span className="text-[#9fb3cf] block">Job Title:</span>
-                    <span className="text-white font-medium">{currentPosition}</span>
-                  </div>
-                  <div>
-                    <span className="text-[#9fb3cf] block">Employment Type:</span>
-                    <span className="text-white font-medium">{currentEmp.employmentType}</span>
-                  </div>
-                  <div>
-                    <span className="text-[#9fb3cf] block">Hire Date:</span>
-                    <span className="text-white font-mono">{currentEmp.hireDate || "2024-03-15"}</span>
-                  </div>
-                  <div>
-                    <span className="text-[#9fb3cf] block">Disbursement Bank:</span>
-                    <span className="text-white">{currentEmp.bankName || currentEmp.bankDetails?.bankName || "NCB Portmore"}</span>
-                  </div>
-                  <div>
-                    <span className="text-[#9fb3cf] block">Account Number:</span>
-                    <span className="text-white font-mono">{currentEmp.accountNumberMasked || currentEmp.bankDetails?.accountNumber || "••• 4029"}</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* SUBTAB 2: EMPLOYMENT */}
-        {activeSubTab === "employment" && (
-          <div className="space-y-4">
-            <div className="bg-[#080d19] border border-white/10 rounded-xl p-5 space-y-4">
-              <h3 className="text-sm font-bold text-white uppercase tracking-wider border-b border-white/5 pb-2">
-                Official Staff Employment Record
-              </h3>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
-                <div>
-                  <span className="text-[#9fb3cf] block">Department</span>
-                  <span className="text-white font-semibold text-sm">{currentEmp.department}</span>
-                </div>
-                <div>
-                  <span className="text-[#9fb3cf] block">Designation</span>
-                  <span className="text-white font-semibold text-sm">{currentPosition}</span>
-                </div>
-                <div>
-                  <span className="text-[#9fb3cf] block">Employment Classification</span>
-                  <span className="text-white font-semibold text-sm">{currentEmp.employmentType}</span>
-                </div>
-                <div>
-                  <span className="text-[#9fb3cf] block">Commencement / Hire Date</span>
-                  <span className="text-white font-mono text-sm">{currentEmp.hireDate || "2024-03-15"}</span>
-                </div>
-                <div>
-                  <span className="text-[#9fb3cf] block">Probation Status</span>
-                  <span className="text-emerald-400 font-semibold text-sm">Completed &amp; Confirmed</span>
-                </div>
-                <div>
-                  <span className="text-[#9fb3cf] block">Direct Supervisor</span>
-                  <span className="text-white font-semibold text-sm">{currentEmp.supervisor || "Facilities Operations Manager"}</span>
-                </div>
-                <div>
-                  <span className="text-[#9fb3cf] block">Contracted Weekly Hours</span>
-                  <span className="text-white font-mono text-sm">{currentEmp.weeklyHours || 40} Hours / Week</span>
-                </div>
-                <div>
-                  <span className="text-[#9fb3cf] block">Overtime Authorized</span>
-                  <span className="text-emerald-400 font-semibold text-sm">
-                    {currentEmp.overtimeEligible ? "Eligible (1.5x / 2.0x)" : "Standard Salary"}
-                  </span>
-                </div>
-                <div>
-                  <span className="text-[#9fb3cf] block">Assigned Physical Post</span>
-                  <span className="text-white font-semibold text-sm">Central Depot &amp; Boulevard</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-[#080d19] border border-white/10 rounded-xl p-4 flex items-center justify-between">
-              <div>
-                <span className="text-xs font-bold text-white">Need to update employment classification?</span>
-                <p className="text-[11px] text-[#9fb3cf] mt-0.5">
-                  Update role titles, assigned departments, supervisor links, and overtime eligibility.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => onEditEmployee(currentEmp)}
-                className="bg-[#2061ef] hover:bg-blue-600 text-white text-xs px-3 py-1.5 rounded-lg font-semibold cursor-pointer"
-              >
-                Modify Record
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* SUBTAB 3: COMPENSATION */}
-        {activeSubTab === "compensation" && (
-          <div className="space-y-4">
-            <div className="bg-[#080d19] border border-white/10 rounded-xl p-4 flex items-center justify-between">
-              <div>
-                <span className="text-xs text-[#9fb3cf] block">Active Base Compensation Package</span>
-                <span className="text-lg font-bold text-white font-mono">
-                  ${currentRate.toLocaleString("en-US", { minimumFractionDigits: 2 })}{" "}
-                  {currentEmp.compensationType === "Hourly" || currentEmp.payType === "Hourly" ? "/ hr" : "/ mo"}
-                </span>
-                <span className="text-xs text-purple-400 block mt-0.5">
-                  Frequency: {currentEmp.payFrequency || currentEmp.payType || "Monthly"} • Disbursed via Direct Bank Deposit
-                </span>
-              </div>
-              <div className="text-right">
-                <span className="text-xs text-[#9fb3cf] block">Statutory Threshold</span>
-                <span className="text-xs text-emerald-400 font-semibold block">
-                  J$1,500,096 / Year Claimed
-                </span>
-              </div>
-            </div>
-
-            <div className="overflow-hidden rounded-xl border border-white/10 bg-[#080d19]">
-              <div className="p-3.5 border-b border-white/10 flex items-center justify-between">
-                <span className="text-xs font-bold text-white uppercase tracking-wider">
-                  Compensation History &amp; Audit Trail
-                </span>
-              </div>
-              <ReusableTable
-                data={DUMMY_SALARY_AUDIT_TRAIL}
-                columns={auditColumns}
-                scroll={false}
-                pagination={false}
-                containerClassName="border-0 shadow-none bg-transparent"
-                tableClassName="bg-transparent"
-                headerRowClassName="border-b border-white/10 bg-[#0a101f]"
-                rowClassName="border-b border-white/5 hover:bg-white/[0.02]"
-              />
-            </div>
-          </div>
-        )}
-
-        {/* SUBTAB 4: TIMESHEETS */}
-        {activeSubTab === "timesheets" && (
-          <div className="space-y-4">
-            <div className="overflow-hidden rounded-xl border border-white/10 bg-[#080d19]">
-              <div className="p-3.5 border-b border-white/10 flex items-center justify-between">
-                <span className="text-xs font-bold text-white uppercase tracking-wider">
-                  Logged Duty Shifts &amp; Overtime Records
-                </span>
-              </div>
-              <ReusableTable
-                data={DUMMY_TIMESHEETS}
-                columns={timesheetColumns}
-                scroll={false}
-                pagination={false}
-                containerClassName="border-0 shadow-none bg-transparent"
-                tableClassName="bg-transparent"
-                headerRowClassName="border-b border-white/10 bg-[#0a101f]"
-                rowClassName="border-b border-white/5 hover:bg-white/[0.02]"
-              />
-            </div>
-          </div>
-        )}
-
-        {/* SUBTAB 5: LEAVE */}
-        {activeSubTab === "leave" && (
-          <div className="space-y-4">
-            <div className="overflow-hidden rounded-xl border border-white/10 bg-[#080d19]">
-              <div className="p-3.5 border-b border-white/10 flex items-center justify-between">
-                <span className="text-xs font-bold text-white uppercase tracking-wider">
-                  Annual Statutory Leave Balances &amp; Entitlements
-                </span>
-              </div>
-              <ReusableTable
-                data={DUMMY_LEAVE_BALANCES}
-                columns={leaveColumns}
-                scroll={false}
-                pagination={false}
-                containerClassName="border-0 shadow-none bg-transparent"
-                tableClassName="bg-transparent"
-                headerRowClassName="border-b border-white/10 bg-[#0a101f]"
-                rowClassName="border-b border-white/5 hover:bg-white/[0.02]"
-              />
-            </div>
-          </div>
-        )}
-
-        {/* SUBTAB 6: PAYSLIPS */}
-        {activeSubTab === "payslips" && (
-          <div className="space-y-4">
-            <div className="overflow-hidden rounded-xl border border-white/10 bg-[#080d19]">
-              <div className="p-3.5 border-b border-white/10 flex items-center justify-between">
-                <span className="text-xs font-bold text-white uppercase tracking-wider">
-                  Issued Historical Staff Payslips
-                </span>
-              </div>
-              <ReusableTable
-                data={DUMMY_PAYSLIPS}
-                columns={payslipColumns}
-                scroll={false}
-                pagination={false}
-                containerClassName="border-0 shadow-none bg-transparent"
-                tableClassName="bg-transparent"
-                headerRowClassName="border-b border-white/10 bg-[#0a101f]"
-                rowClassName="border-b border-white/5 hover:bg-white/[0.02]"
-              />
-            </div>
-          </div>
-        )}
-
-        {/* SUBTAB 7: DOCUMENTS */}
-        {activeSubTab === "documents" && (
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <span className="text-xs text-[#9fb3cf]">
-                Official personnel certificates, contracts, and police records
-              </span>
-              <button
-                type="button"
-                className="bg-[#a855f7] hover:bg-[#9333ea] text-white text-xs px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
-              >
-                <Plus className="size-3.5 stroke-[2.5]" />
-                <span>Upload Document</span>
-              </button>
-            </div>
-
-            <div className="overflow-hidden rounded-xl border border-white/10 bg-[#080d19]">
-              <ReusableTable
-                data={DUMMY_HR_DOCUMENTS}
-                columns={documentColumns}
-                scroll={false}
-                pagination={false}
-                containerClassName="border-0 shadow-none bg-transparent"
-                tableClassName="bg-transparent"
-                headerRowClassName="border-b border-white/10 bg-[#0a101f]"
-                rowClassName="border-b border-white/5 hover:bg-white/[0.02]"
-              />
-            </div>
-          </div>
-        )}
+        <p className="mt-[3px] text-[12px] leading-[15px]">
+          <span className="text-[#00c7ef]">{profile.employeeId}</span>
+          <span className="text-[#d9e2ee]"> • {position} • </span>
+          <span className="text-[#8296b2]">{profile.department}</span>
+        </p>
       </div>
-    </ReuseableModal>
+      <button
+        type="button"
+        onClick={() => onEditEmployee(profile)}
+        className="mt-[10px] inline-flex h-[29px] shrink-0 cursor-pointer items-center rounded-[8px] border border-[#2a3b52] bg-[#1d2b3f] px-[15px] text-[12px] font-semibold text-white transition-colors hover:bg-[#24354d]"
+      >
+        Edit Profile
+      </button>
+    </div>
+  );
+
+  return (
+    <>
+      <PayrollModal
+        open={open}
+        onOpenChange={onOpenChange}
+        title={`${fullName} profile`}
+        customHeader={customHeader}
+        maxWidth="sm:max-w-[897px]"
+        bodyClassName="pb-[25px]"
+        closeButtonClassName="top-[47px] right-[30px]"
+      >
+        <PayrollPillTabs
+          tabs={tabs}
+          active={activeTab}
+          onChange={setActiveTab}
+          className="gap-[4px] border-b border-[#202e45] py-[13px]"
+          tabClassName="h-[30px] px-[12px]"
+        />
+
+        <div className="pt-[21px]">
+          {activeTab === "overview" && (
+            <div className="grid gap-[17px] md:grid-cols-2">
+              <ProfileSection className="px-[17px] pt-[17px] pb-[17px]">
+                <h3 className="text-[10px] font-bold uppercase leading-[12px] tracking-[0.04em] text-[#93a6c0]">
+                  Personal &amp; Contact Details
+                </h3>
+                <div className="mt-[16px] space-y-[10.5px]">
+                  <DetailRow label="Date of Birth:" value={profile.dateOfBirth ?? "—"} />
+                  <DetailRow label="Gender:" value={profile.gender ?? "—"} />
+                  <DetailRow label="Phone:" value={profile.phone || "—"} />
+                  <DetailRow label="Email:" value={profile.email || "—"} valueClassName="text-[#00c8ee]" />
+                  <DetailRow label="Address:" value={profile.residentialAddress ?? "—"} />
+                </div>
+              </ProfileSection>
+              <ProfileSection className="px-[17px] pt-[17px] pb-[17px]">
+                <h3 className="text-[10px] font-bold uppercase leading-[12px] tracking-[0.04em] text-[#93a6c0]">
+                  Banking &amp; Statutory Credentials
+                </h3>
+                <div className="mt-[16px] space-y-[10.5px]">
+                  <DetailRow label="Bank:" value={profile.bankName ?? profile.bankDetails?.bankName ?? "—"} />
+                  <DetailRow label="Account No:" value={profile.accountNumberMasked ?? "—"} />
+                  <DetailRow label="Disbursement:" value={profile.paymentMethod ?? "—"} valueClassName="text-[#00e4aa]" />
+                  <DetailRow label="TRN Number:" value={profile.trnNumber ?? profile.trn ?? "—"} />
+                  <DetailRow label="NIS Number:" value={profile.nisNumber ?? profile.nis ?? "—"} />
+                </div>
+              </ProfileSection>
+            </div>
+          )}
+
+          {activeTab === "employment" && (
+            <ProfileSection title="Employment Terms & Hierarchy" className="pb-[17px]">
+              <div className="mt-[19px] grid gap-[12px] px-[16px] sm:grid-cols-3">
+                <InfoTile label="Position Title" value={position} />
+                <InfoTile label="Department" value={profile.department} valueClassName="text-[#00c8ee]" />
+                <InfoTile label="Contract Type" value={(profile.contractType ?? "—").split(" ")[0]} />
+                <InfoTile label="Hire Date" value={profile.hireDate ?? "—"} />
+                <InfoTile label="Direct Supervisor" value={profile.supervisor ?? "—"} />
+                <InfoTile label="Employment Type" value={employmentType} valueClassName="text-[#00dda5]" />
+              </div>
+            </ProfileSection>
+          )}
+
+          {activeTab === "compensation" && (
+            <div className="space-y-[17px]">
+              <ProfileSection
+                title="Active Compensation Package"
+                subtitle="Configured Jamaican payroll compensation schedule."
+                className="pb-[15px]"
+                headerClassName="min-h-[60px] border-b border-[#1d2b41] px-[14px] pt-[15px] pb-[10px]"
+                action={
+                  <button
+                    type="button"
+                    onClick={() => onEditEmployee(profile)}
+                    className={cn(PAYROLL_PRIMARY_BUTTON_CLASS, "h-[28px] rounded-[8px] px-[13px] text-[8.2px]")}
+                  >
+                    Adjust Salary / Rate
+                  </button>
+                }
+              >
+                <div className="mt-[14px] grid gap-[11px] px-[14px] sm:grid-cols-4">
+                  <InfoTile
+                    label="Base Compensation"
+                    value={`${money(monthlyRate)} JMD/${isHourly ? "hr" : "mo"}`}
+                    className="pt-[9px] pb-[10px] [&>p+p]:mt-[5px]"
+                  />
+                  <InfoTile
+                    label="Frequency"
+                    value={profile.payFrequency ?? profile.payType ?? "Monthly"}
+                    valueClassName="text-[#00c8ee]"
+                    className="pt-[9px] pb-[10px] [&>p+p]:mt-[5px]"
+                  />
+                  <InfoTile label="Allowances" value={`${money(profile.allowances)} JMD`} className="pt-[9px] pb-[10px] [&>p+p]:mt-[5px]" />
+                  <InfoTile
+                    label="Overtime Status"
+                    value={profile.overtimeEligible ? "Eligible (1.5x / 2.0x)" : "Exempt / Not Eligible"}
+                    className="pt-[9px] pb-[10px] [&>p+p]:mt-[5px]"
+                  />
+                </div>
+              </ProfileSection>
+
+              <PayrollTableCard
+                data={salaryHistory}
+                columns={salaryColumns}
+                title="Historical Salary Audit Trail"
+                subtitle="Historical records are permanently retained and never overwritten"
+                {...PROFILE_TABLE_PROPS}
+                titleBarClassName="min-h-[59px] border-[#1d2b41] px-[14px]"
+                rowHeightClassName="h-[53px] px-[14px]"
+              />
+            </div>
+          )}
+
+          {activeTab === "timesheets" && (
+            <PayrollTableCard
+              data={timesheets}
+              columns={timesheetColumns}
+              title="Employee Recorded Timesheets"
+              headerRight={<span className="text-[7.5px] text-[#8498b4]">{timesheets.length} records</span>}
+              {...PROFILE_TABLE_PROPS}
+              headRowClassName="h-[39px] border-[#202f46] bg-[#111a2d] hover:bg-[#111a2d]"
+              rowHeightClassName="h-[42px] px-[14px]"
+            />
+          )}
+
+          {activeTab === "leave" && (
+            <div className="space-y-[17px]">
+              <div className="grid gap-[14px] sm:grid-cols-3">
+                <ProfileSection className="min-h-[95px] px-[17px] pt-[16px] pb-[14px]">
+                  <p className="text-[12px] font-semibold uppercase leading-[15px] text-[#d9e2ee]">Annual Vacation Leave</p>
+                  <p className="mt-[5px] text-[18px] font-bold leading-[22px] text-[#00dda5]">
+                    {leaveBalance.annualVacationDaysLeft} Days Left
+                  </p>
+                  <p className="mt-[6px] text-[9.8px] leading-[12px] text-[#c4cfdd]">
+                    Used: {leaveBalance.annualVacationDaysUsed} of {leaveBalance.annualVacationDaysTotal} Days
+                  </p>
+                </ProfileSection>
+                <ProfileSection className="min-h-[95px] px-[17px] pt-[16px] pb-[14px]">
+                  <p className="text-[12px] font-semibold uppercase leading-[15px] text-[#d9e2ee]">Certified Sick Leave</p>
+                  <p className="mt-[5px] text-[18px] font-bold leading-[22px] text-[#00dda5]">
+                    {leaveBalance.certifiedSickDaysLeft} Days Left
+                  </p>
+                  <p className="mt-[6px] text-[9.8px] leading-[12px] text-[#c4cfdd]">
+                    Used: {leaveBalance.certifiedSickDaysUsed} of {leaveBalance.certifiedSickDaysTotal} Days
+                  </p>
+                </ProfileSection>
+                <ProfileSection className="min-h-[95px] px-[17px] pt-[16px] pb-[14px]">
+                  <p className="text-[12px] font-semibold uppercase leading-[15px] text-[#d9e2ee]">Maternity Leave</p>
+                  <p className="mt-[5px] text-[18px] font-bold leading-[22px] text-[#f8fbff]">Eligible (Maternity Act)</p>
+                  <p className="mt-[6px] text-[9.8px] leading-[12px] text-[#c4cfdd]">
+                    {leaveBalance.maternityDetails ?? "8 weeks paid statutory"}
+                  </p>
+                </ProfileSection>
+              </div>
+
+              <ProfileSection>
+                <div className="flex min-h-[48px] items-center border-b border-[#1d2b41] px-[16px]">
+                  <h3 className="text-[12px] font-semibold leading-[15px] text-[#f8fbff]">Leave Requests &amp; Activity</h3>
+                </div>
+                {leaveActivity.length === 0 ? (
+                  <p className="py-[29px] text-center text-[10px] leading-[12px] text-[#93a6c0]">No leave taken yet.</p>
+                ) : (
+                  <ul className="divide-y divide-[#1d2b41]">
+                    {leaveActivity.map((leave) => (
+                      <li key={leave._id} className="flex items-center justify-between gap-3 px-[16px] py-[12px]">
+                        <div>
+                          <p className="text-[9.4px] font-semibold text-white">{leave.leaveType}</p>
+                          <p className="mt-[3px] text-[8px] text-[#93a6c0]">
+                            {leave.startDate} – {leave.endDate} • {leave.days} Days
+                          </p>
+                        </div>
+                        <PayrollTag variant={statusTagVariant(leave.status)}>{leave.status}</PayrollTag>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </ProfileSection>
+            </div>
+          )}
+
+          {activeTab === "payslips" && (
+            <PayrollTableCard
+              data={payslips}
+              columns={payslipColumns}
+              title="Processed Payroll & Payslips"
+              {...PROFILE_TABLE_PROPS}
+              headRowClassName="h-[51px] border-[#202f46] bg-[#111a2d] hover:bg-[#111a2d]"
+              headClassName="pr-[4px] pl-[14px] text-[10px] font-bold leading-[11px] text-[#8498b4]"
+              rowHeightClassName="h-[66px] px-[16px]"
+            />
+          )}
+
+          {activeTab === "documents" && (
+            <ProfileSection>
+              <div className="mx-[16px] flex min-h-[49px] items-center justify-between gap-3 border-b border-[#1d2b41]">
+                <h3 className="text-[12px] font-semibold leading-[15px] text-[#f8fbff]">HR &amp; Statutory Records</h3>
+                <button
+                  type="button"
+                  onClick={() => setIsUploadOpen(true)}
+                  className={cn(PAYROLL_PRIMARY_BUTTON_CLASS, "h-[27px] gap-[5px] rounded-[7px] px-[12px] text-[11.5px]")}
+                >
+                  <Plus className="size-3.5 stroke-[2.5]" />
+                  Upload Document
+                </button>
+              </div>
+              {documents.length === 0 ? (
+                <p className="py-[28px] text-center text-[8.5px] text-[#93a6c0]">No documents uploaded yet.</p>
+              ) : (
+                <ul className="divide-y divide-[#1d2b41] px-[16px]">
+                  {documents.map((doc: IHrDocumentItem) => (
+                    <li key={doc._id} className="flex min-h-[69px] items-center gap-[15px]">
+                      <Rows4 className="size-[16px] shrink-0 text-[#00c8ee]" />
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-[12px] font-semibold leading-[15px] text-[#f8fbff]">{doc.title}</p>
+                        <p className="mt-[2px] text-[9.9px] leading-[12px] text-[#93a6c0]">
+                          {doc.category} • {doc.fileSize} • Uploaded {doc.uploadDate ?? doc.uploadedDate}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => doc.downloadUrl && doc.downloadUrl !== "#" && window.open(doc.downloadUrl, "_blank", "noopener,noreferrer")}
+                        className={cn(PAYROLL_DARK_BUTTON_CLASS, "h-[26px] w-[75px] justify-center border-[#2b3b54] px-0 text-[9.6px] font-semibold")}
+                      >
+                        Download
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </ProfileSection>
+          )}
+        </div>
+      </PayrollModal>
+
+      <UploadDocumentModal open={isUploadOpen} onOpenChange={setIsUploadOpen} employeeId={profile.employeeId} />
+    </>
   );
 };
 

@@ -11,6 +11,7 @@ interface ReuseSearchInputProps {
     className?: string;
     inputClassName?: string;
     showIcon?: boolean;
+    iconClassName?: string;
 }
 
 const ReuseSearchInput: React.FC<ReuseSearchInputProps> = ({
@@ -21,6 +22,7 @@ const ReuseSearchInput: React.FC<ReuseSearchInputProps> = ({
     className = "",
     inputClassName = "",
     showIcon = true,
+    iconClassName,
 }) => {
     const debounceTimerRef = useRef<any | null>(null);
 
@@ -44,7 +46,7 @@ const ReuseSearchInput: React.FC<ReuseSearchInputProps> = ({
     return (
         <div className={cn(`relative`, className)}>
             {showIcon && (
-                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#9fb3cf]/70 size-4 pointer-events-none" />
+                <Search className={cn("absolute left-3.5 top-1/2 -translate-y-1/2 text-[#9fb3cf]/70 size-4 pointer-events-none", iconClassName)} />
             )}
             <Input
                 type="text"

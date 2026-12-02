@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,300..900;1,300..900&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,300..900;1,300..900&family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap");
 @import "tailwindcss";
 @import "tw-animate-css";
 
@@ -16,6 +16,9 @@
   --color-error: #e53935;
   --color-success: #11c186;
   --color-warning: #ffa500;
+
+  /* Typeface of the Payroll & HR designs. Applied with the `font-jakarta` class. */
+  --font-jakarta: "Plus Jakarta Sans", "Figtree", sans-serif;
 }
 
 html,

@@ -1,65 +1,84 @@
 import * as z from "zod";
-import { requiredText, optionalText, emailAddress } from "./common";
+import {
+  requiredText,
+  optionalText,
+  phoneNumber,
+  optionalPhoneNumber,
+  moneyAmount,
+  requiredDate,
+  wholeNumber,
+} from "./common";
 
 // ---------------------------------------------------------------------------
 // 1. Employee Form Schema (Add / Edit Employee)
 // ---------------------------------------------------------------------------
+const optionalEmail = z
+  .string()
+  .trim()
+  .refine((value) => value === "" || z.email().safeParse(value).success, "Enter a valid email address");
+
+const optionalDate = z.date().optional();
+
+/** Jamaican TRN: nine digits, usually written 123-456-789. */
+const TRN_PATTERN = /^\d{3}-?\d{3}-?\d{3}$/;
+
 export const employeeFormSchema = z.object({
-  // Step 1: Personal
-  firstName: requiredText("First name", 60),
-  lastName: requiredText("Last name", 60),
-  nationalId: optionalText("National ID / Passport", 60),
-  trn: requiredText("TRN", 20),
-  nis: requiredText("NIS", 20),
-  dob: z.any().optional(),
-  gender: z.string().optional(),
-  phone: requiredText("Phone number", 30),
-  email: emailAddress,
-  streetAddress: optionalText("Residential street address", 150),
-  parish: z.string().optional(),
+  // Tab 1: Personal
+  fullName: requiredText("Full legal name", 100),
+  employeeId: requiredText("Employee ID", 30),
+  dateOfBirth: optionalDate,
+  gender: z.string(),
+  phone: phoneNumber,
+  email: optionalEmail,
+  residentialAddress: optionalText("Residential address", 150),
   emergencyContactName: optionalText("Emergency contact name", 100),
-  emergencyContactPhone: optionalText("Emergency contact phone", 30),
-  emergencyContactRelationship: optionalText("Emergency contact relationship", 50),
+  emergencyContactRelationship: optionalText("Emergency contact relation", 50),
+  emergencyContactPhone: optionalPhoneNumber,
 
-  // Step 2: Employment
+  // Tab 2: Employment
+  jobTitle: requiredText("Job title / position", 80),
   department: requiredText("Department", 60),
-  jobTitle: requiredText("Job title", 80),
-  employmentType: requiredText("Employment type", 40),
-  hireDate: z.any().optional(),
-  probationEndDate: z.any().optional(),
-  supervisor: optionalText("Supervisor", 80),
-  assignedPost: optionalText("Assigned post", 80),
-  weeklyHours: z.any().optional(),
-  overtimeEligible: z.boolean().optional(),
+  employmentType: z.string(),
+  employmentStatus: z.string(),
+  hireDate: requiredDate("Hire date"),
+  supervisor: optionalText("Direct supervisor", 80),
+  contractType: z.string(),
+  probationEndDate: optionalDate,
 
-  // Step 3: Pay & Salary
-  compensationType: requiredText("Compensation type", 40),
-  basePayRate: z.any().optional(),
-  payFrequency: requiredText("Pay frequency", 40),
-  standardHoursPerPeriod: z.any().optional(),
-  overtimeRate: z.string().optional(),
-  holidayOvertimeRate: z.string().optional(),
-  housingAllowance: z.any().optional(),
-  travelAllowance: z.any().optional(),
-  utilityAllowance: z.any().optional(),
+  // Tab 3: Pay & Salary
+  payType: requiredText("Pay type", 40),
+  basicSalary: moneyAmount("Monthly basic salary"),
+  payFrequency: z.string(),
+  allowances: moneyAmount("Monthly taxable allowances", { allowZero: true }),
+  effectiveDate: optionalDate,
+  payrollStartDate: optionalDate,
+  overtimeEligible: z.boolean(),
 
-  // Step 4: Banking
-  disbursementMethod: requiredText("Disbursement method", 40),
-  bankName: optionalText("Bank name", 80),
-  branchName: optionalText("Branch name", 80),
-  accountNumber: optionalText("Account number", 40),
-  accountType: optionalText("Account type", 30),
-  currency: optionalText("Currency", 10),
-  disbursementNotes: optionalText("Disbursement notes", 255),
+  // Tab 4: Banking
+  bankName: requiredText("Commercial bank", 80),
+  bankBranch: optionalText("Bank branch", 80),
+  accountHolderName: requiredText("Account holder name", 100),
+  accountNumber: requiredText("Account number", 30).refine(
+    (value) => /^\d{6,20}$/.test(value.replace(/[\s-]/g, "")),
+    "Account number must be 6 to 20 digits"
+  ),
+  paymentMethod: z.string(),
 
-  // Step 5: Statutory
-  claimIncomeTaxThreshold: z.boolean().optional(),
-  nisExempt: z.boolean().optional(),
-  nhtExempt: z.boolean().optional(),
-  edTaxExempt: z.boolean().optional(),
-  voluntaryPension: z.any().optional(),
-  welfareContribution: z.any().optional(),
+  // Tab 5: Jamaican Statutory
+  trn: requiredText("TRN", 11).refine((value) => TRN_PATTERN.test(value), "TRN must be 9 digits (e.g. 100-000-000)"),
+  nis: requiredText("NIS number", 20),
+  nht: optionalText("NHT number", 20),
+  taxExemptionStatus: z.string(),
 });
+
+/** Fields checked before the modal moves to the next tab. */
+export const EMPLOYEE_FORM_STEP_FIELDS = [
+  ["fullName", "employeeId", "dateOfBirth", "gender", "phone", "email", "residentialAddress", "emergencyContactName", "emergencyContactRelationship", "emergencyContactPhone"],
+  ["jobTitle", "department", "employmentType", "employmentStatus", "hireDate", "supervisor", "contractType", "probationEndDate"],
+  ["payType", "basicSalary", "payFrequency", "allowances", "effectiveDate", "payrollStartDate", "overtimeEligible"],
+  ["bankName", "bankBranch", "accountHolderName", "accountNumber", "paymentMethod"],
+  ["trn", "nis", "nht", "taxExemptionStatus"],
+] as const satisfies ReadonlyArray<ReadonlyArray<keyof z.infer<typeof employeeFormSchema>>>;
 
 export const addEmployeeSchema = employeeFormSchema;
 export const updateEmployeeSchema = employeeFormSchema.partial();
@@ -75,8 +94,12 @@ export const uploadHrDocumentSchema = z.object({
   targetEmployee: requiredText("Target employee", 120),
   documentTitle: requiredText("Document title", 120),
   category: requiredText("Document category", 80),
-  expiryDate: z.any().optional(),
-  file: z.any().optional(),
+  expiryDate: z.date().optional(),
+  /** Files picked in the drop zone (FileWithPreview items from <FormUpload>). */
+  file: z
+    .array(z.object({ file: z.instanceof(File), preview: z.string() }))
+    .min(1, "Attach the PDF, PNG, or DOCX file")
+    .max(1, "Upload one file at a time"),
   notes: optionalText("Notes", 500),
 });
 
@@ -85,17 +108,22 @@ export type UploadHrDocumentFormValues = z.infer<typeof uploadHrDocumentSchema>;
 // ---------------------------------------------------------------------------
 // 3. Employee Leave Request Schema
 // ---------------------------------------------------------------------------
-export const recordLeaveSchema = z.object({
-  targetEmployee: requiredText("Target employee", 120),
-  leaveType: requiredText("Leave type", 80),
-  totalDays: z.number().min(1, "Total days must be at least 1"),
-  startDate: z.any().optional(),
-  endDate: z.any().optional(),
-  isPaidLeave: z.boolean(),
-  reason: requiredText("Reason for leave", 200),
-  supportingDocument: z.string().optional(),
-  internalNotes: optionalText("Internal notes", 500),
-});
+export const recordLeaveSchema = z
+  .object({
+    targetEmployee: requiredText("Target employee", 120),
+    leaveType: requiredText("Leave type", 80),
+    totalDays: wholeNumber("Total days", { min: 1, max: 120 }),
+    startDate: requiredDate("Start date"),
+    endDate: requiredDate("End date"),
+    isPaidLeave: z.boolean(),
+    reason: requiredText("Reason for leave", 200),
+    supportingDocument: optionalText("Supporting document", 160),
+    internalNotes: optionalText("Internal notes", 500),
+  })
+  .refine((values) => values.endDate >= values.startDate, {
+    message: "End date cannot be before the start date",
+    path: ["endDate"],
+  });
 
 export type RecordLeaveFormValues = z.infer<typeof recordLeaveSchema>;
 

@@ -1,13 +1,57 @@
 import React, { useState } from "react";
-import { Download, CheckCircle2 } from "lucide-react";
-import ReusableTable, { Column } from "@/Components/ui/CustomUi/ReuseableTable";
+import { Download } from "lucide-react";
+import { Column } from "@/Components/ui/CustomUi/ReuseableTable";
+import { IPayslipItem } from "@/types";
+import { cn } from "@/lib/utils";
 import { DUMMY_PAYROLL_BREAKDOWN, IPayrollLineItem, DUMMY_PAYSLIPS } from "../payrollDummyData";
 import PayrollRunReviewModal from "../Modals/PayrollRunReviewModal";
 import PayslipDetailModal from "../Modals/PayslipDetailModal";
-import { IPayslipItem } from "@/types";
+import PayrollTableCard from "../shared/PayrollTableCard";
+import PayrollStatCard from "../shared/PayrollStatCard";
+import PayrollTag from "../shared/PayrollTag";
+import {
+  PAYROLL_CARD_CLASS,
+  PAYROLL_PRIMARY_BUTTON_CLASS,
+  PAYROLL_SECONDARY_BUTTON_CLASS,
+} from "../shared/payrollStyles";
 // import { useGetPayrollRunsQuery } from "@/redux/features/payroll/payrollApi";
 
+/** Summary of the payroll run on screen. The API's IPayrollRunItem maps onto these fields. */
+interface IActivePayrollRun {
+  periodCode: string;
+  title: string;
+  disbursementDate: string;
+  status: string;
+  employeeCount: number;
+  scheduleLabel: string;
+  grossWages: number;
+  employeeDeductions: number;
+  netSalaries: number;
+  employerBurden: number;
+  postedToGl: boolean;
+}
+
+const DUMMY_ACTIVE_RUN: IActivePayrollRun = {
+  periodCode: "PPV2-PAY-2026-10",
+  title: "October 2026 Monthly Community Staff Payroll",
+  disbursementDate: "October 31, 2026",
+  status: "APPROVED",
+  employeeCount: 7,
+  scheduleLabel: "Direct ACH Deposit Schedule",
+  grossWages: 1098469,
+  employeeDeductions: 157632,
+  netSalaries: 940837,
+  employerBurden: 137313,
+  postedToGl: false,
+};
+
+const money = (value: number) => `$${value.toLocaleString("en-US")}`;
+
+const PAYSLIP_BUTTON_CLASS =
+  "inline-flex h-[28px] cursor-pointer items-center justify-center rounded-[7px] border border-[#035c71] bg-[#073f51] px-[13px] text-[8.7px] font-semibold text-[#43d6ed] transition-colors hover:bg-[#0a4a5f]";
+
 interface PayrollRunsViewProps {
+  /** Called after the run is approved, e.g. to refresh the page. */
   onNewPayrollRun?: () => void;
 }
 
@@ -16,141 +60,174 @@ const PayrollRunsView: React.FC<PayrollRunsViewProps> = () => {
   const [selectedPayslip, setSelectedPayslip] = useState<IPayslipItem | null>(null);
   const [isPayslipOpen, setIsPayslipOpen] = useState(false);
 
-  // TODO: wire to useGetPayrollRunsQuery once the endpoint exists.
+  // TODO: replace the dummy run and line items once the payroll runs endpoint is live.
   /*
   const { data: payrollRunsData, isFetching } = useGetPayrollRunsQuery(
-    { page: 1, limit: 10 },
+    { page: 1, limit: 1 },
     { refetchOnMountOrArgChange: true }
   );
+  const latestRun = payrollRunsData?.data?.data?.[0];
+  const activeRun: IActivePayrollRun = latestRun
+    ? {
+        periodCode: latestRun.runNumber || latestRun.runCycle,
+        title: latestRun.period,
+        disbursementDate: latestRun.disbursementDate || latestRun.payDate || "—",
+        status: latestRun.status,
+        employeeCount: latestRun.employeeCount ?? latestRun.headcount ?? 0,
+        scheduleLabel: "Direct ACH Deposit Schedule",
+        grossWages: latestRun.totalGrossPay ?? latestRun.grossWagesJmd ?? 0,
+        employeeDeductions: latestRun.totalDeductions ?? latestRun.statutoryDeductionsJmd ?? 0,
+        netSalaries: latestRun.totalNetPay ?? latestRun.netDisbursedJmd ?? 0,
+        employerBurden: 0, // not in the list response yet
+        postedToGl: false,
+      }
+    : DUMMY_ACTIVE_RUN;
   */
+  const activeRun = DUMMY_ACTIVE_RUN;
+  const lineItems = DUMMY_PAYROLL_BREAKDOWN;
+
+  const handleExportCsv = () => {
+    // TODO: swap for the server export once it exists, e.g. GET /admin/payroll/runs/:id/export.
+    const header = [
+      "Employee ID",
+      "Employee",
+      "Role",
+      "Pay Period",
+      "Basic Pay",
+      "Overtime (1.5x)",
+      "Allowances",
+      "Gross Pay",
+      "Employee Deductions",
+      "Employer Contributions",
+      "Net Pay",
+      "Status",
+    ];
+    const rows = lineItems.map((row) => [
+      row.employeeId,
+      row.employeeName,
+      row.role,
+      row.payPeriod,
+      row.basicPay,
+      row.overtime15x,
+      row.allowances,
+      row.grossPay,
+      row.employeeDeductions,
+      row.employerContributions,
+      row.netPay,
+      row.status,
+    ]);
+    const csv = [header, ...rows]
+      .map((cells) => cells.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(","))
+      .join("\n");
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `${activeRun.periodCode}-line-items.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
 
   const handleOpenPayslip = (row: IPayrollLineItem) => {
     const found = DUMMY_PAYSLIPS.find((p) => p.employeeId === row.employeeId);
-    if (found) {
-      setSelectedPayslip(found);
-    } else {
-      setSelectedPayslip({
-        _id: row._id,
-        payslipId: `PS-2026-10-${row.employeeId}`,
-        employeeId: row.employeeId,
-        employeeName: row.employeeName,
-        employeePosition: row.role,
-        payPeriod: "October 2026 Monthly",
-        grossEarnings: row.grossPay,
-        basicSalary: row.basicPay,
-        allowances: row.allowances,
-        employeeDeductions: row.employeeDeductions,
-        netDisbursed: row.netPay,
-        status: row.status,
-      } as IPayslipItem);
-    }
+    setSelectedPayslip(
+      found ??
+        ({
+          _id: row._id,
+          payslipId: `PS-2026-10-${row.employeeId}`,
+          employeeId: row.employeeId,
+          employeeName: row.employeeName,
+          employeePosition: row.role,
+          payPeriod: "October 2026 Monthly",
+          grossEarnings: row.grossPay,
+          basicSalary: row.basicPay,
+          allowances: row.allowances,
+          employeeDeductions: row.employeeDeductions,
+          netDisbursed: row.netPay,
+          status: row.status,
+        } as IPayslipItem)
+    );
     setIsPayslipOpen(true);
   };
 
   const columns: Column<IPayrollLineItem>[] = [
     {
-      header: "EMPLOYEE",
+      header: "Employee",
       accessorKey: "employeeName",
-      headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 uppercase py-4 px-4",
-      cellClassName: "py-4 px-4 text-xs",
+      cellClassName: "whitespace-normal!",
       render: (_, row) => (
-        <div className="flex items-center gap-3">
-          <div className="size-9 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[#00c57e] font-bold text-xs flex items-center justify-center shrink-0">
-            {row.employeeName
-              .split(" ")
-              .filter(Boolean)
-              .map((n) => n[0])
-              .join("")
-              .slice(0, 2)}
-          </div>
-          <div className="flex flex-col">
-            <span className="font-semibold text-white">{row.employeeName}</span>
-            <span className="text-[11px] text-[#9fb3cf] font-normal">
-              {row.employeeId} • {row.role}
-            </span>
-          </div>
+        <div className="flex flex-col">
+          <span className="whitespace-nowrap text-[10px] font-semibold leading-[13px] text-[#f5f7fb]">
+            {row.employeeName}
+          </span>
+          <span className="mt-[2px] text-[8px] leading-[10px] text-[#6f7e96]">
+            {row.employeeId} • {row.role}
+          </span>
         </div>
       ),
     },
     {
-      header: "PAY PERIOD",
+      header: <>Pay<br />Period</>,
       accessorKey: "payPeriod",
-      headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 uppercase py-4 px-4",
-      cellClassName: "py-4 px-4 font-mono text-xs text-slate-300",
-      render: (_, row) => row.payPeriod,
+      width: 70,
+      cellClassName: "whitespace-normal!",
+      render: (value) => <span className="block w-[30px] text-[8.7px] leading-[10px] text-[#8c99ad]">{value}</span>,
     },
     {
-      header: "BASIC PAY",
+      header: <>Basic<br />Pay</>,
       accessorKey: "basicPay",
-      headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 uppercase py-4 px-4",
-      cellClassName: "py-4 px-4 font-mono text-xs text-white",
-      render: (_, row) => `$${row.basicPay.toLocaleString("en-US")}`,
+      width: 85,
+      render: (value) => <span className="text-[8.7px] font-semibold text-white">{money(value)}</span>,
     },
     {
-      header: "OVERTIME (1.5X)",
+      header: <>Overtime<br />(1.5X)</>,
       accessorKey: "overtime15x",
-      headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 uppercase py-4 px-4",
-      cellClassName: "py-4 px-4 font-mono text-xs text-emerald-400",
-      render: (_, row) => (row.overtime15x > 0 ? `+$${row.overtime15x.toLocaleString("en-US")}` : "—"),
+      width: 82,
+      render: (value) => <span className="text-[8.7px] text-[#01d099]">+{money(value)}</span>,
     },
     {
-      header: "ALLOWANCES",
+      header: "Allowances",
       accessorKey: "allowances",
-      headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 uppercase py-4 px-4",
-      cellClassName: "py-4 px-4 font-mono text-xs text-slate-300",
-      render: (_, row) => (row.allowances > 0 ? `+$${row.allowances.toLocaleString("en-US")}` : "—"),
+      width: 101,
+      render: (value) => <span className="text-[8.7px] font-semibold text-white">+{money(value)}</span>,
     },
     {
-      header: "GROSS PAY",
+      header: <>Gross<br />Pay</>,
       accessorKey: "grossPay",
-      headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 uppercase py-4 px-4",
-      cellClassName: "py-4 px-4 font-mono text-xs font-semibold text-white",
-      render: (_, row) => `$${row.grossPay.toLocaleString("en-US")}`,
+      width: 84,
+      render: (value) => <span className="text-[8.7px] font-semibold text-white">{money(value)}</span>,
     },
     {
-      header: "EMPLOYEE DEDUCTIONS",
+      header: <>Employee<br />Deductions</>,
       accessorKey: "employeeDeductions",
-      headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 uppercase py-4 px-4",
-      cellClassName: "py-4 px-4 font-mono text-xs text-rose-400",
-      render: (_, row) => `-$${row.employeeDeductions.toLocaleString("en-US")}`,
+      width: 97,
+      render: (value) => <span className="text-[8.7px] text-[#ff5774]">-{money(value)}</span>,
     },
     {
-      header: "EMPLOYER CONTRIBUTIONS",
+      header: <>Employer<br />Contributions</>,
       accessorKey: "employerContributions",
-      headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 uppercase py-4 px-4",
-      cellClassName: "py-4 px-4 font-mono text-xs text-cyan-400",
-      render: (_, row) => `$${row.employerContributions.toLocaleString("en-US")}`,
+      width: 114,
+      render: (value) => <span className="text-[8.7px] text-[#00cceb]">+{money(value)}</span>,
     },
     {
-      header: "NET PAY",
+      header: "Net Pay",
       accessorKey: "netPay",
-      headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 uppercase py-4 px-4",
-      cellClassName: "py-4 px-4 font-mono text-xs text-emerald-400 font-bold",
-      render: (_, row) => `$${row.netPay.toLocaleString("en-US")}`,
+      width: 76,
+      render: (value) => <span className="text-[8.7px] text-[#01d09a]">{money(value)}</span>,
     },
     {
-      header: "STATUS",
+      header: "Status",
       accessorKey: "status",
-      headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 uppercase py-4 px-4",
-      cellClassName: "py-4 px-4 text-xs",
-      render: (_, row) => (
-        <span className="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2.5 py-0.5 rounded text-[10px] font-semibold tracking-wider uppercase inline-flex items-center gap-1">
-          <CheckCircle2 className="size-3" />
-          {row.status}
-        </span>
-      ),
+      width: 119,
+      render: (value) => <PayrollTag variant="green" className="h-[15px] text-[7.4px]">{String(value).toUpperCase()}</PayrollTag>,
     },
     {
-      header: "ACTIONS",
+      header: "Actions",
       accessorKey: "_id",
-      headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 uppercase py-4 px-4 text-right",
-      cellClassName: "py-4 px-4 text-right",
+      width: 78,
+      headerClassName: "text-center",
+      cellClassName: "pl-0 text-center",
       render: (_, row) => (
-        <button
-          type="button"
-          onClick={() => handleOpenPayslip(row)}
-          className="bg-white/5 border border-white/10 hover:bg-white/10 text-white text-xs px-3 py-1.5 rounded-lg transition-colors font-medium cursor-pointer"
-        >
+        <button type="button" onClick={() => handleOpenPayslip(row)} className={PAYSLIP_BUTTON_CLASS}>
           Payslip
         </button>
       ),
@@ -158,131 +235,95 @@ const PayrollRunsView: React.FC<PayrollRunsViewProps> = () => {
   ];
 
   return (
-    <div className="space-y-6">
-      {/* Active Run Banner Card (Matches Image 0) */}
-      <div className="bg-[#0c1322] border border-white/10 rounded-2xl p-5 sm:p-6 space-y-5 shadow-sm">
-        {/* Top Header of Card */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div>
-            <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 text-[10px] font-bold tracking-wider uppercase mb-1.5">
-              PERIOD: PPV1-PAY-2026-10
+    <div className="space-y-[17px]">
+      {/* Active payroll run: period, totals and statutory note */}
+      <div className={cn(PAYROLL_CARD_CLASS, "border-[#1e2d46] bg-[#10192c] p-[15px] pb-[20px]")}>
+        <div className="flex flex-col justify-between gap-4 border-b border-[#253249] px-[8px] pt-[6px] pb-[13px] sm:flex-row sm:items-end">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-[11px]">
+              <PayrollTag variant="cyan" size="sm" className="h-[20px] border-[#075c6e] bg-[#07333f] px-[7px] text-[10px] tracking-[0.04em] text-[#00d5f0]">
+                {`Period: ${activeRun.periodCode}`}
+              </PayrollTag>
+              <span className="text-[10px] text-[#8795aa]">Disbursement: {activeRun.disbursementDate}</span>
+              <PayrollTag variant="green" size="sm" className="h-[20px] border-[#036150] bg-[#064539] px-[6px] text-[10px] text-[#00e9ac]">
+                {`Status: ${activeRun.status}`}
+              </PayrollTag>
             </div>
-            <h2 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
-              October 2026 Monthly Community Staff Payroll
-            </h2>
-            <p className="text-xs text-[#9fb3cf] mt-0.5">
-              Total 7 Community Employees • Frequency: Monthly • Disbursement Date: Oct 31, 2026
+            <h2 className="mt-[7px] text-[22px] font-bold leading-[30px] text-[#f6f8ff]">{activeRun.title}</h2>
+            <p className="text-[12px] leading-4 text-[#78859b]">
+              Total {activeRun.employeeCount} Community Employees • {activeRun.scheduleLabel}
             </p>
           </div>
 
           <button
             type="button"
             onClick={() => setIsReviewOpen(true)}
-            className="bg-[#00c57e] hover:bg-[#059669] text-white px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 transition-all cursor-pointer shadow-md shadow-emerald-950/40 shrink-0"
+            className={cn(PAYROLL_PRIMARY_BUTTON_CLASS, "mb-[10px] h-[28px] shrink-0 self-start bg-[#00ac7d] px-[13px] text-[12px] sm:self-auto")}
           >
             Review &amp; Approve Payroll
           </button>
         </div>
 
-        {/* 4 Stat Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-          <div className="bg-[#080d19] border border-white/5 rounded-xl p-4">
-            <span className="text-[11px] text-[#9fb3cf] block">Gross Wages</span>
-            <span className="text-2xl font-bold text-white font-mono block mt-1">
-              $1,098,469
-            </span>
-            <span className="text-[11px] text-[#9fb3cf]/70 mt-1 block">
-              Regular, OT &amp; Allowances
-            </span>
-          </div>
-
-          <div className="bg-[#080d19] border border-white/5 rounded-xl p-4">
-            <span className="text-[11px] text-rose-400 block">Employee Deductions</span>
-            <span className="text-2xl font-bold text-rose-400 font-mono block mt-1">
-              -$157,632
-            </span>
-            <span className="text-[11px] text-[#9fb3cf]/70 mt-1 block">
-              PAYE, NIS, NHT, Ed Tax
-            </span>
-          </div>
-
-          <div className="bg-[#080d19] border border-white/5 rounded-xl p-4">
-            <span className="text-[11px] text-emerald-400 block">Net Salaries Disbursed</span>
-            <span className="text-2xl font-bold text-emerald-400 font-mono block mt-1">
-              $940,837
-            </span>
-            <span className="text-[11px] text-[#9fb3cf]/70 mt-1 block">
-              ACH Direct Deposits
-            </span>
-          </div>
-
-          <div className="bg-[#080d19] border border-white/5 rounded-xl p-4">
-            <span className="text-[11px] text-cyan-400 block">Employer Statutory Burden</span>
-            <span className="text-2xl font-bold text-cyan-400 font-mono block mt-1">
-              +$137,313
-            </span>
-            <span className="text-[11px] text-[#9fb3cf]/70 mt-1 block">
-              Paid by Community Corporation
-            </span>
-          </div>
+        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <PayrollStatCard label="Gross Wages" value={money(activeRun.grossWages)} hint="Regular, OT & Allowances" />
+          <PayrollStatCard
+            tone="rose"
+            label="Employee Deductions"
+            value={`-${money(activeRun.employeeDeductions)}`}
+            hint="PAYE, NIS, NHT, Ed Tax"
+          />
+          <PayrollStatCard
+            tone="green"
+            highlighted
+            label="Net Salaries Disbursed"
+            value={money(activeRun.netSalaries)}
+            hint="ACH Direct Deposits"
+          />
+          <PayrollStatCard
+            tone="cyan"
+            label="Employer Statutory Burden"
+            value={`+${money(activeRun.employerBurden)}`}
+            hint="Paid by Community Corporation"
+          />
         </div>
 
-        {/* Sub-bar Statutory Engine */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-[#080d19] border border-white/5">
-          <div className="flex items-center gap-2 text-xs text-[#9fb3cf]">
-            <span className="size-2 rounded-full bg-emerald-400 shrink-0" />
-            <span>
-              Jamaican Statutory Engine Active: PAYE (25%/30%), NIS (3%), NHT (2%/3%), Ed Tax (2.25%/3.5%), HEART/NTA (3%). Employer contributions do not reduce employee take-home pay.
-            </span>
-          </div>
-
-          <span className="px-2.5 py-1 rounded text-[10px] font-bold tracking-wider uppercase bg-amber-500/10 border border-amber-500/20 text-amber-400 shrink-0">
-            Unposted to GL
+        <div className="mt-4 flex min-h-[48px] flex-col gap-3 rounded-[10px] border border-[#131e33] bg-[#03081b] px-[12px] py-[8px] sm:flex-row sm:items-center">
+          <span className="size-[10px] shrink-0 rounded-full border-[1.5px] border-[#02534b]" />
+          <p className="min-w-0 flex-1 text-[10px] leading-[12px] text-[#868f9f]">
+            <span className="font-semibold text-[#d7dae3]">Jamaican Statutory Rules:</span> Personal allowance applies
+            at J$1,500,096/yr ($125,008/mo). NIS (3%) is deducted before PAYE and Education Tax bases. Employer
+            contributions do not reduce employee take-home pay.
+          </p>
+          <span className="shrink-0 text-[10px] font-bold text-[#ffb000]">
+            {activeRun.postedToGl ? "Posted to GL" : "Unposted to GL"}
           </span>
         </div>
       </div>
 
-      {/* Line-Item Breakdown Table Container */}
-      <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#0c1322] shadow-sm">
-        {/* Table Top Header Bar */}
-        <div className="p-4 sm:p-5 flex items-center justify-between border-b border-white/10">
-          <h3 className="text-base sm:text-lg font-bold text-white tracking-tight">
-            Line-Item Employee Payroll Breakdown
-          </h3>
-
+      {/* Line items for every employee in the run */}
+      <PayrollTableCard
+        data={lineItems}
+        columns={columns}
+        title="Line-Item Employee Payroll Breakdown"
+        variant="striped"
+        headerRight={
           <button
             type="button"
-            className="bg-white/5 border border-white/10 hover:bg-white/10 text-white text-xs px-3.5 py-2 rounded-xl transition-colors font-medium flex items-center gap-1.5 cursor-pointer"
+            onClick={handleExportCsv}
+            className={cn(
+              PAYROLL_SECONDARY_BUTTON_CLASS,
+              "h-[29px] gap-[9px] rounded-[7px] border-[#2b3b54] bg-[#1a263a] px-[14px] text-[9.5px] text-[#e9edf5]"
+            )}
           >
             <Download className="size-3.5" />
-            <span>Export CSV</span>
+            Export CSV
           </button>
-        </div>
-
-        <ReusableTable
-          data={DUMMY_PAYROLL_BREAKDOWN}
-          columns={columns}
-          scroll={false}
-          pagination={false}
-          containerClassName="border-0 shadow-none bg-transparent"
-          tableClassName="bg-transparent"
-          headerRowClassName="border-b border-white/10 bg-[#080d19]/80"
-          rowClassName="border-b border-white/5 hover:bg-white/[0.02] transition-colors"
-        />
-      </div>
-
-      {/* Review & Approve Payroll Modal */}
-      <PayrollRunReviewModal
-        open={isReviewOpen}
-        onOpenChange={setIsReviewOpen}
+        }
       />
 
-      {/* Payslip Detail Modal */}
-      <PayslipDetailModal
-        open={isPayslipOpen}
-        onOpenChange={setIsPayslipOpen}
-        payslip={selectedPayslip}
-      />
+      <PayrollRunReviewModal open={isReviewOpen} onOpenChange={setIsReviewOpen} />
+
+      <PayslipDetailModal open={isPayslipOpen} onOpenChange={setIsPayslipOpen} payslip={selectedPayslip} />
     </div>
   );
 };

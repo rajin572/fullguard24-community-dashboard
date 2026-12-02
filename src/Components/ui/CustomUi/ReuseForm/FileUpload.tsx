@@ -1,7 +1,9 @@
-import { useRef } from "react";
+import { CSSProperties, DragEvent, ReactNode, useRef, useState } from "react";
 import { Upload, File } from "lucide-react";
+import { toast } from "sonner";
 import { ImagePreview } from "../ReuseImagePreview";
 import { MdDelete } from "react-icons/md";
+import { cn } from "@/lib/utils";
 
 export interface FileWithPreview {
     file: File;
@@ -13,25 +15,67 @@ interface FileUploadProps {
     onChange: (files: FileWithPreview[]) => void;
     maxFiles?: number;
     accept?: string;
+    /** Largest allowed size of one file, in megabytes. No limit when omitted. */
+    maxSizeMB?: number;
     className?: string;
+    /** Content of the drop zone. Each falls back to the default text and icon. */
+    icon?: ReactNode;
+    title?: ReactNode;
+    description?: ReactNode;
+    triggerClassName?: string;
+    triggerStyle?: CSSProperties;
+    itemClassName?: string;
     "aria-invalid"?: boolean;
 }
+
+/** True when the file matches one token of an `accept` string such as "image/*,.pdf". */
+const matchesAccept = (file: File, accept: string): boolean => {
+    const tokens = accept.split(",").map((token) => token.trim().toLowerCase()).filter(Boolean);
+    if (tokens.length === 0) return true;
+
+    const name = file.name.toLowerCase();
+    const type = file.type.toLowerCase();
+
+    return tokens.some((token) => {
+        if (token.startsWith(".")) return name.endsWith(token);
+        if (token.endsWith("/*")) return type.startsWith(token.slice(0, -1));
+        return type === token;
+    });
+};
 
 export const FileUpload = ({
     value = [],
     onChange,
     maxFiles = 5,
     accept = "image/*",
+    maxSizeMB,
     className = "",
+    icon,
+    title,
+    description,
+    triggerClassName,
+    triggerStyle,
+    itemClassName,
 }: FileUploadProps) => {
     const inputRef = useRef<HTMLInputElement>(null);
+    const [isDragging, setIsDragging] = useState(false);
 
-    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const files = Array.from(e.target.files || []);
+    const addFiles = (files: File[]) => {
+        if (files.length === 0) return;
 
         // If files exceed the max limit, show alert
         if (value.length + files.length > maxFiles) {
-            alert(`Maximum ${maxFiles} files allowed`);
+            toast.error(`Maximum ${maxFiles} files allowed`);
+            return;
+        }
+
+        if (files.some((file) => !matchesAccept(file, accept))) {
+            toast.error("One or more files are not an allowed file type");
+            return;
+        }
+
+        if (maxSizeMB !== undefined && files.some((file) => file.size > maxSizeMB * 1024 * 1024)) {
+            toast.error(`Each file must be ${maxSizeMB}MB or smaller`);
             return;
         }
 
@@ -43,12 +87,31 @@ export const FileUpload = ({
 
         // Update the form with new files
         onChange([...value, ...newFiles]);
-        console.log([...value, ...newFiles])
+    };
+
+    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        addFiles(Array.from(e.target.files || []));
 
         // Reset input value to allow selecting the same file again
         if (inputRef.current) {
             inputRef.current.value = "";
         }
+    };
+
+    const handleDragOver = (e: DragEvent<HTMLButtonElement>) => {
+        e.preventDefault();
+        if (!isDragging) setIsDragging(true);
+    };
+
+    const handleDragLeave = (e: DragEvent<HTMLButtonElement>) => {
+        e.preventDefault();
+        setIsDragging(false);
+    };
+
+    const handleDrop = (e: DragEvent<HTMLButtonElement>) => {
+        e.preventDefault();
+        setIsDragging(false);
+        addFiles(Array.from(e.dataTransfer.files || []));
     };
 
     const removeFile = (index: number) => {
@@ -68,20 +131,32 @@ export const FileUpload = ({
     };
 
     return (
-        <div className={`space-y-4 ${className}`}>
+        <div className={cn("flex flex-col gap-4", className)}>
             {/* Upload Button */}
             <button
                 type="button"
                 onClick={handleClick}
-                className="flex flex-col items-center justify-center rounded-md border-2 border-dashed border-secondary-color bg-base-color/5 p-6 cursor-pointer hover:bg-base-color/10 transition-colors"
+                onDragOver={handleDragOver}
+                onDragLeave={handleDragLeave}
+                onDrop={handleDrop}
+                data-dragging={isDragging}
+                style={triggerStyle}
+                className={cn(
+                    "flex flex-col items-center justify-center rounded-md border-2 border-dashed border-secondary-color bg-base-color/5 p-6 cursor-pointer hover:bg-base-color/10 transition-colors",
+                    triggerClassName
+                )}
             >
-                <Upload className="size-8 mb-2 placeholder:text-base-color/50!" />
-                <p className="text-sm placeholder:text-base-color/50!">
-                    Click to upload or drag and drop
-                </p>
-                <p className="text-xs placeholder:text-base-color/50! mt-1">
-                    {value.length}/{maxFiles} files uploaded
-                </p>
+                {icon ?? <Upload className="size-8 mb-2 placeholder:text-base-color/50!" />}
+                {title ?? (
+                    <p className="text-sm placeholder:text-base-color/50!">
+                        Click to upload or drag and drop
+                    </p>
+                )}
+                {description ?? (
+                    <p className="text-xs placeholder:text-base-color/50! mt-1">
+                        {value.length}/{maxFiles} files uploaded
+                    </p>
+                )}
             </button>
 
             {/* Hidden Input */}
@@ -97,11 +172,14 @@ export const FileUpload = ({
 
             {/* Preview Grid */}
             {value.length > 0 && (
-                <div className="flex gap-4">
+                <div className="flex flex-wrap gap-4">
                     {value.map((item, index) => (
                         <div
                             key={index}
-                            className="relative p-2 group rounded-md border border-secondary-color bg-base-color/5 overflow-hidden w-fit flex items-center justify-center gap-2"
+                            className={cn(
+                                "relative p-2 group rounded-md border border-secondary-color bg-base-color/5 overflow-hidden w-fit flex items-center justify-center gap-2",
+                                itemClassName
+                            )}
                         >
                             {/* Preview */}
                             <div className="flex items-center justify-center">

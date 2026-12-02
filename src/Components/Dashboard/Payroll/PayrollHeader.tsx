@@ -1,6 +1,8 @@
 import React from "react";
-import { Plus } from "lucide-react";
+import { Plus, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
+import PayrollTag from "./shared/PayrollTag";
+import { PAYROLL_CARD_CLASS, PAYROLL_PRIMARY_BUTTON_CLASS } from "./shared/payrollStyles";
 
 export type PayrollTabType =
   | "employees"
@@ -12,76 +14,86 @@ export type PayrollTabType =
   | "documents"
   | "audit";
 
+export type PayrollTabCounts = Partial<Record<PayrollTabType, number>>;
+
 interface PayrollHeaderProps {
   activeTab: PayrollTabType;
   onTabChange: (tab: PayrollTabType) => void;
   onAddEmployee: () => void;
+  /** Record counts shown after each tab label, e.g. "Leave (3)". Tabs without a count show none. */
+  counts?: PayrollTabCounts;
+  communityName?: string;
 }
+
+const TABS: { id: PayrollTabType; label: string }[] = [
+  { id: "employees", label: "Community Staff & Employees" },
+  { id: "payroll-runs", label: "Payroll Runs" },
+  { id: "timesheets", label: "Timesheets" },
+  { id: "leave", label: "Leave" },
+  { id: "payslips", label: "Payslips" },
+  { id: "statutory", label: "Statutory & SO01" },
+  { id: "documents", label: "HR Documents" },
+  { id: "audit", label: "Audit Trail" },
+];
 
 const PayrollHeader: React.FC<PayrollHeaderProps> = ({
   activeTab,
   onTabChange,
   onAddEmployee,
+  counts = {},
+  communityName = "Phoenix Park Village 2",
 }) => {
-  const tabs: { id: PayrollTabType; label: string }[] = [
-    { id: "employees", label: "Community Staff & Employees" },
-    { id: "payroll-runs", label: "Payroll" },
-    { id: "timesheets", label: "Timesheets" },
-    { id: "leave", label: "Leave" },
-    { id: "payslips", label: "Payslips" },
-    { id: "statutory", label: "Statutory & SO01" },
-    { id: "documents", label: "HR Documents" },
-    { id: "audit", label: "Audit Trail" },
-  ];
-
   return (
-    <div className="flex flex-col gap-5 pb-2">
-      {/* Top Banner and Add Employee Button */}
-      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
-        <div>
-          {/* Green dot community context pill */}
-          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[#00c57e] text-[11px] font-semibold tracking-wide uppercase mb-2">
-            <span className="size-1.5 rounded-full bg-[#00c57e] animate-pulse" />
-            COMMUNITY-EMPLOYED STAFF • Phoenix Park Village 1
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
+    <div className="flex flex-col">
+      {/* Title block + Add Employee action */}
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div className="min-w-0">
+          <PayrollTag variant="green" size="lg">
+            {`Community-Employed Staff • ${communityName}`}
+          </PayrollTag>
+          <h1 className="mt-2 text-[22px] font-semibold leading-8 tracking-normal text-[#f8fbff]">
             Payroll &amp; HR
           </h1>
-          <p className="text-xs sm:text-sm text-[#9fb3cf] mt-1">
-            Manage Community Corporation employees (Management, Grounds, Maintenance, Custodial, Events). Compliant with Jamaican PAYE, NIS, NHT, Education Tax, and Holidays with Pay Act.
+          <p className="mt-0.5 max-w-[700px] text-[13px] leading-[15px] text-[#96a9c4]">
+            Manage Community Corporation employees (Management, Grounds, Maintenance, Custodial, Events). Compliant
+            with Jamaican PAYE, NIS, NHT, Education Tax, and Holidays with Pay Act.
           </p>
         </div>
 
-        {/* Add Employee Action */}
-        <div className="flex items-center gap-3 shrink-0 self-start xl:self-auto">
-          <button
-            type="button"
-            onClick={onAddEmployee}
-            className="bg-[#00c57e] hover:bg-[#059669] text-white px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 transition-all cursor-pointer shadow-md shadow-emerald-950/40 active:scale-95"
-          >
-            <Plus className="size-4 stroke-[2.5]" />
-            <span>Add Employee</span>
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={onAddEmployee}
+          className={cn(PAYROLL_PRIMARY_BUTTON_CLASS, "h-[30px] shrink-0 self-start px-4 text-[12px] sm:mb-[7px] sm:self-auto")}
+        >
+          <Plus className="size-3.5 stroke-[3]" />
+          Add Employee
+        </button>
       </div>
 
-      {/* Module Navigation Tabs (Without Numbers, Emerald Active Tab) */}
-      <div className="flex items-center gap-1 overflow-x-auto no-scrollbar bg-[#0a101f]/90 p-1.5 rounded-2xl border border-white/5">
-        {tabs.map((tab) => {
+      {/* Module tabs */}
+      <div
+        className={cn(
+          PAYROLL_CARD_CLASS,
+          "no-scrollbar mt-[9px] flex items-center gap-1 overflow-x-auto p-1"
+        )}
+      >
+        {TABS.map((tab) => {
           const isActive = activeTab === tab.id;
+          const count = counts[tab.id];
           return (
             <button
               key={tab.id}
               type="button"
               onClick={() => onTabChange(tab.id)}
               className={cn(
-                "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all whitespace-nowrap cursor-pointer shrink-0",
+                "flex h-[30px] shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-[6px] px-[13px] text-[12px] transition-colors",
                 isActive
-                  ? "bg-[#00c57e] text-white font-semibold shadow-md shadow-emerald-950/40"
-                  : "text-[#9fb3cf] hover:text-white hover:bg-white/5"
+                  ? "bg-[#00a878] font-semibold text-white"
+                  : "font-semibold text-[#849bb9] hover:bg-white/5 hover:text-white"
               )}
             >
-              {tab.label}
+              {isActive && tab.id === "employees" && <Users className="size-3 stroke-[2.5]" />}
+              {count !== undefined ? `${tab.label} (${count})` : tab.label}
             </button>
           );
         })}

@@ -15,7 +15,7 @@ import AddEmployeeModal from "@/Components/Dashboard/Payroll/Modals/AddEmployeeM
 import EmployeeProfileModal from "@/Components/Dashboard/Payroll/Modals/EmployeeProfileModal";
 import PayslipDetailModal from "@/Components/Dashboard/Payroll/Modals/PayslipDetailModal";
 
-import { DUMMY_EMPLOYEES } from "@/Components/Dashboard/Payroll/payrollDummyData";
+import { DUMMY_EMPLOYEES, DUMMY_PAYROLL_TAB_COUNTS } from "@/Components/Dashboard/Payroll/payrollDummyData";
 import { IPayrollEmployee, IPayslipItem } from "@/types";
 
 // TODO: wire to useGetEmployeesQuery once the endpoint exists.
@@ -122,13 +122,14 @@ const PayrollPage = ({ initialTab }: PayrollPageProps) => {
   };
 
   return (
-    <PageWraper>
-      <div className="space-y-6">
-        {/* Header with Title, Context Badge, Add Action, and 8 Tabs (No numbers) */}
+    <PageWraper className="font-jakarta">
+      <div className="space-y-[17px]">
+        {/* Header with title, context pill, Add Employee action and the 8 module tabs */}
         <PayrollHeader
           activeTab={activeTab}
           onTabChange={handleTabChange}
           onAddEmployee={handleOpenAddEmployee}
+          counts={DUMMY_PAYROLL_TAB_COUNTS}
         />
 
         {/* Tab 1: Staff & Employees */}
@@ -142,7 +143,7 @@ const PayrollPage = ({ initialTab }: PayrollPageProps) => {
 
         {/* Tab 2: Payroll Runs */}
         {activeTab === "payroll-runs" && (
-          <PayrollRunsView onNewPayrollRun={handleOpenAddEmployee} />
+          <PayrollRunsView />
         )}
 
         {/* Tab 3: Timesheets */}

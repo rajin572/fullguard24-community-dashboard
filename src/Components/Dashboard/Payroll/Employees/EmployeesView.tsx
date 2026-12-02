@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import EmployeesFilters from "./EmployeesFilters";
 import EmployeesTable from "./EmployeesTable";
 import { IPayrollEmployee } from "@/types";
@@ -9,11 +9,9 @@ interface EmployeesViewProps {
   onEditEmployee: (employee: IPayrollEmployee) => void;
 }
 
-const EmployeesView: React.FC<EmployeesViewProps> = ({
-  employees,
-  onViewProfile,
-  onEditEmployee,
-}) => {
+const PAGE_SIZE = 10;
+
+const EmployeesView: React.FC<EmployeesViewProps> = ({ employees, onViewProfile, onEditEmployee }) => {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedDepartment, setSelectedDepartment] = useState("ALL");
   const [selectedType, setSelectedType] = useState("ALL");
@@ -21,65 +19,68 @@ const EmployeesView: React.FC<EmployeesViewProps> = ({
   const [selectedPayType, setSelectedPayType] = useState("ALL");
   const [currentPage, setCurrentPage] = useState(1);
 
-  // Filter dummy data locally
-  const filteredEmployees = employees.filter((emp) => {
-    const fullName = emp.name || `${emp.firstName || ""} ${emp.lastName || ""}`.trim();
-    const trn = emp.trn || emp.trnNumber || "";
-    const nis = emp.nis || emp.nisNumber || "";
-    const role = emp.position || emp.jobTitle || "";
-    const email = emp.email || "";
+  // TODO: once useGetEmployeesQuery is live, send these filters to the API instead of filtering here.
+  // const { data } = useGetEmployeesQuery(
+  //   {
+  //     page: currentPage,
+  //     limit: PAGE_SIZE,
+  //     searchTerm,
+  //     department: selectedDepartment === "ALL" ? undefined : selectedDepartment,
+  //     employmentType: selectedType === "ALL" ? undefined : selectedType,
+  //     status: selectedStatus === "ALL" ? undefined : selectedStatus,
+  //     payType: selectedPayType === "ALL" ? undefined : selectedPayType,
+  //   },
+  //   { refetchOnMountOrArgChange: true }
+  // );
+  // const rows = data?.data?.data ?? [];
+  // const total = data?.data?.meta?.total ?? 0;
 
-    const matchesSearch =
-      searchTerm.length === 0 ||
-      fullName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      trn.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      nis.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      role.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      email.toLowerCase().includes(searchTerm.toLowerCase());
+  const filteredEmployees = useMemo(() => {
+    const term = searchTerm.trim().toLowerCase();
+    return employees.filter((emp) => {
+      const haystack = [emp.name, emp.employeeId, emp.position, emp.jobTitle, emp.email]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
 
-    const matchesDept =
-      selectedDepartment === "ALL" ||
-      emp.department.toLowerCase() === selectedDepartment.toLowerCase();
+      return (
+        (term.length === 0 || haystack.includes(term)) &&
+        (selectedDepartment === "ALL" || emp.department === selectedDepartment) &&
+        (selectedType === "ALL" || emp.employmentType?.toUpperCase() === selectedType) &&
+        (selectedStatus === "ALL" || emp.status?.toUpperCase() === selectedStatus) &&
+        (selectedPayType === "ALL" || (emp.payType || emp.payFrequency) === selectedPayType)
+      );
+    });
+  }, [employees, searchTerm, selectedDepartment, selectedType, selectedStatus, selectedPayType]);
 
-    const matchesType =
-      selectedType === "ALL" ||
-      emp.employmentType.toLowerCase().replace("-", " ") ===
-        selectedType.toLowerCase().replace("-", " ");
+  const pageRows = filteredEmployees.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
 
-    const matchesStatus =
-      selectedStatus === "ALL" ||
-      emp.status.toLowerCase() === selectedStatus.toLowerCase();
-
-    const matchesPayType =
-      selectedPayType === "ALL" ||
-      (selectedPayType === "Hourly" && (emp.compensationType === "Hourly" || emp.payType === "Hourly")) ||
-      (selectedPayType === "Monthly Salary" && (emp.compensationType === "Fixed Salary" || emp.payType === "Monthly")) ||
-      (selectedPayType === "Bi-Weekly" && (emp.payFrequency === "Bi-Weekly" || emp.payType === "Bi-Weekly"));
-
-    return matchesSearch && matchesDept && matchesType && matchesStatus && matchesPayType;
-  });
+  const withPageReset = (setter: (value: string) => void) => (value: string) => {
+    setter(value);
+    setCurrentPage(1);
+  };
 
   return (
-    <div>
+    <div className="space-y-[17px]">
       <EmployeesFilters
-        searchTerm={searchTerm}
         onSearchChange={setSearchTerm}
+        onPageReset={setCurrentPage}
         selectedDepartment={selectedDepartment}
-        onDepartmentChange={setSelectedDepartment}
+        onDepartmentChange={withPageReset(setSelectedDepartment)}
         selectedType={selectedType}
-        onTypeChange={setSelectedType}
+        onTypeChange={withPageReset(setSelectedType)}
         selectedStatus={selectedStatus}
-        onStatusChange={setSelectedStatus}
+        onStatusChange={withPageReset(setSelectedStatus)}
         selectedPayType={selectedPayType}
-        onPayTypeChange={setSelectedPayType}
+        onPayTypeChange={withPageReset(setSelectedPayType)}
       />
 
       <EmployeesTable
-        data={filteredEmployees}
+        data={pageRows}
+        total={filteredEmployees.length}
         currentPage={currentPage}
         setCurrentPage={setCurrentPage}
-        limit={10}
-        total={filteredEmployees.length}
+        limit={PAGE_SIZE}
         onViewProfile={onViewProfile}
         onEditEmployee={onEditEmployee}
       />
@@ -88,4 +89,3 @@ const EmployeesView: React.FC<EmployeesViewProps> = ({
 };
 
 export default EmployeesView;
-

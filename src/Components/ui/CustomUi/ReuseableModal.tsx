@@ -30,6 +30,8 @@ interface ReusableModalProps {
     closeButtonClassName?: string;
     bodyClassName?: string;
     footerClassName?: string;
+    /** Radix hook run when the modal opens; call `event.preventDefault()` to keep focus off the first field. */
+    onOpenAutoFocus?: (event: Event) => void;
 }
 
 function ReusableModal({
@@ -49,6 +51,7 @@ function ReusableModal({
     closeButtonClassName,
     bodyClassName,
     footerClassName,
+    onOpenAutoFocus,
 }: ReusableModalProps) {
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
@@ -57,6 +60,7 @@ function ReusableModal({
             <DialogContent
                 className={cn(maxWidth, "max-h-[88vh] flex flex-col overflow-hidden", className)}
                 closeButtonClassName={closeButtonClassName}
+                onOpenAutoFocus={onOpenAutoFocus}
             >
                 <DialogHeader className={headerClassName}>
                     <DialogTitle className={cn('text-lg sm:text-xl lg:text-2xl font-bold', titleClassName)}>{title}</DialogTitle>

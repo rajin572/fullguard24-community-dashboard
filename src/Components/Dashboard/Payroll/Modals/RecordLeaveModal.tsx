@@ -1,280 +1,297 @@
-import React from "react";
-import { useForm } from "react-hook-form";
+import React, { useEffect } from "react";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { X, CheckCircle2 } from "lucide-react";
-import ReuseableModal from "@/Components/ui/CustomUi/ReuseableModal";
+import { toast } from "sonner";
 import ReuseableForm from "@/Components/ui/CustomUi/ReuseForm/ReuseableForm";
-import {
-  FormInput,
-  FormSelect,
-  FormDatePicker,
-  FormCheckbox,
-} from "@/Components/ui/CustomUi/ReuseForm/Form";
+import { FormCheckbox, FormDatePicker, FormInput, FormSelect } from "@/Components/ui/CustomUi/ReuseForm/Form";
 import { SelectItem } from "@/Components/ui/select";
+import { cn } from "@/lib/utils";
 import { recordLeaveSchema, RecordLeaveFormValues } from "@/schemas/payrollSchemas";
+import { DUMMY_LEAVE_BALANCE } from "../payrollDummyData";
+import PayrollModal from "../shared/PayrollModal";
+import PayrollFieldLabel from "../shared/PayrollFieldLabel";
+import { PAYROLL_EMPLOYEE_OPTIONS } from "../shared/payrollOptions";
+import {
+  PAYROLL_CHECKBOX_BOX_CLASS,
+  PAYROLL_DATE_CLASS,
+  PAYROLL_DATE_PLACEHOLDER_CLASS,
+  PAYROLL_FIELD_CLASS,
+  PAYROLL_FIELD_TONE_LG,
+  PAYROLL_FORM_CLASS,
+  PAYROLL_MODAL_CANCEL_CLASS,
+  PAYROLL_MODAL_PRIMARY_CLASS,
+  PAYROLL_SELECT_CLASS,
+} from "../shared/payrollStyles";
 // import { useCreateLeaveRequestMutation } from "@/redux/features/payroll/payrollApi";
-// import { tryCatchWrapper } from "@/utils/tryCatchWrapper";
+// import tryCatchWrapper from "@/utils/tryCatchWrapper";
+
+/** Leave categories under the Holidays with Pay Act and the Maternity Leave Act. */
+export const LEAVE_TYPES = [
+  "Annual Vacation Leave (Holidays w/ Pay Act)",
+  "Certified Sick Leave (Holidays w/ Pay Act)",
+  "Maternity Leave (Maternity Leave Act)",
+  "Compassionate / Bereavement Leave",
+  "Unpaid Personal Leave",
+] as const;
+
+const FIELD_CLASS = cn(PAYROLL_FIELD_CLASS, PAYROLL_FIELD_TONE_LG, "px-[13px]!");
+const SELECT_CLASS = cn(PAYROLL_SELECT_CLASS, PAYROLL_FIELD_TONE_LG, "px-[16px]! [&_svg]:size-[15px]!");
+const DATE_CLASS = cn(PAYROLL_DATE_CLASS, PAYROLL_FIELD_TONE_LG, PAYROLL_DATE_PLACEHOLDER_CLASS, "px-[13px]!");
+const LABEL_CLASS = "text-[12px] leading-[14px]";
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+/** Calendar days from start to end, both included (10-Oct to 12-Oct = 3). */
+const inclusiveDays = (start: Date, end: Date) =>
+  Math.round((Date.UTC(end.getFullYear(), end.getMonth(), end.getDate()) - Date.UTC(start.getFullYear(), start.getMonth(), start.getDate())) / DAY_MS) + 1;
+
+const defaultValues = (employeeId?: string): RecordLeaveFormValues => ({
+  targetEmployee: employeeId ?? PAYROLL_EMPLOYEE_OPTIONS[0]?.value ?? "",
+  leaveType: LEAVE_TYPES[0],
+  totalDays: "3",
+  startDate: new Date(2026, 9, 10),
+  endDate: new Date(2026, 9, 12),
+  isPaidLeave: true,
+  reason: "",
+  supportingDocument: "",
+  internalNotes: "",
+});
+
+type LeaveSubmitStatus = "DRAFT" | "SUBMITTED";
 
 interface RecordLeaveModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** Pre-selects the employee, e.g. when opened from a profile. */
+  employeeId?: string;
   onSuccess?: () => void;
 }
 
-const RecordLeaveModal: React.FC<RecordLeaveModalProps> = ({
-  open,
-  onOpenChange,
-  onSuccess,
-}) => {
+const RecordLeaveModal: React.FC<RecordLeaveModalProps> = ({ open, onOpenChange, employeeId, onSuccess }) => {
   const form = useForm<RecordLeaveFormValues>({
     resolver: zodResolver(recordLeaveSchema),
-    defaultValues: {
-      targetEmployee: "Marsha Campbell (PPV1-EMP-001) • Community General Manager",
-      leaveType: "Annual Vacation Leave (Holidays w/ Pay Act)",
-      totalDays: 3,
-      startDate: new Date("2026-10-10"),
-      endDate: new Date("2026-10-12"),
-      isPaidLeave: true,
-      reason: "",
-      supportingDocument: "",
-      internalNotes: "",
-    },
+    defaultValues: defaultValues(employeeId),
   });
+  const { control, setValue, getValues } = form;
 
-  // TODO: wire to useCreateLeaveRequestMutation once the endpoint exists.
+  useEffect(() => {
+    if (open) form.reset(defaultValues(employeeId));
+  }, [open, employeeId, form]);
+
+  // Keep Total Days in step with the chosen dates; it can still be edited for part-days off.
+  const [startDate, endDate] = useWatch({ control, name: ["startDate", "endDate"] });
+  useEffect(() => {
+    if (!(startDate instanceof Date) || !(endDate instanceof Date) || endDate < startDate) return;
+    const days = String(inclusiveDays(startDate, endDate));
+    if (getValues("totalDays") !== days) setValue("totalDays", days, { shouldValidate: true });
+  }, [startDate, endDate, getValues, setValue]);
+
+  // TODO: load the selected employee's balances once the leave balance endpoint is live.
   /*
-  const [createLeave, { isLoading }] = useCreateLeaveRequestMutation();
+  const selectedEmployee = useWatch({ control, name: "targetEmployee" });
+  const { data: balanceData } = useGetLeaveBalanceQuery(selectedEmployee, { skip: !open || !selectedEmployee });
+  const leaveBalance = balanceData?.data ?? DUMMY_LEAVE_BALANCE;
+  */
+  const leaveBalance = DUMMY_LEAVE_BALANCE;
 
-  const onSubmit = async (values: RecordLeaveFormValues) => {
+  // TODO: enable once POST /admin/payroll/leave is live.
+  /*
+  const [createLeaveRequest] = useCreateLeaveRequestMutation();
+
+  const saveLeave = async (values: RecordLeaveFormValues, status: LeaveSubmitStatus) => {
     const res = await tryCatchWrapper(
-      createLeave,
-      { body: values as unknown as Record<string, unknown> },
+      createLeaveRequest,
       {
-        toastLoadingMessage: "Submitting leave request...",
-        toastSuccessMessage: "Leave recorded successfully",
+        body: {
+          employeeId: values.targetEmployee,
+          leaveType: values.leaveType,
+          totalDays: Number(values.totalDays),
+          startDate: values.startDate.toISOString(),
+          endDate: values.endDate.toISOString(),
+          isPaidLeave: values.isPaidLeave,
+          reason: values.reason,
+          supportingDocument: values.supportingDocument || undefined,
+          internalNotes: values.internalNotes || undefined,
+          status,
+        },
+      },
+      {
+        toastLoadingMessage: status === "DRAFT" ? "Saving leave draft..." : "Submitting leave request...",
+        toastSuccessMessage: status === "DRAFT" ? "Leave draft saved" : "Leave recorded and sent for approval",
       }
     );
-    if (res?.success) {
-      form.reset();
-      onOpenChange(false);
-      onSuccess?.();
-    }
+    return Boolean(res?.success);
   };
   */
-
-  const onSubmit = (_values: RecordLeaveFormValues) => {
-    // Design phase local fallback
-    form.reset();
-    onOpenChange(false);
-    onSuccess?.();
+  const saveLeave = async (values: RecordLeaveFormValues, status: LeaveSubmitStatus) => {
+    // Local fallback until the leave endpoint is live.
+    console.info("Leave request payload", { ...values, totalDays: Number(values.totalDays), status });
+    toast.success(status === "DRAFT" ? "Leave draft saved" : "Leave recorded and sent for approval");
+    return true;
   };
 
+  const submitAs = (status: LeaveSubmitStatus) =>
+    form.handleSubmit(async (values) => {
+      if (!(await saveLeave(values, status))) return;
+      onSuccess?.();
+      onOpenChange(false);
+    });
+
+  const isSubmitting = form.formState.isSubmitting;
+  const secondaryButton = "h-[29px] border border-[#2b3b54] bg-[#1a263a] px-[12px] text-[12px] text-[#e9edf5]";
+
+  const footer = (
+    <>
+      <button type="button" onClick={() => onOpenChange(false)} className={cn(PAYROLL_MODAL_CANCEL_CLASS, secondaryButton, "w-[65px] px-0")}>
+        Cancel
+      </button>
+      <div className="flex gap-[8px]">
+        <button
+          type="button"
+          onClick={submitAs("DRAFT")}
+          disabled={isSubmitting}
+          className={cn(PAYROLL_MODAL_CANCEL_CLASS, secondaryButton, "w-[86px] px-0")}
+        >
+          Save Draft
+        </button>
+        <button
+          type="button"
+          onClick={submitAs("SUBMITTED")}
+          disabled={isSubmitting}
+          className={cn(PAYROLL_MODAL_PRIMARY_CLASS, "h-[29px] w-[103px] bg-[#00aa7c] px-0")}
+        >
+          Submit Leave
+        </button>
+      </div>
+    </>
+  );
+
   return (
-    <ReuseableModal
+    <PayrollModal
       open={open}
       onOpenChange={onOpenChange}
-      title=""
-      className="bg-[#0c1322] border-white/10 text-white max-w-xl sm:max-w-2xl p-6 sm:p-7 rounded-2xl max-h-[92vh]"
-      showCloseButton={false}
-      headerClassName="hidden"
-      bodyClassName="py-0 px-0 overflow-y-auto"
+      badge="Holidays with Pay Act & Leave Governance"
+      title="Record / Enter Employee Leave"
+      subtitle="Approved leave automatically integrates into timesheets and Jamaican statutory payroll evaluation."
+      maxWidth="sm:max-w-[576px]"
+      headerClassName="pt-[32px] pb-[14px] [&_[data-slot=dialog-description]]:mt-[3px] [&_[data-slot=dialog-description]]:max-w-[495px] [&_[data-slot=dialog-description]]:text-[12px] [&_[data-slot=dialog-description]]:leading-[15px] [&_[data-slot=dialog-description]]:text-[#768399]"
+      closeButtonClassName="top-[22px] right-[23px] [&_svg:not([class*='size-'])]:size-[21px]"
+      footerClassName="pt-[14px] pb-[27px]"
+      footer={footer}
     >
-      <div className="flex flex-col gap-5">
-        {/* Modal Header */}
-        <div className="flex items-start justify-between border-b border-white/10 pb-4">
+      <ReuseableForm form={form} className={cn(PAYROLL_FORM_CLASS, "space-y-[14px] pt-[18px] pb-[14px]")}>
+        <FormSelect
+          control={control}
+          name="targetEmployee"
+          label={<PayrollFieldLabel required className={LABEL_CLASS}>Target Community Employee</PayrollFieldLabel>}
+          triggerClassName={SELECT_CLASS}
+        >
+          {PAYROLL_EMPLOYEE_OPTIONS.map((option) => (
+            <SelectItem key={option.value} value={option.value}>
+              {option.label}
+            </SelectItem>
+          ))}
+        </FormSelect>
+
+        {/* Balances of the selected employee */}
+        <div className="grid min-h-[78px] grid-cols-3 rounded-[10px] bg-[#070d21] px-[14px] pt-[16px] pb-[12px]">
           <div>
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[#00c57e] text-[10px] font-bold tracking-wider uppercase mb-1.5">
-              HOLIDAYS WITH PAY ACT &amp; LEAVE GOVERNANCE
-            </div>
-            <h2 className="text-lg sm:text-xl font-bold text-white tracking-tight">
-              Record / Enter Employee Leave
-            </h2>
-            <p className="text-xs text-[#9fb3cf] mt-0.5">
-              Approved leave automatically integrates into timesheets and Jamaican statutory payroll evaluation.
-            </p>
+            <p className="text-[8px] leading-[10px] text-[#556075]">Vacation Available</p>
+            <p className="mt-[7px] text-[13px] font-bold leading-[16px] text-[#00dca1]">{leaveBalance.annualVacationDaysLeft} Days</p>
+            <p className="mt-[7px] text-[7px] leading-[9px] text-[#4a556b]">Total: {leaveBalance.annualVacationDaysTotal}d</p>
           </div>
-          <button
-            type="button"
-            onClick={() => onOpenChange(false)}
-            className="p-1 rounded-lg text-[#9fb3cf] hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
-          >
-            <X className="size-5" />
-          </button>
+          <div>
+            <p className="text-[8px] leading-[10px] text-[#556075]">Sick Leave Available</p>
+            <p className="mt-[7px] text-[13px] font-bold leading-[16px] text-[#00dca1]">{leaveBalance.certifiedSickDaysLeft} Days</p>
+            <p className="mt-[7px] text-[7px] leading-[9px] text-[#4a556b]">Total: {leaveBalance.certifiedSickDaysTotal}d</p>
+          </div>
+          <div>
+            <p className="text-[8px] leading-[10px] text-[#556075]">Maternity Status</p>
+            <p className="mt-[7px] text-[13px] font-semibold leading-[16px] text-[#f6f8ff]">{leaveBalance.maternityStatus ?? "—"}</p>
+          </div>
         </div>
 
-        {/* Reuseable Form */}
-        <ReuseableForm form={form as any} onSubmit={onSubmit} className="space-y-4">
-          {/* Target Community Employee */}
+        <div className="grid items-start gap-[14px] sm:grid-cols-2">
           <FormSelect
-            control={form.control}
-            name="targetEmployee"
-            label={<span className="text-xs font-semibold text-white">Target Community Employee *</span>}
-            triggerClassName="bg-[#080d19]! border-white/10! text-white! text-xs! h-10! py-2!"
+            control={control}
+            name="leaveType"
+            label={<PayrollFieldLabel required className={LABEL_CLASS}>Leave Type</PayrollFieldLabel>}
+            triggerClassName={SELECT_CLASS}
           >
-            <SelectItem value="Marsha Campbell (PPV1-EMP-001) • Community General Manager">
-              Marsha Campbell (PPV1-EMP-001) • Community General Manager
-            </SelectItem>
-            <SelectItem value="Dwayne Richards (PPV1-EMP-002) • Head Groundsman">
-              Dwayne &quot;Tallman&quot; Richards (PPV1-EMP-002) • Head Groundsman
-            </SelectItem>
-            <SelectItem value="Paulette Tomlinson (PPV1-EMP-003) • Senior Admin">
-              Paulette Tomlinson (PPV1-EMP-003) • Senior Admin
-            </SelectItem>
-            <SelectItem value="Leroy Sterling (PPV1-EMP-004) • Facilities Technician">
-              Leroy Sterling (PPV1-EMP-004) • Facilities Technician
-            </SelectItem>
-            <SelectItem value="Shanique Edwards (PPV1-EMP-005) • Clubhouse Custodian">
-              Shanique Edwards (PPV1-EMP-005) • Clubhouse Custodian
-            </SelectItem>
+            {LEAVE_TYPES.map((type) => (
+              <SelectItem key={type} value={type}>
+                {type}
+              </SelectItem>
+            ))}
           </FormSelect>
-
-          {/* Employee Balance Card (3 metrics) */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-[#080d19] p-3.5 rounded-xl border border-white/5">
-            <div>
-              <span className="text-[10px] text-[#9fb3cf] uppercase tracking-wider block">Vacation Available</span>
-              <div className="flex items-baseline gap-1.5 mt-0.5">
-                <span className="text-base font-bold text-emerald-400 font-mono">10 Days</span>
-                <span className="text-[11px] text-[#9fb3cf]/70">Total: 14d</span>
-              </div>
-            </div>
-            <div>
-              <span className="text-[10px] text-[#9fb3cf] uppercase tracking-wider block">Sick Leave Available</span>
-              <div className="flex items-baseline gap-1.5 mt-0.5">
-                <span className="text-base font-bold text-cyan-400 font-mono">9 Days</span>
-                <span className="text-[11px] text-[#9fb3cf]/70">Total: 10d</span>
-              </div>
-            </div>
-            <div>
-              <span className="text-[10px] text-[#9fb3cf] uppercase tracking-wider block">Maternity Status</span>
-              <div className="mt-0.5">
-                <span className="text-xs font-semibold text-white">Eligible (8 wks)</span>
-              </div>
-            </div>
-          </div>
-
-          {/* 2-Column: Leave Type & Total Days */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-            <div className="sm:col-span-2">
-              <FormSelect
-                control={form.control}
-                name="leaveType"
-                label={<span className="text-xs font-semibold text-white">Leave Type *</span>}
-                triggerClassName="bg-[#080d19]! border-white/10! text-white! text-xs! h-10! py-2!"
-              >
-                <SelectItem value="Annual Vacation Leave (Holidays w/ Pay Act)">
-                  Annual Vacation Leave (Holidays w/ Pay Act)
-                </SelectItem>
-                <SelectItem value="Sick Leave (Holidays w/ Pay Act)">
-                  Sick Leave (Holidays w/ Pay Act)
-                </SelectItem>
-                <SelectItem value="Compassionate Leave">
-                  Compassionate Leave
-                </SelectItem>
-                <SelectItem value="Maternity Leave">
-                  Maternity Leave
-                </SelectItem>
-                <SelectItem value="Unpaid Leave">
-                  Unpaid Leave
-                </SelectItem>
-              </FormSelect>
-            </div>
-
-            <div>
-              <FormInput
-                control={form.control}
-                name="totalDays"
-                type="number"
-                label={<span className="text-xs font-semibold text-white">Total Days</span>}
-                inputClassName="bg-[#080d19]! border-white/10! text-white! text-xs! h-10! py-2!"
-              />
-            </div>
-          </div>
-
-          {/* 2-Column: Start Date & End Date */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-            <FormDatePicker
-              control={form.control}
-              name="startDate"
-              label={<span className="text-xs font-semibold text-white">Start Date</span>}
-              triggerClassName="bg-[#080d19]! border-white/10! text-white! text-xs! h-10! py-2!"
-            />
-            <FormDatePicker
-              control={form.control}
-              name="endDate"
-              label={<span className="text-xs font-semibold text-white">End Date</span>}
-              triggerClassName="bg-[#080d19]! border-white/10! text-white! text-xs! h-10! py-2!"
-            />
-          </div>
-
-          {/* Checkbox: 100% Paid Leave */}
-          <div className="p-3 rounded-xl bg-[#080d19] border border-white/5">
-            <FormCheckbox
-              control={form.control}
-              name="isPaidLeave"
-              label={
-                <span className="text-xs text-slate-200">
-                  <strong className="text-white">100% Paid Leave</strong> (Protected statutory pay; zero salary deduction)
-                </span>
-              }
-            />
-          </div>
-
-          {/* Reason for Leave */}
           <FormInput
-            control={form.control}
-            name="reason"
-            label={<span className="text-xs font-semibold text-white">Reason for Leave *</span>}
-            placeholder="e.g. Scheduled annual rest following facility maintenance prep"
-            inputClassName="bg-[#080d19]! border-white/10! text-white! placeholder:text-[#9fb3cf]/40! text-xs! h-10! py-2!"
+            control={control}
+            name="totalDays"
+            type="number"
+            label={<PayrollFieldLabel className={LABEL_CLASS}>Total Days</PayrollFieldLabel>}
+            inputClassName={FIELD_CLASS}
           />
+        </div>
 
-          {/* 2-Column: Supporting Document & Internal Notes */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-            <FormInput
-              control={form.control}
-              name="supportingDocument"
-              label={<span className="text-xs font-semibold text-[#9fb3cf]">Supporting Document</span>}
-              placeholder="e.g. Medical_Cert_DrMorrison.pdf"
-              inputClassName="bg-[#080d19]! border-white/10! text-white! placeholder:text-[#9fb3cf]/40! text-xs! h-10! py-2!"
-            />
-            <FormInput
-              control={form.control}
-              name="internalNotes"
-              label={<span className="text-xs font-semibold text-[#9fb3cf]">Internal Notes</span>}
-              placeholder="e.g. Handover confirmed to assistant"
-              inputClassName="bg-[#080d19]! border-white/10! text-white! placeholder:text-[#9fb3cf]/40! text-xs! h-10! py-2!"
-            />
-          </div>
+        <div className="grid items-start gap-[14px] pt-[14px] sm:grid-cols-2">
+          <FormDatePicker
+            control={control}
+            name="startDate"
+            label={<PayrollFieldLabel className={LABEL_CLASS}>Start Date</PayrollFieldLabel>}
+            placeholder="dd-----yyyy"
+            formatString="dd-MMM-yyyy"
+            showIcon={false}
+            triggerClassName={DATE_CLASS}
+          />
+          <FormDatePicker
+            control={control}
+            name="endDate"
+            label={<PayrollFieldLabel className={LABEL_CLASS}>End Date</PayrollFieldLabel>}
+            placeholder="dd-----yyyy"
+            formatString="dd-MMM-yyyy"
+            showIcon={false}
+            triggerClassName={DATE_CLASS}
+          />
+        </div>
 
-          {/* Modal Actions */}
-          <div className="flex items-center justify-between pt-3 border-t border-white/10">
-            <button
-              type="button"
-              onClick={() => onOpenChange(false)}
-              className="bg-white/5 border border-white/10 hover:bg-white/10 text-white text-xs px-4 py-2.5 rounded-xl transition-colors font-medium cursor-pointer"
-            >
-              Cancel
-            </button>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => onOpenChange(false)}
-                className="bg-white/5 border border-white/10 hover:bg-white/10 text-slate-200 text-xs px-4 py-2.5 rounded-xl transition-colors font-medium cursor-pointer"
-              >
-                Save Draft
-              </button>
-              <button
-                type="submit"
-                className="bg-[#00c57e] hover:bg-[#059669] text-white text-xs px-5 py-2.5 rounded-xl transition-all font-semibold flex items-center gap-1.5 cursor-pointer shadow-md shadow-emerald-950/40"
-              >
-                <CheckCircle2 className="size-3.5 stroke-[2.5]" />
-                <span>Submit Leave</span>
-              </button>
-            </div>
-          </div>
-        </ReuseableForm>
-      </div>
-    </ReuseableModal>
+        <div className={cn(PAYROLL_CHECKBOX_BOX_CLASS, "min-h-[37px] border-[#223147] bg-[#050a1e] [&_[data-slot=checkbox]]:size-[16px]")}>
+          <FormCheckbox
+            control={control}
+            name="isPaidLeave"
+            label={
+              <span className="text-[8.8px] font-normal leading-[11px] text-[#abb2c0]">
+                <span className="font-semibold text-white">100% Paid Leave</span> (Protected statutory pay; zero salary deduction)
+              </span>
+            }
+          />
+        </div>
+
+        <FormInput
+          control={control}
+          name="reason"
+          label={<PayrollFieldLabel required className={LABEL_CLASS}>Reason for Leave</PayrollFieldLabel>}
+          placeholder="e.g. Scheduled annual rest following facility maintenance prep"
+          inputClassName={FIELD_CLASS}
+        />
+
+        <div className="grid items-start gap-[14px] sm:grid-cols-2">
+          {/* TODO: swap for <FormUpload> once leave attachments are stored with the request. */}
+          <FormInput
+            control={control}
+            name="supportingDocument"
+            label={<PayrollFieldLabel className={LABEL_CLASS}>Supporting Document</PayrollFieldLabel>}
+            placeholder="e.g. Medical_Cert_DrMorrison.pdf"
+            inputClassName={FIELD_CLASS}
+          />
+          <FormInput
+            control={control}
+            name="internalNotes"
+            label={<PayrollFieldLabel className={LABEL_CLASS}>Internal Notes</PayrollFieldLabel>}
+            placeholder="e.g. Handover confirmed to assistant"
+            inputClassName={FIELD_CLASS}
+          />
+        </div>
+      </ReuseableForm>
+    </PayrollModal>
   );
 };
 

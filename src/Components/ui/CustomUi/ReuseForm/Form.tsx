@@ -12,7 +12,7 @@ import {
   FieldLabel,
 } from "../../field";
 import { Input } from "../../input";
-import { ReactNode, useEffect, useRef, useState } from "react";
+import { CSSProperties, ReactNode, useEffect, useRef, useState } from "react";
 import { Textarea } from "../../textarea";
 import {
   Select,
@@ -377,7 +377,25 @@ export const FormSwitch: FormControlFunc = (props) => {
 export const FormUpload: FormControlFunc<{
   maxFiles?: number;
   accept?: string;
-}> = ({ maxFiles = 5, accept = "image/*", ...props }) => {
+  maxSizeMB?: number;
+  icon?: ReactNode;
+  title?: ReactNode;
+  description?: ReactNode;
+  triggerClassName?: string;
+  triggerStyle?: CSSProperties;
+  itemClassName?: string;
+}> = ({
+  maxFiles = 5,
+  accept = "image/*",
+  maxSizeMB,
+  icon,
+  title,
+  description,
+  triggerClassName,
+  triggerStyle,
+  itemClassName,
+  ...props
+}) => {
   return (
     <FormBase {...props}>
       {({ onChange, value, ...field }) => (
@@ -385,6 +403,13 @@ export const FormUpload: FormControlFunc<{
           {...field}
           maxFiles={maxFiles}
           accept={accept}
+          maxSizeMB={maxSizeMB}
+          icon={icon}
+          title={title}
+          description={description}
+          triggerClassName={triggerClassName}
+          triggerStyle={triggerStyle}
+          itemClassName={itemClassName}
           value={value || []}
           onChange={onChange}
         />

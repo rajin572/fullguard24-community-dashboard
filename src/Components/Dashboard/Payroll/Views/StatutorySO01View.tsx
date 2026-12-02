@@ -1,147 +1,165 @@
 import React from "react";
-import { Download, CheckCircle2, Calendar, Globe, FileSpreadsheet } from "lucide-react";
-import ReusableTable, { Column } from "@/Components/ui/CustomUi/ReuseableTable";
-import { DUMMY_SO01_SCHEDULE, IStatutoryHeadItem } from "../payrollDummyData";
+import { Download } from "lucide-react";
+import { Column, FooterCell } from "@/Components/ui/CustomUi/ReuseableTable";
+import { cn } from "@/lib/utils";
+import { DUMMY_SO01_SCHEDULE, DUMMY_SO01_SUMMARY, IStatutoryHeadItem } from "../payrollDummyData";
+import PayrollTableCard from "../shared/PayrollTableCard";
+import { PAYROLL_CARD_CLASS, PAYROLL_CYAN_OUTLINE_BUTTON_CLASS } from "../shared/payrollStyles";
+// TODO: payrollApi has no statutory endpoint yet. Add one, e.g.
+//   getStatutorySo01: builder.query({ query: (params) => ({ url: "/admin/payroll/statutory/so01", method: "GET", params }) })
+// and export useGetStatutorySo01Query, then uncomment below.
+// import { useGetStatutorySo01Query } from "@/redux/features/payroll/payrollApi";
+
+const money = (value: number) => `$${value.toLocaleString("en-US")}`;
+
+/** "APPROVED" -> "Approved", as the filing status column shows it. */
+const titleCase = (value: string) => value.charAt(0).toUpperCase() + value.slice(1).toLowerCase();
 
 const StatutorySO01View: React.FC = () => {
+  /*
+  const { data: so01Data, isFetching } = useGetStatutorySo01Query(
+    { month: "2026-10" },
+    { refetchOnMountOrArgChange: true }
+  );
+  const schedule = so01Data?.data?.heads ?? [];
+  const summary = so01Data?.data?.summary ?? DUMMY_SO01_SUMMARY;
+  */
+  const schedule = DUMMY_SO01_SCHEDULE;
+  const summary = DUMMY_SO01_SUMMARY;
+
+  const handleExportCsv = () => {
+    // TODO: swap for the server export once it exists, e.g. GET /admin/payroll/statutory/so01/export.
+    const header = ["Statutory Head", "Governing Act", "Employee Deductions", "Employer Contributions", "Total Remittance (JMD)", "Filing Status"];
+    const rows = schedule.map((row) => [
+      row.statutoryHead,
+      row.governingAct,
+      row.employeeDeductions,
+      row.employerContributions,
+      row.totalRemittance,
+      row.status,
+    ]);
+    rows.push([
+      "Total Statutory Remittance Liability",
+      `${summary.employeesReported} Employees Reported`,
+      summary.totalEmployeeDeductions,
+      summary.totalEmployerContributions,
+      summary.totalRemittance,
+      `Due ${summary.dueDate}`,
+    ]);
+    const csv = [header, ...rows]
+      .map((cells) => cells.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(","))
+      .join("\n");
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "SO01-PPV2-2026-10.csv";
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
   const columns: Column<IStatutoryHeadItem>[] = [
     {
-      header: "STATUTORY HEAD",
+      header: "Statutory Head",
       accessorKey: "statutoryHead",
-      headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 uppercase py-4 px-4",
-      cellClassName: "py-4 px-4 text-xs font-semibold text-white",
-      render: (_, row) => row.statutoryHead,
+      width: 232,
+      render: (value) => <span className="text-[9.9px] font-semibold text-white">{value}</span>,
     },
     {
-      header: "GOVERNING ACT",
+      header: "Governing Act",
       accessorKey: "governingAct",
-      headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 uppercase py-4 px-4",
-      cellClassName: "py-4 px-4 text-xs text-slate-300",
-      render: (_, row) => row.governingAct,
+      render: (value) => <span className="text-[9.9px] text-[#8c99ad]">{value}</span>,
     },
     {
-      header: "EMPLOYEE DEDUCTIONS",
+      header: <>Employee<br />Deductions</>,
       accessorKey: "employeeDeductions",
-      headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 uppercase py-4 px-4",
-      cellClassName: "py-4 px-4 font-mono text-xs text-rose-400",
-      render: (_, row) =>
-        row.employeeDeductions > 0 ? `$${row.employeeDeductions.toLocaleString("en-US")}` : "$0.00",
+      width: 125,
+      render: (value) => <span className="text-[9.9px] font-semibold text-white">{money(value)}</span>,
     },
     {
-      header: "EMPLOYER CONTRIBUTIONS",
+      header: <>Employer<br />Contributions</>,
       accessorKey: "employerContributions",
-      headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 uppercase py-4 px-4",
-      cellClassName: "py-4 px-4 font-mono text-xs text-cyan-400",
-      render: (_, row) =>
-        row.employerContributions > 0 ? `$${row.employerContributions.toLocaleString("en-US")}` : "$0.00",
+      width: 147,
+      render: (value) => <span className="text-[9.9px] text-[#01c1df]">{money(value)}</span>,
     },
     {
-      header: "TOTAL REMITTANCE (JMD)",
+      header: <>Total Remittance<br />(JMD)</>,
       accessorKey: "totalRemittance",
-      headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 uppercase py-4 px-4",
-      cellClassName: "py-4 px-4 font-mono text-xs font-bold text-white",
-      render: (_, row) => `$${row.totalRemittance.toLocaleString("en-US")}`,
+      width: 162,
+      render: (value) => <span className="text-[9.9px] font-semibold text-white">{money(value)}</span>,
     },
     {
-      header: "FILING STATUS",
+      header: "Filing Status",
       accessorKey: "status",
-      headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 uppercase py-4 px-4",
-      cellClassName: "py-4 px-4 text-xs",
-      render: () => (
-        <span className="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2.5 py-0.5 rounded text-[10px] font-semibold tracking-wider uppercase inline-flex items-center gap-1">
-          <CheckCircle2 className="size-3" />
-          COMPLIANT
+      width: 101,
+      render: (value) => <span className="text-[9.9px] font-semibold text-[#00dca1]">{titleCase(value)}</span>,
+    },
+  ];
+
+  const footer: FooterCell[] = [
+    {
+      content: (
+        <span className="block w-[140px] whitespace-normal text-[9.9px] font-semibold leading-[11px] text-[#94a1b5]">
+          Total Statutory Remittance Liability
+        </span>
+      ),
+    },
+    {
+      content: (
+        <span className="text-[9.9px] font-semibold text-[#94a1b5]">
+          {summary.employeesReported} Employees Reported
+        </span>
+      ),
+    },
+    { content: <span className="text-[9.9px] font-semibold text-[#ff5774]">{money(summary.totalEmployeeDeductions)}</span> },
+    { content: <span className="text-[9.9px] font-semibold text-[#00cceb]">{money(summary.totalEmployerContributions)}</span> },
+    { content: <span className="text-[9.9px] font-bold text-[#00dca1]">{money(summary.totalRemittance)} JMD</span> },
+    {
+      content: (
+        <span className="block w-[60px] whitespace-normal text-[9.9px] font-semibold leading-[11px] text-[#94a1b5]">
+          Due {summary.dueDate}
         </span>
       ),
     },
   ];
 
   return (
-    <div className="space-y-6">
-      {/* Top Banner Card (Matches Image 4) */}
-      <div className="bg-[#0c1322] border border-white/10 rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm">
-        <div>
-          <h2 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
+    <div className={cn(PAYROLL_CARD_CLASS, "border-[#1e2d46] bg-[#10192c] px-[21px] pt-[26px] pb-[22px]")}>
+      <div className="flex flex-col justify-between gap-4 border-b border-[#253149] pb-[15px] sm:flex-row sm:items-center">
+        <div className="min-w-0">
+          <p className="text-[12px] font-bold uppercase leading-4 text-[#00dfa6]">Official TAJ Monthly Remittance Schedule</p>
+          <h2 className="mt-[3px] text-[22px] font-bold leading-[28px] text-[#f6f8ff]">
             Tax Administration Jamaica (TAJ) SO01 Remittance
           </h2>
-          <p className="text-xs text-[#9fb3cf] mt-0.5">
-            Monthly statutory deductions report required for filing on or before the 14th of each following month via the TAJ Revenue Administration Information System (RAiS).
+          <p className="mt-[2px] text-[12px] leading-4 text-[#78859b]">
+            Employer: {summary.employerName} • TRN: {summary.employerTrn}
           </p>
         </div>
 
         <button
           type="button"
-          className="bg-white/5 border border-white/10 hover:bg-white/10 text-white px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 transition-all cursor-pointer shadow-sm shrink-0"
+          onClick={handleExportCsv}
+          className={cn(
+            PAYROLL_CYAN_OUTLINE_BUTTON_CLASS,
+            "h-[29px] shrink-0 gap-[9px] self-start rounded-[7px] border-[#007a91] bg-[#073f51] px-[13px] text-[12px] font-semibold text-[#43d6ed] sm:self-auto"
+          )}
         >
-          <Download className="size-4" />
-          <span>Export SO01 Schedule</span>
+          <Download className="size-3.5" />
+          Export SO01 CSV
         </button>
       </div>
 
-      {/* Table Container */}
-      <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#0c1322] shadow-sm">
-        <ReusableTable
-          data={DUMMY_SO01_SCHEDULE}
-          columns={columns}
-          scroll={false}
-          pagination={false}
-          containerClassName="border-0 shadow-none bg-transparent"
-          tableClassName="bg-transparent"
-          headerRowClassName="border-b border-white/10 bg-[#080d19]/80"
-          rowClassName="border-b border-white/5 hover:bg-white/[0.02] transition-colors"
-        />
-
-        {/* Total Remittance Footer Bar */}
-        <div className="bg-[#080d19] border-t border-white/10 p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold text-white uppercase tracking-wider">
-              TOTAL STATUTORY REMITTANCE DUE (OCTOBER 2026):
-            </span>
-          </div>
-
-          <div className="flex items-center gap-6 text-xs font-mono flex-wrap">
-            <div>
-              <span className="text-[#9fb3cf]">Employee Withholding: </span>
-              <span className="text-rose-400 font-bold">$162,049</span>
-            </div>
-            <div>
-              <span className="text-[#9fb3cf]">Employer Contribution: </span>
-              <span className="text-cyan-400 font-bold">$137,308</span>
-            </div>
-            <div>
-              <span className="text-[#9fb3cf]">Combined Remittance: </span>
-              <span className="text-2xl font-extrabold text-[#00c57e]">$299,357 JMD</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* TAJ Filing Instructions Card */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-[#0c1322] border border-white/10 rounded-2xl p-4 flex items-center gap-3">
-          <Calendar className="size-5 text-amber-400" />
-          <div>
-            <span className="text-[10px] text-[#9fb3cf] uppercase tracking-wider block">Monthly Filing Due Date</span>
-            <span className="text-xs font-bold text-amber-400">14th of each following month</span>
-          </div>
-        </div>
-
-        <div className="bg-[#0c1322] border border-white/10 rounded-2xl p-4 flex items-center gap-3">
-          <Globe className="size-5 text-[#00c57e]" />
-          <div>
-            <span className="text-[10px] text-[#9fb3cf] uppercase tracking-wider block">Filing Portal</span>
-            <span className="text-xs font-bold text-white">TAJ RAiS Portal (jamaicatax.gov.jm)</span>
-          </div>
-        </div>
-
-        <div className="bg-[#0c1322] border border-white/10 rounded-2xl p-4 flex items-center gap-3">
-          <FileSpreadsheet className="size-5 text-cyan-400" />
-          <div>
-            <span className="text-[10px] text-[#9fb3cf] uppercase tracking-wider block">SO01 Schedule Batch Ref</span>
-            <span className="text-xs font-mono font-bold text-white">SO01-PPV1-2026-10</span>
-          </div>
-        </div>
-      </div>
+      <PayrollTableCard
+        data={schedule}
+        columns={columns}
+        footer={footer}
+        variant="striped"
+        className="mt-[17px] rounded-[10px] border-[#213049]"
+        headRowClassName="h-[37px]"
+        rowClassName="border-[#202c42]"
+        rowHeightClassName="h-[53px]"
+        footerRowClassName="h-[49px] bg-[#151f33] hover:bg-[#151f33]"
+        headClassName="leading-[8px]"
+      />
     </div>
   );
 };

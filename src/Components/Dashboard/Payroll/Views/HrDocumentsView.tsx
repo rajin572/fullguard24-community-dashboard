@@ -1,172 +1,141 @@
 import React, { useState } from "react";
-import { Plus, FileText, Download, CheckCircle2 } from "lucide-react";
-import ReusableTable, { Column } from "@/Components/ui/CustomUi/ReuseableTable";
+import { FileText, Plus } from "lucide-react";
+import { Column } from "@/Components/ui/CustomUi/ReuseableTable";
 import { IHrDocumentItem } from "@/types";
+import { cn } from "@/lib/utils";
 import { DUMMY_HR_DOCUMENTS } from "../payrollDummyData";
 import UploadDocumentModal from "../Modals/UploadDocumentModal";
+import PayrollSectionHeader from "../shared/PayrollSectionHeader";
+import PayrollTableCard from "../shared/PayrollTableCard";
+import PayrollTag, { statusTagVariant } from "../shared/PayrollTag";
+import { PAYROLL_DARK_BUTTON_CLASS, PAYROLL_PRIMARY_BUTTON_CLASS } from "../shared/payrollStyles";
 // import { useGetHrDocumentsQuery } from "@/redux/features/payroll/payrollApi";
-
-interface ExtendedHrDocumentItem extends IHrDocumentItem {
-  uploadedBy?: string;
-  expiryDate?: string;
-}
 
 const HrDocumentsView: React.FC = () => {
   const [isUploadOpen, setIsUploadOpen] = useState(false);
 
-  // TODO: wire to useGetHrDocumentsQuery once the endpoint exists.
+  // TODO: replace DUMMY_HR_DOCUMENTS once the HR documents endpoint is live.
   /*
   const { data: hrDocsData, isFetching } = useGetHrDocumentsQuery(
     { page: 1, limit: 10 },
     { refetchOnMountOrArgChange: true }
   );
+  const documents = hrDocsData?.data?.data ?? [];
   */
+  const documents = DUMMY_HR_DOCUMENTS;
 
-  const documentsWithMeta: ExtendedHrDocumentItem[] = DUMMY_HR_DOCUMENTS.map((doc, idx) => {
-    const uploadedByList = [
-      "Campbell (Treasurer)",
-      "Campbell (Treasurer)",
-      "Tomlinson (Admin Staff)",
-      "Campbell (GM)",
-      "Tomlinson (Admin Staff)",
-    ];
-    const expiryDateList = ["2027-03-31", "N/A", "2026-10-20", "N/A", "N/A"];
+  const handleDownload = (row: IHrDocumentItem) => {
+    // The API returns a signed file URL in downloadUrl; open it in a new tab to download.
+    if (row.downloadUrl && row.downloadUrl !== "#") {
+      window.open(row.downloadUrl, "_blank", "noopener,noreferrer");
+    }
+  };
 
-    return {
-      ...doc,
-      uploadedBy: uploadedByList[idx % uploadedByList.length],
-      expiryDate: expiryDateList[idx % expiryDateList.length],
-    };
-  });
-
-  const columns: Column<ExtendedHrDocumentItem>[] = [
+  const columns: Column<IHrDocumentItem>[] = [
     {
-      header: "DOCUMENT TITLE",
+      header: "Document Title",
       accessorKey: "title",
-      headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 uppercase py-4 px-4",
-      cellClassName: "py-4 px-4 text-xs font-semibold text-white",
       render: (_, row) => (
-        <div className="flex items-center gap-3">
-          <div className="p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-[#00c57e] shrink-0">
-            <FileText className="size-4" />
-          </div>
-          <div className="flex flex-col">
-            <span className="text-white hover:underline cursor-pointer">{row.title}</span>
-            <span className="text-[11px] text-[#9fb3cf] font-mono font-normal">{row.fileSize}</span>
+        <div className="flex items-center gap-[10px]">
+          <FileText className="size-[14px] shrink-0 text-[#00d1e9]" />
+          <div className="flex min-w-0 flex-col">
+            <span className="text-[10px] font-semibold leading-[12px] text-white">{row.title}</span>
+            <span className="mt-[3px] text-[8.7px] leading-[10px] text-[#6f7c93]">{row.fileSize}</span>
           </div>
         </div>
       ),
     },
     {
-      header: "ASSOCIATED EMPLOYEE",
+      header: "Associated Employee",
       accessorKey: "employeeName",
-      headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 uppercase py-4 px-4",
-      cellClassName: "py-4 px-4 text-xs text-slate-200",
-      render: (_, row) => row.employeeName || "Community Staff",
-    },
-    {
-      header: "CATEGORY",
-      accessorKey: "category",
-      headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 uppercase py-4 px-4",
-      cellClassName: "py-4 px-4 text-xs text-slate-300",
+      width: 170,
       render: (_, row) => (
-        <span className="bg-white/5 border border-white/10 px-2.5 py-0.5 rounded text-[11px]">
-          {row.category}
-        </span>
+        <div className="flex flex-col">
+          <span className="text-[9.9px] font-semibold leading-[12px] text-[#f5f7fb]">
+            {row.employeeName || "Community Staff"}
+          </span>
+          <span className="mt-[3px] text-[8.2px] leading-[10px] text-[#637189]">{row.employeeId}</span>
+        </div>
       ),
     },
     {
-      header: "UPLOADED BY",
+      header: "Category",
+      accessorKey: "category",
+      width: 121,
+      render: (value) => <span className="text-[9.9px] text-[#94a1b5]">{value}</span>,
+    },
+    {
+      header: "Uploaded By",
       accessorKey: "uploadedBy",
-      headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 uppercase py-4 px-4",
-      cellClassName: "py-4 px-4 text-xs text-[#9fb3cf]",
-      render: (_, row) => row.uploadedBy,
+      width: 165,
+      render: (value) => <span className="text-[9.9px] text-[#94a1b5]">{value || "—"}</span>,
     },
     {
-      header: "UPLOAD DATE",
-      accessorKey: "uploadedDate",
-      headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 uppercase py-4 px-4",
-      cellClassName: "py-4 px-4 font-mono text-xs text-[#9fb3cf]",
-      render: (_, row) => row.uploadDate || row.uploadedDate || "—",
+      header: "Upload Date",
+      accessorKey: "uploadDate",
+      width: 85,
+      render: (_, row) => <span className="text-[9.6px] text-[#8c99ad]">{row.uploadDate || row.uploadedDate || "—"}</span>,
     },
     {
-      header: "EXPIRY DATE",
+      header: "Expiry Date",
       accessorKey: "expiryDate",
-      headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 uppercase py-4 px-4",
-      cellClassName: "py-4 px-4 font-mono text-xs text-[#9fb3cf]",
-      render: (_, row) => row.expiryDate,
+      width: 83,
+      render: (value) => <span className="text-[9.6px] text-[#8390a4]">{value || "N/A"}</span>,
     },
     {
-      header: "STATUS",
+      header: "Status",
       accessorKey: "status",
-      headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 uppercase py-4 px-4",
-      cellClassName: "py-4 px-4 text-xs",
-      render: () => (
-        <span className="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2.5 py-0.5 rounded text-[10px] font-semibold tracking-wider uppercase inline-flex items-center gap-1">
-          <CheckCircle2 className="size-3" />
-          VALID
-        </span>
+      width: 64,
+      render: (value) => (
+        <PayrollTag variant={statusTagVariant(value || "VALID")} className="h-[15px] px-[5px] text-[8.2px]">
+          {String(value || "VALID").toUpperCase()}
+        </PayrollTag>
       ),
     },
     {
-      header: "ACTIONS",
+      header: "Actions",
       accessorKey: "_id",
-      headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 uppercase py-4 px-4 text-right",
-      cellClassName: "py-4 px-4 text-right",
-      render: () => (
+      width: 82,
+      render: (_, row) => (
         <button
           type="button"
-          className="bg-white/5 border border-white/10 hover:bg-white/10 text-white text-xs px-3 py-1.5 rounded-lg transition-colors font-medium inline-flex items-center gap-1.5 cursor-pointer"
+          onClick={() => handleDownload(row)}
+          className={cn(PAYROLL_DARK_BUTTON_CLASS, "h-[27px] border-[#2b3b54] px-[12px] text-[9px] font-semibold")}
         >
-          <Download className="size-3 text-[#9fb3cf]" />
-          <span>Download</span>
+          Download
         </button>
       ),
     },
   ];
 
   return (
-    <div className="space-y-6">
-      {/* Top Banner Card (Matches Image 5) */}
-      <div className="bg-[#0c1322] border border-white/10 rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm">
-        <div>
-          <h2 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
-            Community Staff HR &amp; Statutory Document Archive
-          </h2>
-          <p className="text-xs text-[#9fb3cf] mt-0.5">
-            Contracts, National ID/TRN/NIS cards, Food Handler&apos;s Permits, Police Records, and Medical Certificates.
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => setIsUploadOpen(true)}
-          className="bg-[#00c57e] hover:bg-[#059669] text-white px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 transition-all cursor-pointer shadow-md shadow-emerald-950/40 shrink-0"
-        >
-          <Plus className="size-4 stroke-[2.5]" />
-          <span>Upload Document</span>
-        </button>
-      </div>
-
-      {/* Table Container */}
-      <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#0c1322] shadow-sm">
-        <ReusableTable
-          data={documentsWithMeta}
-          columns={columns}
-          scroll={false}
-          pagination={false}
-          containerClassName="border-0 shadow-none bg-transparent"
-          tableClassName="bg-transparent"
-          headerRowClassName="border-b border-white/10 bg-[#080d19]/80"
-          rowClassName="border-b border-white/5 hover:bg-white/[0.02] transition-colors"
-        />
-      </div>
-
-      {/* Upload Document Modal */}
-      <UploadDocumentModal
-        open={isUploadOpen}
-        onOpenChange={setIsUploadOpen}
+    <div className="space-y-[17px]">
+      <PayrollSectionHeader
+        title="Community Staff HR & Statutory Document Archive"
+        subtitle="Contracts, National ID/TRN/NIS copies, medical certificates, and police records"
+        action={
+          <button
+            type="button"
+            onClick={() => setIsUploadOpen(true)}
+            className={cn(PAYROLL_PRIMARY_BUTTON_CLASS, "h-[29px] gap-[9px] bg-[#00aa7c] px-[16px] text-[12px]")}
+          >
+            <Plus className="size-4 stroke-[2.5]" />
+            Upload Document
+          </button>
+        }
       />
+
+      <PayrollTableCard
+        data={documents}
+        columns={columns}
+        variant="striped"
+        className="rounded-[14px]"
+        headClassName="whitespace-nowrap"
+        rowClassName="border-[#202c42]"
+        rowHeightClassName="h-[53px]"
+      />
+
+      <UploadDocumentModal open={isUploadOpen} onOpenChange={setIsUploadOpen} />
     </div>
   );
 };

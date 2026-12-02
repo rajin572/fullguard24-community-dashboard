@@ -5,6 +5,7 @@ import HouseholdInfoBanner from "@/Components/Dashboard/Households/HouseholdInfo
 import HouseholdGrid from "@/Components/Dashboard/Households/HouseholdGrid";
 import HouseholdProfileModal from "@/Components/Dashboard/Households/HouseholdProfileModal";
 import HouseholdFormModal from "@/Components/Dashboard/Households/HouseholdFormModal";
+import AddResidentModal from "@/Components/Dashboard/Households/AddResidentModal";
 import { DUMMY_HOUSEHOLDS } from "@/Components/Dashboard/Households/householdDummyData";
 import { IHouseholdItem } from "@/types";
 // import { useGetHouseholdsQuery } from "@/redux/features/household/householdApi";
@@ -14,6 +15,7 @@ const HouseholdsPage = () => {
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [selectedForEdit, setSelectedForEdit] = useState<IHouseholdItem | null>(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
+  const [isAddResidentOpen, setIsAddResidentOpen] = useState(false);
 
   // TODO: wire to useGetHouseholdsQuery once the endpoint exists.
   // const { data, isFetching } = useGetHouseholdsQuery(
@@ -43,8 +45,8 @@ const HouseholdsPage = () => {
         verificationCount={3}
       />
 
-      {/* 2. Household Profiles & Resident Directory info banner */}
-      <HouseholdInfoBanner />
+      {/* 2. Household Profiles & Resident Directory info banner with "+ Add Resident" */}
+      <HouseholdInfoBanner onAddResident={() => setIsAddResidentOpen(true)} />
 
       {/* 3. 3-column Grid of Household Cards */}
       <HouseholdGrid
@@ -65,6 +67,12 @@ const HouseholdsPage = () => {
         open={isFormOpen}
         onOpenChange={setIsFormOpen}
         household={selectedForEdit}
+      />
+
+      {/* 6. Add New Resident Modal */}
+      <AddResidentModal
+        open={isAddResidentOpen}
+        onOpenChange={setIsAddResidentOpen}
       />
     </PageWraper>
   );

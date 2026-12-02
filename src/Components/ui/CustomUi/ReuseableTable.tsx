@@ -14,7 +14,8 @@ import ReusablePagination from './ReusablePagination';
 import { cn } from '@/lib/utils';
 
 export interface Column<T> {
-    header: string;
+    /** Usually a string; a node lets a header break onto two lines. */
+    header: React.ReactNode;
     accessorKey: keyof T;
     headerClassName?: string;
     cellClassName?: string;
@@ -34,6 +35,9 @@ interface ReusableTableProps<T> {
     columns: Column<T>[];
     caption?: string;
     footer?: FooterCell[];
+    /** Classes for the <tfoot> and its row, e.g. a totals row colour. */
+    footerClassName?: string;
+    footerRowClassName?: string;
     pagination?: boolean;
     currentPage?: number;
     setCurrentPage?: (page: number) => void;
@@ -53,6 +57,8 @@ const ReusableTable = <T,>({
     columns,
     caption,
     footer,
+    footerClassName,
+    footerRowClassName,
     pagination = false,
     currentPage = 1,
     setCurrentPage = () => { },
@@ -153,8 +159,8 @@ const ReusableTable = <T,>({
                     </TableBody>
 
                     {footer && (
-                        <TableFooter>
-                            <TableRow>
+                        <TableFooter className={footerClassName}>
+                            <TableRow className={footerRowClassName}>
                                 {footer.map((cell, index) => (
                                     <TableCell
                                         key={index}

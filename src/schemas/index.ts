@@ -13,6 +13,7 @@ export * from "./prepareReconciliation";
 export * from "./blockTimeSlot";
 export * from "./createAmenity";
 export * from "./household";
+export * from "./addResident";
 export * from "./lotForm";
 export * from "./addVendor";
 export * from "./createWorkOrder";

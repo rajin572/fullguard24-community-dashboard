@@ -82,6 +82,7 @@ export interface ITimesheetRecord {
   overtimeHours?: number;
   overtime15x?: number;
   holidayRest20x?: number;
+  leaveHours?: number;
   totalHours: number;
   status: string;
   approvedBy?: string;
@@ -172,6 +173,8 @@ export interface IHrDocumentItem {
   uploadDate?: string;
   status?: string;
   downloadUrl?: string;
+  uploadedBy?: string;
+  expiryDate?: string;
 }
 
 export interface IPayrollRunItem {
