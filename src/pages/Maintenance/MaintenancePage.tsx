@@ -8,17 +8,14 @@ import CreateWorkOrderModal from "@/Components/Dashboard/Maintenance/CreateWorkO
 import WorkOrderDetailSheet from "@/Components/Dashboard/Maintenance/WorkOrderDetailSheet";
 import ContractorVendorsView from "@/Components/Dashboard/Maintenance/ContractorVendorsView";
 import AddContractorModal from "@/Components/Dashboard/Maintenance/AddContractorModal";
-import SlaPerformanceView from "@/Components/Dashboard/Maintenance/SlaPerformanceView";
 import {
   DUMMY_WORK_ORDERS,
   DUMMY_CONTRACTOR_VENDORS,
-  DUMMY_SLA_PERFORMANCE,
 } from "@/Components/Dashboard/Maintenance/maintenanceDummyData";
 import { IWorkOrderItem } from "@/types";
 // import {
 //   useGetWorkOrdersQuery,
 //   useGetContractorVendorsQuery,
-//   useGetSlaPerformanceQuery,
 // } from "@/redux/features/maintenance/maintenanceApi";
 
 interface MaintenancePageProps {
@@ -33,7 +30,6 @@ const MaintenancePage = ({ initialTab }: MaintenancePageProps) => {
     if (initialTab) return initialTab;
     const path = location.pathname;
     if (path.includes("/contractor-vendors")) return "vendors";
-    if (path.includes("/sla-performance")) return "sla";
     return "work-orders";
   };
 
@@ -96,11 +92,6 @@ const MaintenancePage = ({ initialTab }: MaintenancePageProps) => {
   // const vendors = vendorsData?.data?.data ?? DUMMY_CONTRACTOR_VENDORS;
   const vendors = DUMMY_CONTRACTOR_VENDORS;
 
-  // TODO: wire to useGetSlaPerformanceQuery once the endpoint exists.
-  // const { data: slaData } = useGetSlaPerformanceQuery();
-  // const slaPerformance = slaData?.data ?? DUMMY_SLA_PERFORMANCE;
-  const slaPerformance = DUMMY_SLA_PERFORMANCE;
-
   const handleOpenDetail = (workOrder: IWorkOrderItem) => {
     setSelectedWorkOrder(workOrder);
     setIsDetailSheetOpen(true);
@@ -147,11 +138,6 @@ const MaintenancePage = ({ initialTab }: MaintenancePageProps) => {
             vendors={vendors}
             onAddVendor={() => setIsAddVendorOpen(true)}
           />
-        )}
-
-        {/* Tab 3: SLA Performance */}
-        {activeTab === "sla" && (
-          <SlaPerformanceView slaData={slaPerformance} />
         )}
       </div>
 

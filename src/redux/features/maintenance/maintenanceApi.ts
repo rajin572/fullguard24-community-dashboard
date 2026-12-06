@@ -2,7 +2,6 @@ import {
   IGetWorkOrderListResponse,
   IGetWorkOrderDetailResponse,
   IGetVendorListResponse,
-  IGetSlaPerformanceResponse,
   ICreateWorkOrderPayload,
   ICreateVendorPayload,
   IAssignContractorPayload,
@@ -111,14 +110,6 @@ const maintenanceApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: [tagTypes.maintenance],
     }),
-
-    getSlaPerformance: builder.query<IGetSlaPerformanceResponse, void>({
-      query: () => ({
-        url: "/admin/maintenance/sla-performance",
-        method: "GET",
-      }),
-      providesTags: [tagTypes.maintenance],
-    }),
   }),
 });
 
@@ -130,7 +121,6 @@ export const {
   useAssignContractorMutation,
   useGetContractorVendorsQuery,
   useCreateContractorVendorMutation,
-  useGetSlaPerformanceQuery,
 } = maintenanceApi;
 
 export default maintenanceApi;

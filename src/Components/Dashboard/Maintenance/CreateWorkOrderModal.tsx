@@ -11,6 +11,7 @@ import {
 } from "@/Components/ui/CustomUi/ReuseForm/Form";
 import { SelectItem } from "@/Components/ui/select";
 import { createWorkOrderSchema, CreateWorkOrderFormValues } from "@/schemas/createWorkOrder";
+import ResidentSelectField from "./ResidentSelectField";
 // import { useCreateWorkOrderMutation } from "@/redux/features/maintenance/maintenanceApi";
 // import { tryCatchWrapper } from "@/utils/tryCatchWrapper";
 
@@ -32,6 +33,7 @@ const CreateWorkOrderModal: React.FC<CreateWorkOrderModalProps> = ({
       category: "Lighting",
       priority: "Medium Priority",
       location: "",
+      residentId: "",
       description: "",
     },
   });
@@ -49,6 +51,7 @@ const CreateWorkOrderModal: React.FC<CreateWorkOrderModalProps> = ({
           category: values.category,
           priority: values.priority,
           location: values.location,
+          residentId: Number(values.residentId),
           description: values.description,
         },
       },
@@ -139,6 +142,15 @@ const CreateWorkOrderModal: React.FC<CreateWorkOrderModalProps> = ({
             label={<span className="text-xs font-semibold text-[#9fb3cf]">Location Details</span>}
             placeholder="Palm Crescent Phase 2"
             inputClassName="bg-[#080d19]! border-white/10! text-white! rounded-xl! text-xs! sm:text-sm! py-2.5!"
+          />
+
+          {/* Resident (from GET /v1/resident, searchable) */}
+          <ResidentSelectField
+            control={form.control}
+            name="residentId"
+            label={<span className="text-xs font-semibold text-[#9fb3cf]">Resident</span>}
+            placeholder="Select resident"
+            triggerClassName="bg-[#080d19] border-white/10 text-white rounded-xl text-xs sm:text-sm h-10"
           />
 
           {/* Description & Access Instructions */}

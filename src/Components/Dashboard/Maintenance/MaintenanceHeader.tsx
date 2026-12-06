@@ -3,7 +3,7 @@ import { Wrench } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
 
-export type MaintenanceHeaderTab = "work-orders" | "vendors" | "sla";
+export type MaintenanceHeaderTab = "work-orders" | "vendors";
 
 interface MaintenanceHeaderProps {
   activeTab?: MaintenanceHeaderTab;
@@ -26,8 +26,6 @@ const MaintenanceHeader: React.FC<MaintenanceHeaderProps> = ({
       navigate("/admin/maintenance/work-orders");
     } else if (tab === "vendors") {
       navigate("/admin/maintenance/contractor-vendors");
-    } else if (tab === "sla") {
-      navigate("/admin/maintenance/sla-performance");
     }
   };
 
@@ -76,18 +74,6 @@ const MaintenanceHeader: React.FC<MaintenanceHeaderProps> = ({
           Contractor Vendors ({vendorsCount})
         </button>
 
-        <button
-          type="button"
-          onClick={() => handleTabClick("sla")}
-          className={cn(
-            "px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all cursor-pointer",
-            activeTab === "sla"
-              ? "bg-[#2061ef] text-white shadow-md"
-              : "text-[#9fb3cf] hover:text-white hover:bg-white/5"
-          )}
-        >
-          SLA Performance
-        </button>
       </div>
     </div>
   );

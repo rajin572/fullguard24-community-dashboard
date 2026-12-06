@@ -39,40 +39,12 @@ export interface IContractorVendorItem {
   updatedAt?: string;
 }
 
-export interface ISlaMatrixItem {
-  _id: string;
-  classification: string;
-  contractedTrade: string;
-  onSiteTarget: string;
-  maxResolution: string;
-  escalationTrigger: string;
-  level: "emergency" | "critical" | "high" | "medium";
-}
-
-export interface IContractorScorecardItem {
-  _id: string;
-  contractorName: string;
-  tradeScope: string;
-  assignedOrders: string;
-  onTimeFix: string;
-  complianceRate: string;
-  standing: "EXCEEDS SLA" | "WITHIN SLA" | "BELOW SLA";
-}
-
-export interface ISlaPerformanceData {
-  complianceRate: string;
-  averageResolutionTime: string;
-  firstTimeFixRatio: string;
-  overdueBreachesCount: string;
-  matrix: ISlaMatrixItem[];
-  scorecard: IContractorScorecardItem[];
-}
-
 export interface ICreateWorkOrderPayload {
   issueTitle: string;
   category: string;
   priority: string;
   location: string;
+  residentId: number;
   description: string;
   accessInstructions?: string;
 }
@@ -116,12 +88,5 @@ export interface IGetVendorListResponse {
     data: IContractorVendorItem[];
     meta: IMeta;
   };
-}
-
-export interface IGetSlaPerformanceResponse {
-  success: boolean;
-  statusCode: number;
-  message: string;
-  data: ISlaPerformanceData;
 }
 

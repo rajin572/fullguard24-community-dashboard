@@ -6,6 +6,8 @@ export const createWorkOrderSchema = z.object({
   category: requiredText("Category", 80),
   priority: requiredText("Priority", 40),
   location: requiredText("Location", 150),
+  /** GET /v1/resident id, as a string (select value). */
+  residentId: z.string().min(1, "Resident is required"),
   description: requiredText("Description", 1000),
 });
 

@@ -101,11 +101,6 @@ export const adminRoutes: NavGroup[] = [
             url: "maintenance/contractor-vendors",
             element: <MaintenancePage initialTab="vendors" />,
           },
-          {
-            title: "SLA / Performance",
-            url: "maintenance/sla-performance",
-            element: <MaintenancePage initialTab="sla" />,
-          },
         ],
       },
       {
