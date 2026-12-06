@@ -15,12 +15,17 @@ import {
   useSidebar,
 } from "../ui/sidebar";
 import { IJwtPayload } from "@/types";
-import Cookies from "js-cookie";
 import { getImageUrl } from "@/helpers/config/envConfig";
+import { clearSession } from "@/utils/authSession";
 import { useNavigate } from "react-router-dom";
 
 export function NavUser({ user }: { user: IJwtPayload | null }) {
-  const serverUrl = getImageUrl();
+  // The API returns absolute avatar URLs; relative paths get the server prefix.
+  const avatarSrc = user?.profileImage
+    ? /^https?:\/\//.test(user.profileImage)
+      ? user.profileImage
+      : getImageUrl() + user.profileImage
+    : undefined;
   const { isMobile } = useSidebar();
   const navigate = useNavigate();
 
@@ -36,9 +41,8 @@ export function NavUser({ user }: { user: IJwtPayload | null }) {
       .slice(0, 2) || "LG";
 
   const handleLogout = () => {
-    Cookies.remove("gemini_secure_community_accessToken");
+    clearSession();
     navigate("/sign-in", { replace: true });
-    window.location.reload();
   };
 
   return (
@@ -51,9 +55,9 @@ export function NavUser({ user }: { user: IJwtPayload | null }) {
               className="h-12 px-2.5 rounded-xl transition-colors hover:bg-white/5 data-[state=open]:bg-white/10 cursor-pointer w-full"
             >
               <Avatar className="size-8 rounded-lg bg-white/10 border border-white/10 shrink-0">
-                {user?.profileImage && (
+                {avatarSrc && (
                   <AvatarImage
-                    src={serverUrl + user.profileImage}
+                    src={avatarSrc}
                     alt={fullName}
                   />
                 )}
@@ -81,9 +85,9 @@ export function NavUser({ user }: { user: IJwtPayload | null }) {
             <DropdownMenuLabel className="p-1 font-normal">
               <div className="flex items-center gap-2.5 px-1 py-1 text-start text-sm">
                 <Avatar className="size-8 rounded-lg bg-white/10 border border-white/10 shrink-0">
-                  {user?.profileImage && (
+                  {avatarSrc && (
                     <AvatarImage
-                      src={serverUrl + user.profileImage}
+                      src={avatarSrc}
                       alt={fullName}
                     />
                   )}

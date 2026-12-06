@@ -3,9 +3,10 @@ import { SidebarProvider } from "../ui/sidebar";
 import { AppSidebar } from "../Shared/app-sidebar";
 import Container from "../ui/CustomUi/Container";
 import Topbar from "./Topbar";
+import useCommunitySync from "@/hooks/useCommunitySync";
 
 export default function DashboardLayout() {
-
+  useCommunitySync();
 
   return (
     <SidebarProvider>

@@ -1,11 +1,12 @@
 import React from "react";
 import { ArrowRight } from "lucide-react";
-import { IHouseholdItem } from "@/types";
+import { IResidentListItem } from "@/types";
 import { cn } from "@/lib/utils";
+import { isHomeowner, lotBadge, plateTagsLabel, residentAddress } from "./residentDisplay";
 
 interface HouseholdCardProps {
-  household: IHouseholdItem;
-  onViewProfile: (household: IHouseholdItem) => void;
+  household: IResidentListItem;
+  onViewProfile: (household: IResidentListItem) => void;
 }
 
 const HouseholdCard: React.FC<HouseholdCardProps> = ({
@@ -20,22 +21,22 @@ const HouseholdCard: React.FC<HouseholdCardProps> = ({
           <div className="flex items-start gap-3 min-w-0">
             {/* Lot display badge (e.g. #142) */}
             <div className="bg-[#11c186]/15 border border-[#11c186]/30 text-[#11c186] font-bold text-sm px-2.5 py-1 rounded-lg shrink-0 select-none">
-              {household.lotNumberDisplay}
+              {lotBadge(household.lot_number)}
             </div>
 
             <div className="min-w-0">
               <h3 className="text-white font-bold text-base truncate leading-tight">
-                {household.fullName}
+                {household.name}
               </h3>
               <p className="text-xs text-[#9fb3cf] truncate mt-1">
-                {household.addressDisplay}
+                {residentAddress(household)}
               </p>
             </div>
           </div>
 
           {/* Tenure Badge */}
           <div className="shrink-0">
-            {household.tenure === "HOMEOWNER" ? (
+            {isHomeowner(household.resident_type) ? (
               <span className="border border-blue-500/40 bg-blue-500/10 text-blue-400 text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wider inline-block">
                 HOMEOWNER
               </span>
@@ -55,7 +56,7 @@ const HouseholdCard: React.FC<HouseholdCardProps> = ({
                 Registered Vehicles
               </span>
               <span className="text-white font-semibold text-xs sm:text-sm mt-0.5 block">
-                {household.registeredVehiclesCount}
+                {plateTagsLabel(household.registered_vehicles_count)}
               </span>
             </div>
 
@@ -64,7 +65,8 @@ const HouseholdCard: React.FC<HouseholdCardProps> = ({
                 Digital ePass
               </span>
               <span className="text-[#11c186] font-semibold text-xs sm:text-sm mt-0.5 block">
-                {household.epassStatus}
+                {/* Always "E-Pass" by design. */}
+                E-Pass
               </span>
             </div>
           </div>
@@ -74,12 +76,12 @@ const HouseholdCard: React.FC<HouseholdCardProps> = ({
             <span
               className={cn(
                 "font-semibold text-xs sm:text-sm",
-                household.duesStatus === "Up to date"
+                household.dues_status.is_up_to_date
                   ? "text-[#11c186]"
                   : "text-red-400"
               )}
             >
-              {household.duesStatusDisplay || household.duesStatus}
+              {household.dues_status.label}
             </span>
           </div>
         </div>
@@ -88,7 +90,7 @@ const HouseholdCard: React.FC<HouseholdCardProps> = ({
       {/* Bottom: Moved in date & Full Profile button */}
       <div className="flex items-center justify-between pt-1">
         <span className="text-xs text-gray-400 font-mono">
-          Moved in: {household.moveInDate}
+          Moved in: {household.moved_in_at}
         </span>
 
         <button

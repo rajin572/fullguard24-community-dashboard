@@ -14,7 +14,9 @@ import {
   PROOF_OF_IDENTITY_MAX_FILES,
   PROOF_OF_IDENTITY_MAX_SIZE_MB,
   RESIDENT_PHASES,
+  RESIDENT_TYPES,
 } from "@/schemas/addResident";
+import { parseMoney } from "@/schemas/common";
 import HouseholdFieldLabel from "./HouseholdFieldLabel";
 import {
   RESIDENT_CANCEL_BUTTON_CLASS,
@@ -26,8 +28,8 @@ import {
   RESIDENT_SUBMIT_BUTTON_CLASS,
   RESIDENT_UPLOAD_ITEM_CLASS,
 } from "./householdStyles";
-// import { useCreateHouseholdMutation } from "@/redux/features/household/householdApi";
-// import tryCatchWrapper from "@/utils/tryCatchWrapper";
+import { useAddResidentMutation } from "@/redux/features/resident/residentApi";
+import tryCatchWrapper from "@/utils/tryCatchWrapper";
 
 const FORM_ID = "add-resident-form";
 
@@ -36,8 +38,10 @@ const DEFAULT_VALUES: AddResidentFormValues = {
   lastName: "",
   email: "",
   phone: "",
+  residentType: "HomeOwner",
   phase: "Phase 1",
   lotNumber: "",
+  monthlyDueAmount: "",
   streetAddress: "",
   temporaryPassword: "",
   proofOfIdentity: [],
@@ -59,27 +63,7 @@ const AddResidentModal: React.FC<AddResidentModalProps> = ({
     defaultValues: DEFAULT_VALUES,
   });
 
-  // TODO: wire to useCreateHouseholdMutation (or a dedicated resident endpoint) once it exists.
-  // const [createHousehold] = useCreateHouseholdMutation();
-  //
-  // const handleSubmit = async ({ proofOfIdentity, ...values }: AddResidentFormValues) => {
-  //   const formData = new FormData();
-  //   formData.append("data", JSON.stringify(values));
-  //   proofOfIdentity.forEach(({ file }) => formData.append("proofOfIdentity", file));
-  //   const res = await tryCatchWrapper(
-  //     createHousehold,
-  //     { body: formData },
-  //     {
-  //       toastLoadingMessage: "Adding resident...",
-  //       toastSuccessMessage: "Resident added to the system",
-  //     }
-  //   );
-  //   if (res?.success) {
-  //     handleOpenChange(false);
-  //     onSuccess?.();
-  //   }
-  // };
-
+  const [addResident, { isLoading }] = useAddResidentMutation();
   const handleOpenChange = (next: boolean) => {
     if (!next) {
       form.getValues("proofOfIdentity").forEach(({ preview }) => URL.revokeObjectURL(preview));
@@ -88,9 +72,31 @@ const AddResidentModal: React.FC<AddResidentModalProps> = ({
     onOpenChange(next);
   };
 
-  const handleSubmit = () => {
-    handleOpenChange(false);
-    onSuccess?.();
+  // POST /v1/resident/add-new (form-data)
+  const handleSubmit = async (values: AddResidentFormValues) => {
+    const formData = new FormData();
+    formData.append("first_name", values.firstName.trim());
+    formData.append("last_name", values.lastName.trim());
+    formData.append("email", values.email.trim());
+    formData.append("phone", values.phone.trim());
+    formData.append("resident_type", values.residentType);
+    formData.append("phase", values.phase);
+    // The form accepts "Lot 142"; the API wants the number only.
+    formData.append("lot_number", values.lotNumber.trim().replace(/^lot\s*/i, ""));
+    formData.append("street", values.streetAddress.trim());
+    formData.append("password", values.temporaryPassword);
+    formData.append("monthly_due_amount", String(parseMoney(values.monthlyDueAmount)));
+    values.proofOfIdentity.forEach(({ file }) => formData.append("identities[]", file));
+
+    const res = await tryCatchWrapper(
+      addResident,
+      { body: formData },
+      { toastLoadingMessage: "Adding resident..." }
+    );
+    if (res?.success) {
+      handleOpenChange(false);
+      onSuccess?.();
+    }
   };
 
   return (
@@ -119,10 +125,10 @@ const AddResidentModal: React.FC<AddResidentModalProps> = ({
           <Button
             type="submit"
             form={FORM_ID}
-            disabled={form.formState.isSubmitting}
+            disabled={isLoading}
             className={RESIDENT_SUBMIT_BUTTON_CLASS}
           >
-            Add resident
+            {isLoading ? "Adding..." : "Add resident"}
           </Button>
         </>
       }
@@ -184,7 +190,31 @@ const AddResidentModal: React.FC<AddResidentModalProps> = ({
           />
         </div>
 
-        {/* Row 4: Street Address + Temporary Password */}
+        {/* Row 4: Resident Type + Monthly Due Amount */}
+        <div className="mt-3.5 grid grid-cols-1 items-start gap-x-3.5 gap-y-2.75 sm:grid-cols-2">
+          <FormSelect
+            control={form.control}
+            name="residentType"
+            label={<HouseholdFieldLabel required>Resident Type</HouseholdFieldLabel>}
+            placeholder="Select Resident Type"
+            triggerClassName={RESIDENT_SELECT_CLASS}
+          >
+            {RESIDENT_TYPES.map((type) => (
+              <SelectItem key={type.value} value={type.value}>
+                {type.label}
+              </SelectItem>
+            ))}
+          </FormSelect>
+          <FormInput
+            control={form.control}
+            name="monthlyDueAmount"
+            label={<HouseholdFieldLabel required>Monthly Due Amount (JMD)</HouseholdFieldLabel>}
+            placeholder="e,g, 15000"
+            inputClassName={RESIDENT_FIELD_CLASS}
+          />
+        </div>
+
+        {/* Row 5: Street Address + Temporary Password */}
         <div className="mt-3.5 grid grid-cols-1 items-start gap-x-3.5 gap-y-2.75 sm:grid-cols-2">
           <FormInput
             control={form.control}
@@ -202,7 +232,7 @@ const AddResidentModal: React.FC<AddResidentModalProps> = ({
           />
         </div>
 
-        {/* Row 5: Proof of Identity upload */}
+        {/* Row 6: Proof of Identity upload */}
         <FormUpload
           control={form.control}
           name="proofOfIdentity"

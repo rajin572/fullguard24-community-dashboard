@@ -3,15 +3,17 @@ import { Button } from "@/Components/ui/button";
 import { FormInput, FormPassword } from "@/Components/ui/CustomUi/ReuseForm/Form";
 import { FieldGroup } from "@/Components/ui/field";
 import useUserData from "@/hooks/useUserData";
-// import { useLoginMutation } from "@/redux/features/auth/authApi";
-// import tryCatchWrapper from "@/utils/tryCatchWrapper";
+import { useLazyGetMeQuery, useLoginMutation } from "@/redux/features/auth/authApi";
+import tryCatchWrapper from "@/utils/tryCatchWrapper";
+import { extractCommunityId, isAllowedUserType, saveSession } from "@/utils/authSession";
+import { ILoginResponse } from "@/types";
 import { zodResolver } from "@hookform/resolvers/zod";
-// import Cookies from "js-cookie";
+import Cookies from "js-cookie";
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { MdOutlineEmail, MdPassword } from "react-icons/md";
 import { Link, useNavigate } from "react-router-dom";
-// import { toast } from "sonner";
+import { toast } from "sonner";
 import { signInSchema, SignInFormValues } from "@/schemas/signIn";
 
 const SignIn = () => {
@@ -25,35 +27,55 @@ const SignIn = () => {
 
     const router = useNavigate();
 
-    // const [login] = useLoginMutation();
+    const [login, { isLoading: isLoggingIn }] = useLoginMutation();
+    const [getMe, { isFetching: isLoadingProfile }] = useLazyGetMeQuery();
+    const isLoading = isLoggingIn || isLoadingProfile;
 
     const userExist = useUserData();
 
     useEffect(() => {
-        if (userExist?.role === "admin") {
+        if (userExist) {
             router("/", { replace: true });
         }
     }, [router, userExist]);
 
-    const onFinish = async (_data: SignInFormValues) => {
-        // const res = await tryCatchWrapper(login, { body: _data }, { toastLoadingMessage: "Signing in..." });
-        // if (res?.statusCode === 200 && res?.data?.user?.role === "admin") {
-        //     Cookies.remove("gemini_secure_community_forgetToken");
-        //     Cookies.remove("gemini_secure_community_forgetEmail");
-        //     Cookies.remove("gemini_secure_community_forgetOtpMatchToken");
-        //     Cookies.set("gemini_secure_community_accessToken", res?.data?.accessToken, {
-        //         path: "/",
-        //         expires: 365,
-        //         secure: false,
-        //     });
-        //     form.reset();
-        //     router("/", { replace: true });
-        // } else if (res?.statusCode === 200 && res?.data?.user?.role !== "admin") {
-        //     form.reset();
-        //     toast.error("Access Denied", {
-        //         duration: 2000,
-        //     });
-        // }
+    const onFinish = async (data: SignInFormValues) => {
+        const formData = new FormData();
+        formData.append("email", data.email);
+        formData.append("password", data.password);
+
+        const res = (await tryCatchWrapper(
+            login,
+            { body: formData },
+            { showToast: false }
+        )) as Partial<ILoginResponse> & { message: string };
+
+        if (!res?.success || !res.data) {
+            toast.error(res?.message || "Login failed. Please try again.");
+            return;
+        }
+
+        const { access_token, refresh_token, expires_in, user } = res.data;
+
+        // Only community_admin and community_user may use this dashboard.
+        if (!isAllowedUserType(user?.user_type)) {
+            toast.error("Access denied. This dashboard is for community accounts only.");
+            return;
+        }
+
+        Cookies.remove("gemini_secure_community_forgetToken");
+        Cookies.remove("gemini_secure_community_forgetEmail");
+        Cookies.remove("gemini_secure_community_forgetOtpMatchToken");
+        // community_id for GET calls comes from the login user. /auth/me is
+        // only a fallback in case an account's login response lacks it.
+        let communityId = extractCommunityId(user);
+        if (communityId == null) {
+            const me = await getMe(access_token).unwrap().catch(() => undefined);
+            communityId = extractCommunityId(me?.data);
+        }
+        saveSession(access_token, refresh_token, user, expires_in, communityId);
+
+        toast.success(res.message || "Logged in successfully.");
         form.reset();
         router("/", { replace: true });
     };
@@ -93,8 +115,8 @@ const SignIn = () => {
                         </Link>
                     </div>
 
-                    <Button className={authButtonClassName} type="submit">
-                        Sign In
+                    <Button className={authButtonClassName} type="submit" disabled={isLoading}>
+                        {isLoading ? "Signing in..." : "Sign In"}
                     </Button>
                 </FieldGroup>
             </form>

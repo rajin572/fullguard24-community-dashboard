@@ -29,7 +29,7 @@ const UpdatePassword = () => {
     // const [resetPassword] = useResetPasswordMutation();
 
     useEffect(() => {
-        if (userExist?.role === "admin") {
+        if (userExist) {
             router("/", { replace: true });
         }
     }, [router, userExist]);

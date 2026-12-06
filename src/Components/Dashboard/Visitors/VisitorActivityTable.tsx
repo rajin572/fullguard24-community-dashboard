@@ -1,137 +1,132 @@
 import React from "react";
 import ReusableTable, { Column } from "@/Components/ui/CustomUi/ReuseableTable";
-import { IVisitorActivityItem } from "@/types";
+import { IVisitorActivity } from "@/types";
+import {
+  categoryLabel,
+  gateTime,
+  statusBadgeClass,
+  statusLabel,
+  visitDateLabel,
+  visitTimeRange,
+  visitorLot,
+} from "./visitorDisplay";
 
 interface VisitorActivityTableProps {
-  data: IVisitorActivityItem[];
-  currentPage?: number;
-  setCurrentPage?: (page: number) => void;
-  limit?: number;
-  total?: number;
+  data: IVisitorActivity[];
+  currentPage: number;
+  setCurrentPage: (page: number) => void;
+  limit: number;
+  total: number;
 }
+
+const HEADER_CLASS = "text-[11px] font-semibold text-[#9fb3cf]/70 tracking-wider uppercase py-4 px-4";
 
 const VisitorActivityTable: React.FC<VisitorActivityTableProps> = ({
   data,
-  currentPage = 1,
-  setCurrentPage = () => {},
-  limit = 10,
-  total = data.length,
+  currentPage,
+  setCurrentPage,
+  limit,
+  total,
 }) => {
-  const columns: Column<IVisitorActivityItem>[] = [
+  const columns: Column<IVisitorActivity>[] = [
     {
       header: "VISITOR NAME",
-      accessorKey: "visitorName",
-      headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 tracking-wider uppercase py-4 px-4.5",
+      accessorKey: "full_name",
+      headerClassName: `${HEADER_CLASS} px-4.5`,
       cellClassName: "py-4 px-4.5",
       render: (_, row) => (
         <div className="flex flex-col">
-          <span className="text-sm font-semibold text-white tracking-tight">
-            {row.visitorName}
-          </span>
+          <span className="text-sm font-semibold text-white tracking-tight">{row.full_name}</span>
           <span className="text-xs text-[#9fb3cf] mt-0.5">
-            {row.phone}
+            {row.phone || "—"} • Pass {row.pass_number}
           </span>
         </div>
       ),
     },
     {
       header: "TYPE",
-      accessorKey: "type",
-      headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 tracking-wider uppercase py-4 px-4",
+      accessorKey: "category",
+      headerClassName: HEADER_CLASS,
       cellClassName: "py-4 px-4",
       render: (_, row) => (
         <span className="bg-white/5 border border-white/10 text-[#9fb3cf] text-xs px-3 py-1 rounded-full inline-block">
-          {row.type}
+          {categoryLabel(row.category)}
         </span>
       ),
     },
     {
       header: "DESTINATION LOT",
-      accessorKey: "destinationLot",
-      headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 tracking-wider uppercase py-4 px-4",
+      accessorKey: "resident",
+      headerClassName: HEADER_CLASS,
       cellClassName: "py-4 px-4",
       render: (_, row) => (
         <div className="flex flex-col">
-          <span className="text-xs sm:text-sm font-semibold text-[#38bdf8]">
-            {row.destinationLot}
-          </span>
-          <span className="text-xs text-[#9fb3cf] mt-0.5">
-            {row.destinationStreet}
-          </span>
+          <span className="text-xs sm:text-sm font-semibold text-[#38bdf8]">{visitorLot(row)}</span>
+          <span className="text-xs text-[#9fb3cf] mt-0.5">{row.resident?.street ?? ""}</span>
         </div>
       ),
     },
     {
       header: "DATE & TIME",
-      accessorKey: "date",
-      headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 tracking-wider uppercase py-4 px-4",
+      accessorKey: "visit_date",
+      headerClassName: HEADER_CLASS,
       cellClassName: "py-4 px-4",
       render: (_, row) => (
         <div className="flex flex-col">
-          <span className="text-xs font-medium text-white">
-            {row.date}
-          </span>
-          <span className="text-xs text-[#9fb3cf] mt-0.5">
-            {row.timeRange}
-          </span>
+          <span className="text-xs font-medium text-white">{visitDateLabel(row)}</span>
+          <span className="text-xs text-[#9fb3cf] mt-0.5">{visitTimeRange(row)}</span>
         </div>
       ),
     },
     {
       header: "VEHICLE PLATE",
-      accessorKey: "vehiclePlate",
-      headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 tracking-wider uppercase py-4 px-4",
+      accessorKey: "vehicle_license_plate",
+      headerClassName: HEADER_CLASS,
       cellClassName: "py-4 px-4",
-      render: (_, row) => (
-        <span className="bg-[#080d19] border border-white/10 text-white font-mono text-xs px-2.5 py-1 rounded-md inline-block">
-          {row.vehiclePlate}
-        </span>
-      ),
+      render: (_, row) =>
+        row.vehicle_license_plate ? (
+          <span className="bg-[#080d19] border border-white/10 text-white font-mono text-xs px-2.5 py-1 rounded-md inline-block">
+            {row.vehicle_license_plate}
+          </span>
+        ) : (
+          <span className="text-xs text-[#9fb3cf]">—</span>
+        ),
     },
     {
       header: "ENTRY / EXIT",
-      accessorKey: "entryTime",
-      headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 tracking-wider uppercase py-4 px-4",
-      cellClassName: "py-4 px-4",
-      render: (_, row) => (
-        <div className="flex flex-col">
-          <span className={`text-xs font-semibold ${row.entryTime === "Expected" ? "text-[#9fb3cf]" : "text-white"}`}>
-            {row.entryTime}
-          </span>
-          {row.exitTime && (
-            <span className="text-[11px] text-[#9fb3cf] mt-0.5">
-              {row.exitTime}
-            </span>
-          )}
-        </div>
-      ),
-    },
-    {
-      header: "PASS STATUS",
-      accessorKey: "passStatus",
-      headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 tracking-wider uppercase py-4 px-4",
+      accessorKey: "checked_in_at",
+      headerClassName: HEADER_CLASS,
       cellClassName: "py-4 px-4",
       render: (_, row) => {
-        if (row.passStatus === "ACTIVE") {
+        const entry = gateTime(row.checked_in_at);
+        const exit = gateTime(row.checked_out_at);
+        if (!entry) {
           return (
-            <span className="bg-[#11c186]/15 text-[#11c186] border border-[#11c186]/30 px-3 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase inline-block">
-              ACTIVE
-            </span>
-          );
-        }
-        if (row.passStatus === "UPCOMING") {
-          return (
-            <span className="bg-[#2061ef]/15 text-[#60a5fa] border border-[#2061ef]/30 px-3 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase inline-block">
-              UPCOMING
+            <span className="text-xs font-semibold text-[#9fb3cf]">
+              {row.status === "upcoming" ? "Expected" : "—"}
             </span>
           );
         }
         return (
-          <span className="bg-white/5 text-[#9fb3cf] border border-white/10 px-3 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase inline-block">
-            COMPLETED
-          </span>
+          <div className="flex flex-col">
+            <span className="text-xs font-semibold text-white">In: {entry}</span>
+            {exit && <span className="text-[11px] text-[#9fb3cf] mt-0.5">Out: {exit}</span>}
+          </div>
         );
       },
+    },
+    {
+      header: "PASS STATUS",
+      accessorKey: "status",
+      headerClassName: HEADER_CLASS,
+      cellClassName: "py-4 px-4",
+      render: (_, row) => (
+        <span
+          className={`border px-3 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase inline-block whitespace-nowrap ${statusBadgeClass(row.status)}`}
+        >
+          {statusLabel(row.status)}
+        </span>
+      ),
     },
   ];
 

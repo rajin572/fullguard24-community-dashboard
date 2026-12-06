@@ -1,75 +1,43 @@
 import {
-  IGetVerificationListResponse,
-  IGetVerificationDetailResponse,
-  IApproveVerificationPayload,
-  IRejectVerificationPayload,
-  IRequestMoreInfoPayload,
+  IApiResponse,
+  IApproveResidentArgs,
+  IGetPendingVerificationsArgs,
+  ILaravelPage,
+  IPendingVerification,
+  IRejectResidentArgs,
 } from "@/types";
 import { baseApi } from "../../api/baseApi";
 import { tagTypes } from "../../tagTypes";
 
-export interface IGetVerificationListArgs {
-  page?: number;
-  limit?: number;
-  searchTerm?: string;
-  status?: string;
-}
-
 const verificationApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
-    getVerifications: builder.query<IGetVerificationListResponse, IGetVerificationListArgs | void>({
-      query: (params) => ({
-        url: "/admin/verifications",
+    getPendingVerifications: builder.query<
+      IApiResponse<ILaravelPage<IPendingVerification>>,
+      IGetPendingVerificationsArgs
+    >({
+      query: ({ page, per_page }) => ({
+        url: "/v1/resident/pending-verification-request",
         method: "GET",
-        params: {
-          page: params?.page,
-          limit: params?.limit,
-          searchParams: params?.searchTerm,
-          status: params?.status,
-        },
+        params: { page, per_page },
       }),
       providesTags: [tagTypes.verification],
     }),
 
-    getVerificationDetails: builder.query<IGetVerificationDetailResponse, string>({
-      query: (id) => ({
-        url: `/admin/verifications/${id}`,
-        method: "GET",
-      }),
-      providesTags: [tagTypes.verification],
-    }),
-
-    approveVerification: builder.mutation<unknown, { params: { id: string }; body?: IApproveVerificationPayload }>({
-      query: ({ params, body }) => ({
-        url: `/admin/verifications/${params.id}/approve`,
-        method: "POST",
-        body,
-      }),
-      invalidatesTags: [tagTypes.verification, tagTypes.household],
-    }),
-
-    rejectVerification: builder.mutation<unknown, { params: { id: string }; body: IRejectVerificationPayload }>({
-      query: ({ params, body }) => ({
-        url: `/admin/verifications/${params.id}/reject`,
-        method: "POST",
-        body,
-      }),
-      invalidatesTags: [tagTypes.verification],
-    }),
-
-    requestMoreInfo: builder.mutation<unknown, { params: { id: string }; body: IRequestMoreInfoPayload }>({
-      query: ({ params, body }) => ({
-        url: `/admin/verifications/${params.id}/request-info`,
-        method: "POST",
-        body,
-      }),
-      invalidatesTags: [tagTypes.verification],
-    }),
-
-    deleteVerification: builder.mutation<unknown, { params: { id: string } }>({
+    approveResident: builder.mutation<IApiResponse<unknown>, IApproveResidentArgs>({
       query: ({ params }) => ({
-        url: `/admin/verifications/${params.id}`,
-        method: "DELETE",
+        url: `/v1/resident/approved/${params.id}`,
+        method: "PUT",
+        params: { monthly_due_amount: params.monthly_due_amount },
+      }),
+      // An approved resident moves from this queue to the residents list.
+      invalidatesTags: [tagTypes.verification, tagTypes.resident],
+    }),
+
+    rejectResident: builder.mutation<IApiResponse<unknown>, IRejectResidentArgs>({
+      query: ({ params }) => ({
+        url: `/v1/resident/reject/${params.id}`,
+        method: "PUT",
+        params: { reason: params.reason },
       }),
       invalidatesTags: [tagTypes.verification],
     }),
@@ -77,13 +45,9 @@ const verificationApi = baseApi.injectEndpoints({
 });
 
 export const {
-  useGetVerificationsQuery,
-  useGetVerificationDetailsQuery,
-  useApproveVerificationMutation,
-  useRejectVerificationMutation,
-  useRequestMoreInfoMutation,
-  useDeleteVerificationMutation,
+  useGetPendingVerificationsQuery,
+  useApproveResidentMutation,
+  useRejectResidentMutation,
 } = verificationApi;
 
 export default verificationApi;
-

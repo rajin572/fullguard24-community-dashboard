@@ -28,7 +28,7 @@ const ForgotPassword = () => {
     // const [forgetPassword] = useForgetPasswordMutation();
 
     useEffect(() => {
-        if (userExist?.role === "admin") {
+        if (userExist) {
             router("/", { replace: true });
         }
     }, [router, userExist]);

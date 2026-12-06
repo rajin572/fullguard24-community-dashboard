@@ -1,70 +1,49 @@
-import { IMeta } from "./common.type";
-import { TenureType } from "./household.type";
-
-export type VerificationRequestStatus =
-  | "PENDING_REVIEW"
-  | "APPROVED"
-  | "REJECTED"
-  | "MORE_INFO_REQUESTED";
-
+/** One attachment shown in the attachment viewer. */
 export interface IDocumentProof {
   id: string;
   name: string;
   fileName: string;
-  fileSize: string;
-  isVerified?: boolean;
+  fileSize?: string;
   url?: string;
 }
 
-export interface IVerificationItem {
-  _id: string;
-  name: string;
-  initials: string;
-  lotNumber: string;
-  tenure: TenureType;
-  address: string;
-  submittedAt: string;
-  status: VerificationRequestStatus;
-  trnNumber: string;
-  phone: string;
+export interface IPendingVerificationUser {
+  id: number;
+  first_name: string;
+  last_name: string;
   email: string;
-  homeownerInfo?: string;
-  proofs: IDocumentProof[];
-  note: string;
-  createdAt?: string;
-  updatedAt?: string;
+  phone: string | null;
+  created_at: string;
 }
 
-export interface IGetVerificationListResponse {
-  success: boolean;
-  statusCode: number;
-  message: string;
-  data: {
-    data: IVerificationItem[];
-    meta: IMeta;
-  };
+/** Row of GET /v1/resident/pending-verification-request */
+export interface IPendingVerification {
+  id: number;
+  user_id: number;
+  community_id: number;
+  resident_type: string;
+  phase: string;
+  lot_number: string;
+  street: string;
+  identities: string[] | null;
+  monthly_due_amount: string;
+  is_verified: boolean;
+  created_at: string;
+  updated_at: string;
+  user: IPendingVerificationUser;
 }
 
-export interface IGetVerificationDetailResponse {
-  success: boolean;
-  statusCode: number;
-  message: string;
-  data: IVerificationItem;
+export interface IGetPendingVerificationsArgs {
+  page: number;
+  per_page: number;
 }
 
-export interface IApproveVerificationPayload {
-  verificationId: string;
-  lotNumber?: string;
-  issuePass?: boolean;
-  provisionRfid?: boolean;
+/** PUT /v1/resident/approved/:id?monthly_due_amount= */
+export interface IApproveResidentArgs {
+  params: { id: number; monthly_due_amount: number };
 }
 
-export interface IRejectVerificationPayload {
-  verificationId: string;
-  reason: string;
-}
-
-export interface IRequestMoreInfoPayload {
-  verificationId: string;
-  informationRequired: string;
+/** PUT /v1/resident/reject/:id?reason= */
+export interface IRejectResidentArgs {
+  params: { id: number; reason: string };
 }

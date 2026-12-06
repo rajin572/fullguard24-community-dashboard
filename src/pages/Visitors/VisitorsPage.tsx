@@ -1,168 +1,112 @@
-import { useState, useEffect } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useState } from "react";
 import PageWraper from "@/Components/ui/CustomUi/PageWraper";
-import VisitorHeader, { VisitorHeaderTab } from "@/Components/Dashboard/Visitors/VisitorHeader";
+import { Skeleton } from "@/Components/ui/skeleton";
+import VisitorHeader from "@/Components/Dashboard/Visitors/VisitorHeader";
 import VisitorActivityFilters from "@/Components/Dashboard/Visitors/VisitorActivityFilters";
 import VisitorActivityTable from "@/Components/Dashboard/Visitors/VisitorActivityTable";
-import VisitorExceptionsView from "@/Components/Dashboard/Visitors/VisitorExceptionsView";
-import ResolveExceptionModal from "@/Components/Dashboard/Visitors/ResolveExceptionModal";
-import WatchlistView from "@/Components/Dashboard/Visitors/WatchlistView";
-import AddWatchlistModal from "@/Components/Dashboard/Visitors/AddWatchlistModal";
-import {
-  DUMMY_VISITOR_ACTIVITY,
-  DUMMY_VISITOR_EXCEPTIONS,
-  DUMMY_WATCHLIST,
-} from "@/Components/Dashboard/Visitors/visitorDummyData";
-import { IVisitorExceptionItem } from "@/types";
-// import {
-//   useGetVisitorActivityQuery,
-//   useGetVisitorExceptionsQuery,
-//   useGetWatchlistQuery,
-// } from "@/redux/features/visitor/visitorApi";
+import { apiErrorMessage } from "@/Components/Dashboard/Households/residentDisplay";
+import { useGetVisitorActivityQuery } from "@/redux/features/visitor/visitorApi";
+import useUserData from "@/hooks/useUserData";
+import useDebouncedValue from "@/hooks/useDebouncedValue";
+import { MAX_PAGE_LIMIT } from "@/utils/authSession";
 
-interface VisitorsPageProps {
-  initialTab?: VisitorHeaderTab;
-}
+const PER_PAGE = MAX_PAGE_LIMIT;
+const ALL = "ALL";
 
-const VisitorsPage = ({ initialTab }: VisitorsPageProps) => {
-  const location = useLocation();
-  const navigate = useNavigate();
-
-  // Determine active tab from prop or URL
-  const getTabFromUrl = (): VisitorHeaderTab => {
-    if (initialTab) return initialTab;
-    const path = location.pathname;
-    if (path.includes("/exceptions")) return "exceptions";
-    if (path.includes("/watchlist")) return "watchlist";
-    return "activity";
-  };
-
-  const [activeTab, setActiveTab] = useState<VisitorHeaderTab>(getTabFromUrl());
-
-  useEffect(() => {
-    setActiveTab(getTabFromUrl());
-  }, [location.pathname, initialTab]);
-
-  // Tab 1 filters & state
-  const [searchActivity, setSearchActivity] = useState("");
-  const [activityType, setActivityType] = useState("ALL");
-  const [activityStatus, setActivityStatus] = useState("ALL");
-  const [activityPage, setActivityPage] = useState(1);
-
-  // Tab 2 exceptions state & modal
-  const [selectedException, setSelectedException] = useState<IVisitorExceptionItem | null>(null);
-  const [isResolveModalOpen, setIsResolveModalOpen] = useState(false);
-  const [exceptionPage, setExceptionPage] = useState(1);
-
-  // Tab 3 watchlist state & modal
-  const [isAddWatchlistOpen, setIsAddWatchlistOpen] = useState(false);
-
-  // TODO: wire to useGetVisitorActivityQuery once the endpoint exists.
-  // const { data: activityData, isFetching: isActivityFetching } = useGetVisitorActivityQuery(
-  //   { page: activityPage, limit: 10, searchTerm: searchActivity, type: activityType !== "ALL" ? activityType : undefined, status: activityStatus !== "ALL" ? activityStatus : undefined },
-  //   { refetchOnMountOrArgChange: true }
-  // );
-  // const visitorActivity = activityData?.data?.data ?? DUMMY_VISITOR_ACTIVITY;
-
-  // TODO: wire to useGetVisitorExceptionsQuery once the endpoint exists.
-  // const { data: exceptionsData, isFetching: isExceptionsFetching } = useGetVisitorExceptionsQuery(
-  //   { page: exceptionPage, limit: 10 },
-  //   { refetchOnMountOrArgChange: true }
-  // );
-  // const visitorExceptions = exceptionsData?.data?.data ?? DUMMY_VISITOR_EXCEPTIONS;
-
-  // TODO: wire to useGetWatchlistQuery once the endpoint exists.
-  // const { data: watchlistData, isFetching: isWatchlistFetching } = useGetWatchlistQuery(
-  //   undefined,
-  //   { refetchOnMountOrArgChange: true }
-  // );
-  // const watchlist = watchlistData?.data?.data ?? DUMMY_WATCHLIST;
-
-  const visitorActivity = DUMMY_VISITOR_ACTIVITY;
-  const visitorExceptions = DUMMY_VISITOR_EXCEPTIONS;
-  const watchlist = DUMMY_WATCHLIST;
-
-  const handleTabChange = (tab: VisitorHeaderTab) => {
-    setActiveTab(tab);
-    if (tab === "activity") {
-      navigate("/admin/visitors");
-    } else if (tab === "exceptions") {
-      navigate("/admin/visitors/exceptions");
-    } else if (tab === "watchlist") {
-      navigate("/admin/visitors/watchlist");
+const StateBox = ({ children, tone = "muted" }: { children: React.ReactNode; tone?: "muted" | "error" }) => (
+  <div
+    className={
+      tone === "error"
+        ? "rounded-2xl border border-red-500/30 bg-red-500/5 p-6 text-center text-sm text-red-300"
+        : "rounded-2xl border border-white/10 bg-[#0c1322] p-6 text-center text-sm text-[#9fb3cf]"
     }
-  };
+  >
+    {children}
+  </div>
+);
 
-  const handleReviewException = (item: IVisitorExceptionItem) => {
-    setSelectedException(item);
-    setIsResolveModalOpen(true);
+const VisitorsPage = () => {
+  const communityId = useUserData()?.communityId ?? null;
+
+  const [search, setSearch] = useState("");
+  const [category, setCategory] = useState(ALL);
+  const [status, setStatus] = useState(ALL);
+  const [page, setPage] = useState(1);
+
+  const debouncedSearch = useDebouncedValue(search.trim());
+
+  const { data, isLoading, isFetching, isError, error } = useGetVisitorActivityQuery(
+    {
+      page,
+      per_page: PER_PAGE,
+      search: debouncedSearch || undefined,
+      category: category !== ALL ? category : undefined,
+      status: status !== ALL ? status : undefined,
+    },
+    { skip: communityId == null, refetchOnMountOrArgChange: true }
+  );
+
+  const visitors = data?.data?.data ?? [];
+  const total = data?.data?.total ?? 0;
+  const perPage = data?.data?.per_page ?? PER_PAGE;
+  const hasFilters = Boolean(debouncedSearch) || category !== ALL || status !== ALL;
+
+  // Any filter change starts again from page 1.
+  const withPageReset =
+    <T,>(setter: (value: T) => void) =>
+    (value: T) => {
+      setter(value);
+      setPage(1);
+    };
+
+  const renderActivity = () => {
+    if (communityId == null) {
+      return <StateBox>This account isn't linked to a community yet, so visitor activity can't be loaded.</StateBox>;
+    }
+    if (isLoading) {
+      return <Skeleton className="h-[420px] rounded-2xl bg-white/5" />;
+    }
+    if (isError) {
+      return <StateBox tone="error">{apiErrorMessage(error, "Couldn't load visitor activity.")}</StateBox>;
+    }
+    if (visitors.length === 0) {
+      return (
+        <StateBox>
+          {hasFilters ? "No visitors match these filters." : "No visitor activity yet."}
+        </StateBox>
+      );
+    }
+    return (
+      <div className={isFetching ? "opacity-60 transition-opacity" : "transition-opacity"}>
+        <VisitorActivityTable
+          data={visitors}
+          currentPage={page}
+          setCurrentPage={setPage}
+          limit={perPage}
+          total={total}
+        />
+      </div>
+    );
   };
 
   return (
     <PageWraper className="space-y-6">
-      {/* 1. Header with Title & Top Module Tabs */}
-      <VisitorHeader
-        activeTab={activeTab}
-        onTabChange={handleTabChange}
-        activityCount={visitorActivity.length}
-        exceptionCount={1}
-        watchlistCount={watchlist.length}
-      />
+      <VisitorHeader />
 
-      {/* 2. Tab Contents */}
-      {activeTab === "activity" && (
-        <div className="space-y-6">
-          <VisitorActivityFilters
-            searchTerm={searchActivity}
-            onSearchChange={setSearchActivity}
-            selectedType={activityType}
-            onTypeChange={setActivityType}
-            selectedStatus={activityStatus}
-            onStatusChange={setActivityStatus}
-          />
-
-          <VisitorActivityTable
-            data={visitorActivity}
-            currentPage={activityPage}
-            setCurrentPage={setActivityPage}
-            limit={10}
-            total={visitorActivity.length}
-          />
-        </div>
-      )}
-
-      {activeTab === "exceptions" && (
-        <VisitorExceptionsView
-          data={visitorExceptions}
-          onReviewAndDecide={handleReviewException}
-          currentPage={exceptionPage}
-          setCurrentPage={setExceptionPage}
-          limit={10}
-          total={visitorExceptions.length}
+      <div className="space-y-6">
+        <VisitorActivityFilters
+          searchTerm={search}
+          onSearchChange={withPageReset(setSearch)}
+          selectedType={category}
+          onTypeChange={withPageReset(setCategory)}
+          selectedStatus={status}
+          onStatusChange={withPageReset(setStatus)}
         />
-      )}
 
-      {activeTab === "watchlist" && (
-        <WatchlistView
-          data={watchlist}
-          onAddFlag={() => setIsAddWatchlistOpen(true)}
-        />
-      )}
-
-      {/* 3. Modals */}
-      <ResolveExceptionModal
-        open={isResolveModalOpen}
-        onOpenChange={setIsResolveModalOpen}
-        item={selectedException}
-      />
-
-      <AddWatchlistModal
-        open={isAddWatchlistOpen}
-        onOpenChange={setIsAddWatchlistOpen}
-      />
+        {renderActivity()}
+      </div>
     </PageWraper>
   );
 };
 
 export default VisitorsPage;
-

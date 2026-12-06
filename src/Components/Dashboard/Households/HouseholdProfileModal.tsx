@@ -1,39 +1,285 @@
 import React, { useState } from "react";
 import ReusableModal from "@/Components/ui/CustomUi/ReuseableModal";
 import { Button } from "@/Components/ui/button";
-import { IHouseholdItem } from "@/types";
+import { Skeleton } from "@/Components/ui/skeleton";
+import { IResidentListItem } from "@/types";
 import { cn } from "@/lib/utils";
-// import { useGetHouseholdDetailsQuery } from "@/redux/features/household/householdApi";
+import {
+  useGetResidentDetailsQuery,
+  useGetResidentHouseholdsQuery,
+  useGetResidentPaymentsDuesQuery,
+  useGetResidentVehiclesQuery,
+  useGetResidentWorkOrdersQuery,
+} from "@/redux/features/resident/residentApi";
+import { MAX_PAGE_LIMIT } from "@/utils/authSession";
+import {
+  apiErrorMessage,
+  formatJmd,
+  lotBadge,
+  residentAddress,
+  residentTypeLabel,
+} from "./residentDisplay";
 
 type ProfileTab = "personal" | "household" | "work-orders" | "payments";
+
+const TABS: { key: ProfileTab; label: string }[] = [
+  { key: "personal", label: "Personal Info" },
+  { key: "household", label: "Household & Vehicles" },
+  { key: "work-orders", label: "Work Orders" },
+  { key: "payments", label: "Payments & Dues" },
+];
+
+const ROW_CLASS = "bg-[#070c18] border border-white/5 rounded-xl p-3 flex items-center justify-between gap-3";
+const GREEN = "text-[#11c186]";
+const RED = "text-red-400";
+
+/* ---------- shared tab states ---------- */
+
+const TabLoading = ({ rows = 3 }: { rows?: number }) => (
+  <div className="space-y-2 pt-1">
+    {Array.from({ length: rows }).map((_, index) => (
+      <Skeleton key={index} className="h-12 rounded-xl bg-white/5" />
+    ))}
+  </div>
+);
+
+const TabMessage = ({ children, tone = "muted" }: { children: React.ReactNode; tone?: "muted" | "error" }) => (
+  <p className={cn("py-3 text-center text-xs", tone === "error" ? RED : "text-gray-400")}>{children}</p>
+);
+
+const MoreRowsNote = ({ shown, total }: { shown: number; total: number }) =>
+  total > shown ? (
+    <p className="pt-1 text-[11px] text-gray-500">
+      Showing {shown} of {total}
+    </p>
+  ) : null;
+
+/* ---------- Tab 1: Personal Info  (GET /v1/resident/:id) ---------- */
+
+const PersonalInfoTab = ({ residentId }: { residentId: number }) => {
+  const { data, isLoading, isError, error } = useGetResidentDetailsQuery(residentId, {
+    refetchOnMountOrArgChange: true,
+  });
+
+  if (isLoading) return <TabLoading rows={4} />;
+  if (isError) return <TabMessage tone="error">{apiErrorMessage(error)}</TabMessage>;
+
+  const details = data?.data;
+  if (!details) return <TabMessage>No personal info found.</TabMessage>;
+
+  const fullName = [details.user?.first_name, details.user?.last_name].filter(Boolean).join(" ");
+  const rows: { label: string; value: React.ReactNode }[] = [
+    { label: "Full Name:", value: <span className="text-white font-medium">{fullName || "—"}</span> },
+    { label: "Phone:", value: <span className="text-white font-medium">{details.user?.phone || "—"}</span> },
+    {
+      label: "Email:",
+      value: (
+        <span className="text-white text-xs truncate max-w-[280px] text-right font-medium">
+          {details.user?.email || "—"}
+        </span>
+      ),
+    },
+    {
+      label: "Tenure Type:",
+      value: <span className="text-[#3b82f6] font-semibold">{residentTypeLabel(details.resident_type)}</span>,
+    },
+  ];
+
+  return (
+    <div className="space-y-3.5 pt-2 text-xs sm:text-sm">
+      {rows.map((row) => (
+        <div key={row.label} className="flex items-center justify-between py-1 border-b border-white/5 gap-4">
+          <span className="text-gray-400 shrink-0">{row.label}</span>
+          {row.value}
+        </div>
+      ))}
+    </div>
+  );
+};
+
+/* ---------- Tab 2: Household & Vehicles  (GET /v1/households + /v1/vehicles) ---------- */
+
+const HouseholdVehiclesTab = ({ residentId }: { residentId: number }) => {
+  const args = { resident_id: residentId, per_page: MAX_PAGE_LIMIT };
+  const members = useGetResidentHouseholdsQuery(args, { refetchOnMountOrArgChange: true });
+  const vehicles = useGetResidentVehiclesQuery(args, { refetchOnMountOrArgChange: true });
+
+  const memberRows = members.data?.data?.data ?? [];
+  const vehicleRows = vehicles.data?.data?.data ?? [];
+
+  return (
+    <div className="space-y-4 pt-1">
+      <div>
+        <h4 className="text-xs text-gray-400 font-medium mb-2.5">Household Members</h4>
+        {members.isLoading ? (
+          <TabLoading rows={2} />
+        ) : members.isError ? (
+          <TabMessage tone="error">{apiErrorMessage(members.error)}</TabMessage>
+        ) : memberRows.length === 0 ? (
+          <TabMessage>No household members added.</TabMessage>
+        ) : (
+          <div className="space-y-2">
+            {memberRows.map((member) => (
+              <div key={member.id} className={ROW_CLASS}>
+                <div className="min-w-0">
+                  <p className="text-white font-semibold text-xs sm:text-sm truncate">
+                    {[member.user?.first_name, member.user?.last_name].filter(Boolean).join(" ")}
+                  </p>
+                  <p className="text-[11px] text-gray-400 mt-0.5">{member.household_type}</p>
+                </div>
+              </div>
+            ))}
+            <MoreRowsNote shown={memberRows.length} total={members.data?.data?.total ?? 0} />
+          </div>
+        )}
+      </div>
+
+      <div>
+        <h4 className="text-xs text-gray-400 font-medium mb-2.5">
+          Registered Vehicles (Gate Barrier Fast-Track)
+        </h4>
+        {vehicles.isLoading ? (
+          <TabLoading rows={1} />
+        ) : vehicles.isError ? (
+          <TabMessage tone="error">{apiErrorMessage(vehicles.error)}</TabMessage>
+        ) : vehicleRows.length === 0 ? (
+          <TabMessage>No vehicles registered.</TabMessage>
+        ) : (
+          <div className="space-y-2">
+            {vehicleRows.map((vehicle) => (
+              <div key={vehicle.id} className={ROW_CLASS}>
+                <div className="min-w-0">
+                  <p className="text-white font-semibold text-xs sm:text-sm truncate">
+                    {vehicle.make_and_model}
+                    {vehicle.color ? ` (${vehicle.color})` : ""}
+                  </p>
+                  <p className="text-[11px] text-gray-400 font-mono mt-0.5">
+                    Plate: {vehicle.license_plate}
+                  </p>
+                </div>
+                {vehicle.vehicle_type && (
+                  <span className={cn("font-semibold text-xs shrink-0", GREEN)}>{vehicle.vehicle_type}</span>
+                )}
+              </div>
+            ))}
+            <MoreRowsNote shown={vehicleRows.length} total={vehicles.data?.data?.total ?? 0} />
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+/* ---------- Tab 3: Work Orders  (GET /v1/resident-work-orders) ---------- */
+
+const WorkOrdersTab = ({ residentId }: { residentId: number }) => {
+  const { data, isLoading, isError, error } = useGetResidentWorkOrdersQuery(
+    { resident_id: residentId, per_page: MAX_PAGE_LIMIT },
+    { refetchOnMountOrArgChange: true }
+  );
+
+  if (isLoading) return <TabLoading rows={2} />;
+  if (isError) return <TabMessage tone="error">{apiErrorMessage(error)}</TabMessage>;
+
+  const workOrders = data?.data?.data ?? [];
+  if (workOrders.length === 0) return <TabMessage>No work orders for this resident.</TabMessage>;
+
+  return (
+    <div className="space-y-2 pt-1">
+      {workOrders.map((workOrder) => (
+        <div key={workOrder.id} className={cn(ROW_CLASS, "p-3.5")}>
+          <div className="min-w-0">
+            <p className="text-white font-semibold text-xs sm:text-sm">{workOrder.issue_title}</p>
+            <p className="text-[11px] text-gray-400 mt-1">{workOrder.subtitle}</p>
+          </div>
+          <span
+            className={cn(
+              "font-semibold text-xs shrink-0",
+              workOrder.status === "completed" ? GREEN : "text-amber-400"
+            )}
+          >
+            {workOrder.status_label}
+          </span>
+        </div>
+      ))}
+      <MoreRowsNote shown={workOrders.length} total={data?.data?.total ?? 0} />
+    </div>
+  );
+};
+
+/* ---------- Tab 4: Payments & Dues  (GET /v1/payments-dues) ---------- */
+
+const PaymentsDuesTab = ({ residentId }: { residentId: number }) => {
+  const { data, isLoading, isError, error } = useGetResidentPaymentsDuesQuery(
+    { resident_id: residentId, per_page: MAX_PAGE_LIMIT },
+    { refetchOnMountOrArgChange: true }
+  );
+
+  if (isLoading) return <TabLoading rows={3} />;
+  if (isError) return <TabMessage tone="error">{apiErrorMessage(error)}</TabMessage>;
+
+  const dues = data?.data;
+  if (!dues) return <TabMessage>No payment information found.</TabMessage>;
+
+  const invoices = dues.recent_invoices?.data ?? [];
+
+  return (
+    <div className="space-y-4 pt-1">
+      {/* Above the line: account summary */}
+      <div className="space-y-2 text-xs sm:text-sm">
+        <div className="flex items-center justify-between py-1">
+          <span className="text-gray-400">Monthly Assessment:</span>
+          <span className="text-white font-bold">{formatJmd(dues.monthly_assessment)}</span>
+        </div>
+
+        <div className="flex items-center justify-between py-1">
+          <span className="text-gray-400">Account Standing:</span>
+          <span className={cn("font-semibold", dues.account_standing?.is_paid_in_full ? GREEN : RED)}>
+            {dues.account_standing?.label}
+          </span>
+        </div>
+      </div>
+
+      {/* Below the line: recent invoices */}
+      <div className="border-t border-white/10 pt-4">
+        <h4 className="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-2">Recent Invoices</h4>
+        {invoices.length === 0 ? (
+          <TabMessage>No invoices yet.</TabMessage>
+        ) : (
+          <div className="space-y-2">
+            {invoices.map((invoice) => (
+              <div key={invoice.id} className={ROW_CLASS}>
+                <span className="text-white text-xs sm:text-sm font-medium">{invoice.title}</span>
+                <span
+                  className={cn(
+                    "font-semibold text-xs shrink-0",
+                    invoice.status === "unpaid" ? RED : GREEN
+                  )}
+                >
+                  {invoice.amount_status_label}
+                </span>
+              </div>
+            ))}
+            <MoreRowsNote shown={invoices.length} total={dues.recent_invoices?.total ?? 0} />
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+/* ---------- Modal ---------- */
 
 interface HouseholdProfileModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  household: IHouseholdItem | null;
-  onEdit?: (household: IHouseholdItem) => void;
+  resident: IResidentListItem | null;
 }
 
-const HouseholdProfileModal: React.FC<HouseholdProfileModalProps> = ({
-  open,
-  onOpenChange,
-  household,
-  onEdit: _onEdit,
-}) => {
+const HouseholdProfileModal: React.FC<HouseholdProfileModalProps> = ({ open, onOpenChange, resident }) => {
   const [activeTab, setActiveTab] = useState<ProfileTab>("personal");
 
-  // TODO: wire to useGetHouseholdDetailsQuery once the endpoint exists.
-  // const { data: detailResponse, isFetching } = useGetHouseholdDetailsQuery(
-  //   household?._id ?? "",
-  //   {
-  //     skip: !open || !household?._id,
-  //     refetchOnMountOrArgChange: true,
-  //   }
-  // );
-  // const currentHousehold = detailResponse?.data ?? household;
-  const currentHousehold = household;
-
-  if (!currentHousehold) return null;
+  if (!resident) return null;
 
   return (
     <ReusableModal
@@ -46,14 +292,12 @@ const HouseholdProfileModal: React.FC<HouseholdProfileModalProps> = ({
       title={
         <div className="flex items-center gap-3">
           <div className="bg-[#11c186]/15 border border-[#11c186]/30 text-[#11c186] font-bold text-sm px-2.5 py-1.5 rounded-lg shrink-0">
-            {currentHousehold.lotNumberDisplay}
+            {lotBadge(resident.lot_number)}
           </div>
           <div>
-            <h2 className="text-lg font-bold text-white tracking-tight">
-              {currentHousehold.fullName}
-            </h2>
+            <h2 className="text-lg font-bold text-white tracking-tight">{resident.name}</h2>
             <p className="text-xs text-gray-400 mt-0.5 font-normal">
-              {currentHousehold.lotNumber} • {currentHousehold.addressDisplay}
+              Lot {resident.lot_number} • {residentAddress(resident)}
             </p>
           </div>
         </div>
@@ -62,277 +306,26 @@ const HouseholdProfileModal: React.FC<HouseholdProfileModalProps> = ({
       <div className="space-y-4">
         {/* Top Tab Bar inside modal */}
         <div className="bg-[#070c18] border border-white/10 p-1 rounded-xl flex items-center justify-between">
-          <button
-            type="button"
-            onClick={() => setActiveTab("personal")}
-            className={cn(
-              "flex-1 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer text-center",
-              activeTab === "personal"
-                ? "bg-[#2061ef] text-white shadow-sm"
-                : "text-gray-400 hover:text-white"
-            )}
-          >
-            Personal Info
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab("household")}
-            className={cn(
-              "flex-1 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer text-center",
-              activeTab === "household"
-                ? "bg-[#2061ef] text-white shadow-sm"
-                : "text-gray-400 hover:text-white"
-            )}
-          >
-            Household &amp; Vehicles
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab("work-orders")}
-            className={cn(
-              "flex-1 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer text-center",
-              activeTab === "work-orders"
-                ? "bg-[#2061ef] text-white shadow-sm"
-                : "text-gray-400 hover:text-white"
-            )}
-          >
-            Work Orders
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab("payments")}
-            className={cn(
-              "flex-1 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer text-center",
-              activeTab === "payments"
-                ? "bg-[#2061ef] text-white shadow-sm"
-                : "text-gray-400 hover:text-white"
-            )}
-          >
-            Payments &amp; Dues
-          </button>
+          {TABS.map((tab) => (
+            <button
+              key={tab.key}
+              type="button"
+              onClick={() => setActiveTab(tab.key)}
+              className={cn(
+                "flex-1 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer text-center",
+                activeTab === tab.key ? "bg-[#2061ef] text-white shadow-sm" : "text-gray-400 hover:text-white"
+              )}
+            >
+              {tab.label}
+            </button>
+          ))}
         </div>
 
-        {/* Tab 1: Personal Info */}
-        {activeTab === "personal" && (
-          <div className="space-y-3.5 pt-2 text-xs sm:text-sm">
-            <div className="flex items-center justify-between py-1 border-b border-white/5">
-              <span className="text-gray-400">Full Name:</span>
-              <span className="text-white font-medium">{currentHousehold.fullName}</span>
-            </div>
-
-            <div className="flex items-center justify-between py-1 border-b border-white/5">
-              <span className="text-gray-400">Phone:</span>
-              <span className="text-white font-medium">{currentHousehold.phone}</span>
-            </div>
-
-            <div className="flex items-center justify-between py-1 border-b border-white/5 gap-4">
-              <span className="text-gray-400 shrink-0">Email:</span>
-              <span className="text-white text-xs truncate max-w-[280px] text-right font-medium">
-                {currentHousehold.email}
-              </span>
-            </div>
-
-            <div className="flex items-center justify-between py-1 border-b border-white/5">
-              <span className="text-gray-400">Tenure Type:</span>
-              <span className="text-[#3b82f6] font-semibold">
-                {currentHousehold.tenure === "HOMEOWNER" ? "Homeowner" : "Tenant"}
-              </span>
-            </div>
-
-            <div className="flex items-center justify-between py-1 border-b border-white/5">
-              <span className="text-gray-400">RFID Tag ID:</span>
-              <span className="text-[#11c186] font-mono font-semibold">
-                {currentHousehold.rfidTag}
-              </span>
-            </div>
-
-            <div className="flex items-center justify-between py-1 border-b border-white/5 gap-4">
-              <span className="text-gray-400 shrink-0">Emergency Local Contact:</span>
-              <span className="text-white font-medium text-xs sm:text-sm text-right">
-                {currentHousehold.emergencyContact}
-              </span>
-            </div>
-          </div>
-        )}
-
-        {/* Tab 2: Household & Vehicles */}
-        {activeTab === "household" && (
-          <div className="space-y-4 pt-1">
-            {/* Household Members */}
-            <div>
-              <h4 className="text-xs text-gray-400 font-medium mb-2.5">
-                Household Members
-              </h4>
-              <div className="space-y-2">
-                {(currentHousehold.members && currentHousehold.members.length > 0
-                  ? currentHousehold.members
-                  : [
-                      {
-                        id: "m-1",
-                        name: currentHousehold.fullName,
-                        relation: "Primary Homeowner",
-                        accessLevel: "Full Access" as const,
-                      },
-                      {
-                        id: "m-2",
-                        name: "Beverly Campbell",
-                        relation: "Spouse",
-                        accessLevel: "Full Access" as const,
-                      },
-                    ]
-                ).map((member) => (
-                  <div
-                    key={member.id}
-                    className="bg-[#070c18] border border-white/5 rounded-xl p-3 flex items-center justify-between"
-                  >
-                    <div>
-                      <p className="text-white font-semibold text-xs sm:text-sm">
-                        {member.name}
-                      </p>
-                      <p className="text-[11px] text-gray-400 mt-0.5">
-                        {member.relation}
-                      </p>
-                    </div>
-
-                    <span className="bg-[#11c186]/15 border border-[#11c186]/30 text-[#11c186] text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider">
-                      {member.accessLevel}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Registered Vehicles */}
-            <div>
-              <h4 className="text-xs text-gray-400 font-medium mb-2.5">
-                Registered Vehicles (Gate Barrier Fast-Track)
-              </h4>
-              <div className="space-y-2">
-                {(currentHousehold.vehicles && currentHousehold.vehicles.length > 0
-                  ? currentHousehold.vehicles
-                  : [
-                      {
-                        id: "v-1",
-                        makeModel: "2024 Toyota Hilux (Grey)",
-                        plateNumber: "9841 JK",
-                        rfidTag: currentHousehold.rfidTag,
-                        status: "Active" as const,
-                      },
-                    ]
-                ).map((veh) => (
-                  <div
-                    key={veh.id}
-                    className="bg-[#070c18] border border-white/5 rounded-xl p-3 flex items-center justify-between"
-                  >
-                    <div>
-                      <p className="text-white font-semibold text-xs sm:text-sm">
-                        {veh.makeModel}
-                      </p>
-                      <p className="text-[11px] text-gray-400 font-mono mt-0.5">
-                        Plate: {veh.plateNumber} • Tag: {veh.rfidTag}
-                      </p>
-                    </div>
-
-                    <span className="text-[#11c186] font-semibold text-xs">
-                      {veh.status}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Tab 3: Work Orders */}
-        {activeTab === "work-orders" && (
-          <div className="pt-1">
-            {(currentHousehold.workOrders && currentHousehold.workOrders.length > 0
-              ? currentHousehold.workOrders
-              : [
-                  {
-                    id: "wo-1",
-                    title: "Perimeter hedge trimming behind boundary wall",
-                    category: "Landscaping & Grounds",
-                    resolutionStatus: "Resolved",
-                    status: "Completed" as const,
-                  },
-                ]
-            ).map((wo) => (
-              <div
-                key={wo.id}
-                className="bg-[#070c18] border border-white/5 rounded-xl p-3.5 flex items-center justify-between"
-              >
-                <div>
-                  <p className="text-white font-semibold text-xs sm:text-sm">
-                    {wo.title}
-                  </p>
-                  <p className="text-[11px] text-gray-400 mt-1">
-                    Category: {wo.category} • {wo.resolutionStatus}
-                  </p>
-                </div>
-
-                <span className="text-[#11c186] font-semibold text-xs">
-                  {wo.status}
-                </span>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {/* Tab 4: Payments & Dues */}
-        {activeTab === "payments" && (
-          <div className="space-y-4 pt-1">
-            <div className="space-y-2 text-xs sm:text-sm">
-              <div className="flex items-center justify-between py-1">
-                <span className="text-gray-400">Monthly Assessment:</span>
-                <span className="text-white font-bold">
-                  {currentHousehold.monthlyAssessment || "$15,000 JMD"}
-                </span>
-              </div>
-
-              <div className="flex items-center justify-between py-1">
-                <span className="text-gray-400">Account Standing:</span>
-                <span className="text-[#11c186] font-semibold">
-                  {currentHousehold.accountStanding || "Paid In Full"}
-                </span>
-              </div>
-            </div>
-
-            <div>
-              <h4 className="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-2">
-                Recent Invoices
-              </h4>
-              <div className="space-y-2">
-                {(currentHousehold.invoices && currentHousehold.invoices.length > 0
-                  ? currentHousehold.invoices
-                  : [
-                      {
-                        id: "inv-1",
-                        title: "September 2026 Community Dues",
-                        amount: "$15,000 (Paid)",
-                        status: "Paid" as const,
-                      },
-                    ]
-                ).map((inv) => (
-                  <div
-                    key={inv.id}
-                    className="bg-[#070c18] border border-white/5 rounded-xl p-3 flex items-center justify-between"
-                  >
-                    <span className="text-white text-xs sm:text-sm font-medium">
-                      {inv.title}
-                    </span>
-                    <span className="text-[#11c186] font-semibold text-xs">
-                      {inv.amount}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        )}
+        {/* Each tab mounts (and calls its API) only when opened */}
+        {open && activeTab === "personal" && <PersonalInfoTab residentId={resident.id} />}
+        {open && activeTab === "household" && <HouseholdVehiclesTab residentId={resident.id} />}
+        {open && activeTab === "work-orders" && <WorkOrdersTab residentId={resident.id} />}
+        {open && activeTab === "payments" && <PaymentsDuesTab residentId={resident.id} />}
 
         {/* Footer */}
         <div className="pt-3 border-t border-white/10 flex justify-end">

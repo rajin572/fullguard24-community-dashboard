@@ -9,20 +9,10 @@ import { NavGroup } from "./nav-group";
 import { NavUser } from "./nav-user";
 import { adminRoutes } from "@/Routes/admin.route";
 import useUserData from "@/hooks/useUserData";
-import { IJwtPayload } from "@/types";
 import { Link } from "react-router-dom";
 
 export function AppSidebar() {
-  const liveUser = useUserData();
-
-  const userData: IJwtPayload = liveUser ?? {
-    userId: "1",
-    fullName: "Community Super Admin",
-    email: "admin@geminisecure24.com",
-    role: "Admin",
-    phone: "+1 876 555-0100",
-    profileImage: null,
-  };
+  const userData = useUserData();
 
   return (
     <Sidebar

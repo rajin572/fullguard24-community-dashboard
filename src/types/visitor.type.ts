@@ -1,103 +1,58 @@
-import { IMeta } from "./common.type";
-
-export type VisitorType = "Guest" | "Delivery" | "Contractor" | "Taxi / Ride" | "Family";
-
-export type VisitorPassStatus = "ACTIVE" | "UPCOMING" | "COMPLETED";
-
-export interface IVisitorActivityItem {
-  _id: string;
-  visitorName: string;
-  phone: string;
-  type: VisitorType;
-  destinationLot: string;
-  destinationStreet: string;
-  date: string;
-  timeRange: string;
-  vehiclePlate: string;
-  entryTime: string;
-  exitTime?: string;
-  passStatus: VisitorPassStatus;
-  createdAt?: string;
-  updatedAt?: string;
+export interface IVisitorActivityUser {
+  id: number;
+  first_name: string;
+  last_name: string;
+  email: string;
+  phone: string | null;
 }
 
-export type ExceptionType =
-  | "Unannounced Arrival"
-  | "Contractor Extension"
-  | "Vehicle Plate Mismatch";
-
-export type ExceptionStatus = "PENDING_REVIEW" | "RESOLVED_ALLOWED" | "RESOLVED_DENIED";
-
-export interface IVisitorExceptionItem {
-  _id: string;
-  visitorSubject: string;
-  details: string;
-  destinationLot: string;
-  destinationHost: string;
-  exceptionType: ExceptionType;
-  reportedTime: string;
-  gateLocation: string;
-  status: ExceptionStatus;
-  reason?: string;
-  overrideNotes?: string;
-  createdAt?: string;
-  updatedAt?: string;
+export interface IVisitorActivityResident {
+  id: number;
+  user_id: number;
+  lot_number: string;
+  street: string;
 }
 
-export type WatchlistSeverity = "CRITICAL_SEVERITY" | "HIGH_SEVERITY" | "MEDIUM_CAUTION";
-
-export interface IWatchlistItem {
-  _id: string;
-  subjectName: string;
-  licensePlate?: string;
-  severity: WatchlistSeverity;
-  date: string;
-  reason: string;
-  issuedBy: string;
-  createdAt?: string;
-  updatedAt?: string;
+/** Row of GET /v1/community-visitor-activities */
+export interface IVisitorActivity {
+  id: number;
+  user_id: number;
+  community_id: number;
+  resident_id: number;
+  pass_number: string;
+  pass_code: string;
+  qr_token: string;
+  /** Lower case: "guest", "delivery", ... */
+  category: string;
+  full_name: string;
+  phone: string | null;
+  avatar: string | null;
+  /** "2026-12-06" — the time the resident entered, no time zone. */
+  visit_date: string;
+  /** "21:59:00" */
+  visit_time: string;
+  end_date: string;
+  end_time: string;
+  starts_at: string;
+  expires_at: string;
+  vehicle_license_plate: string | null;
+  notes_for_guard: string | null;
+  current_location: string | null;
+  /** Lower case: "upcoming", "expired", ... */
+  status: string;
+  checked_in_at: string | null;
+  checked_out_at: string | null;
+  cancelled_at: string | null;
+  created_at: string;
+  updated_at: string;
+  user: IVisitorActivityUser | null;
+  resident: IVisitorActivityResident | null;
 }
 
-export interface IGetVisitorActivityListResponse {
-  success: boolean;
-  statusCode: number;
-  message: string;
-  data: {
-    data: IVisitorActivityItem[];
-    meta: IMeta;
-  };
+export interface IGetVisitorActivityArgs {
+  page: number;
+  per_page: number;
+  search?: string;
+  category?: string;
+  status?: string;
 }
-
-export interface IGetVisitorExceptionListResponse {
-  success: boolean;
-  statusCode: number;
-  message: string;
-  data: {
-    data: IVisitorExceptionItem[];
-    meta: IMeta;
-  };
-}
-
-export interface IGetWatchlistResponse {
-  success: boolean;
-  statusCode: number;
-  message: string;
-  data: {
-    data: IWatchlistItem[];
-    meta: IMeta;
-  };
-}
-
-export interface IResolveExceptionPayload {
-  exceptionId: string;
-  action: "ALLOW" | "DENY";
-  overrideNotes?: string;
-}
-
-export interface ICreateWatchlistFlagPayload {
-  subjectName: string;
-  licensePlate?: string;
-  severity: WatchlistSeverity;
-  reason: string;
-}
-

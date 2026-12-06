@@ -57,25 +57,8 @@ export const adminRoutes: NavGroup[] = [
         title: "Visitors",
         url: "visitors",
         icon: Car,
-        showChevron: true,
-        element: <VisitorsPage initialTab="activity" />,
-        items: [
-          {
-            title: "Visitor Activity",
-            url: "visitors/activity",
-            element: <VisitorsPage initialTab="activity" />,
-          },
-          {
-            title: "Visitor Exceptions",
-            url: "visitors/exceptions",
-            element: <VisitorsPage initialTab="exceptions" />,
-          },
-          {
-            title: "Watchlist",
-            url: "visitors/watchlist",
-            element: <VisitorsPage initialTab="watchlist" />,
-          },
-        ],
+        showChevron: false,
+        element: <VisitorsPage />,
       },
       {
         title: "Security & Incidents",

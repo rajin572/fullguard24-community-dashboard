@@ -7,6 +7,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/Components/ui/select";
+import { VISITOR_CATEGORIES, VISITOR_STATUSES } from "./visitorDisplay";
 
 interface VisitorActivityFiltersProps {
   searchTerm: string;
@@ -34,7 +35,7 @@ const VisitorActivityFilters: React.FC<VisitorActivityFiltersProps> = ({
           type="text"
           value={searchTerm}
           onChange={(e) => onSearchChange(e.target.value)}
-          placeholder="Search visitor, host lot, license plate..."
+          placeholder="Search visitor name, phone, plate or pass code..."
           className="w-full bg-[#080d19] border border-white/10 rounded-xl pl-10 pr-4 py-2 text-xs sm:text-sm text-white placeholder:text-[#9fb3cf]/50 focus:outline-none focus:border-[#2061ef] transition-colors"
         />
       </div>
@@ -47,11 +48,11 @@ const VisitorActivityFilters: React.FC<VisitorActivityFiltersProps> = ({
           </SelectTrigger>
           <SelectContent className="bg-[#10192c] border-white/10 text-white">
             <SelectItem value="ALL">All Visitor Types</SelectItem>
-            <SelectItem value="Guest">Guest</SelectItem>
-            <SelectItem value="Delivery">Delivery</SelectItem>
-            <SelectItem value="Contractor">Contractor</SelectItem>
-            <SelectItem value="Taxi / Ride">Taxi / Ride</SelectItem>
-            <SelectItem value="Family">Family</SelectItem>
+            {VISITOR_CATEGORIES.map((item) => (
+              <SelectItem key={item.value} value={item.value}>
+                {item.label}
+              </SelectItem>
+            ))}
           </SelectContent>
         </Select>
 
@@ -61,9 +62,11 @@ const VisitorActivityFilters: React.FC<VisitorActivityFiltersProps> = ({
           </SelectTrigger>
           <SelectContent className="bg-[#10192c] border-white/10 text-white">
             <SelectItem value="ALL">All Statuses</SelectItem>
-            <SelectItem value="ACTIVE">Active</SelectItem>
-            <SelectItem value="UPCOMING">Upcoming</SelectItem>
-            <SelectItem value="COMPLETED">Completed</SelectItem>
+            {VISITOR_STATUSES.map((item) => (
+              <SelectItem key={item.value} value={item.value}>
+                {item.label}
+              </SelectItem>
+            ))}
           </SelectContent>
         </Select>
       </div>

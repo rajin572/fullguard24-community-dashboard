@@ -1,3 +1,4 @@
+import { IMeResponse } from "@/types";
 import { baseApi } from "../../api/baseApi";
 import { tagTypes } from "../../tagTypes";
 
@@ -5,13 +6,22 @@ const auth_url = "/auth";
 
 const authApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
+    // POST /v1/auth/login — form-data: email, password
     login: build.mutation({
-      query: (req) => ({
-        url: `${auth_url}/login`,
+      query: (req: { body: FormData }) => ({
+        url: `/v1${auth_url}/login`,
         method: "POST",
         body: req.body,
       }),
       invalidatesTags: [tagTypes.auth],
+    }),
+    // GET /v1/auth/me — pass a token to call it before the session is saved.
+    getMe: build.query<IMeResponse, string | void>({
+      query: (token) => ({
+        url: `/v1${auth_url}/me`,
+        method: "GET",
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+      }),
     }),
     forgetPassword: build.mutation({
       query: (req) => {
@@ -68,6 +78,8 @@ const authApi = baseApi.injectEndpoints({
 
 export const {
   useLoginMutation,
+  useGetMeQuery,
+  useLazyGetMeQuery,
   useForgetPasswordMutation,
   useResendForgetOTPMutation,
   useForgetOtpVerifyMutation,

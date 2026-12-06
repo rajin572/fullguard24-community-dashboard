@@ -1,10 +1,10 @@
 import React from "react";
 import HouseholdCard from "./HouseholdCard";
-import { IHouseholdItem } from "@/types";
+import { IResidentListItem } from "@/types";
 
 interface HouseholdGridProps {
-  households: IHouseholdItem[];
-  onViewProfile: (household: IHouseholdItem) => void;
+  households: IResidentListItem[];
+  onViewProfile: (household: IResidentListItem) => void;
 }
 
 const HouseholdGrid: React.FC<HouseholdGridProps> = ({
@@ -15,7 +15,7 @@ const HouseholdGrid: React.FC<HouseholdGridProps> = ({
     <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
       {households.map((household) => (
         <HouseholdCard
-          key={household._id}
+          key={household.id}
           household={household}
           onViewProfile={onViewProfile}
         />

@@ -5,15 +5,16 @@ import { X } from "lucide-react";
 import ReuseableModal from "@/Components/ui/CustomUi/ReuseableModal";
 import ReuseableForm from "@/Components/ui/CustomUi/ReuseForm/ReuseableForm";
 import { FormTextarea } from "@/Components/ui/CustomUi/ReuseForm/Form";
-import { IVerificationItem } from "@/types";
+import { IPendingVerification } from "@/types";
 import { rejectApplicationSchema, RejectApplicationFormValues } from "@/schemas/rejectApplication";
-// import { useRejectVerificationMutation } from "@/redux/features/verification/verificationApi";
-// import { tryCatchWrapper } from "@/utils/tryCatchWrapper";
+import { useRejectResidentMutation } from "@/redux/features/verification/verificationApi";
+import tryCatchWrapper from "@/utils/tryCatchWrapper";
+import { applicantName, verificationLot } from "./verificationDisplay";
 
 interface RejectApplicationModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  item: IVerificationItem | null;
+  item: IPendingVerification | null;
   onSuccess?: () => void;
 }
 
@@ -30,34 +31,25 @@ const RejectApplicationModal: React.FC<RejectApplicationModalProps> = ({
     },
   });
 
-  // TODO: wire to useRejectVerificationMutation once the endpoint exists.
-  /*
-  const [rejectVerification, { isLoading }] = useRejectVerificationMutation();
+  const [rejectResident, { isLoading }] = useRejectResidentMutation();
+
+  const handleOpenChange = (next: boolean) => {
+    if (!next) form.reset();
+    onOpenChange(next);
+  };
+
+  // PUT /v1/resident/reject/:id?reason=
   const onSubmit = async (values: RejectApplicationFormValues) => {
     if (!item) return;
     const res = await tryCatchWrapper(
-      rejectVerification,
-      {
-        params: { id: item._id },
-        body: {
-          verificationId: item._id,
-          reason: values.reason,
-        },
-      },
-      { toastLoadingMessage: "Rejecting application...", toastSuccessMessage: "Application rejected" }
+      rejectResident,
+      { params: { id: item.id, reason: values.reason.trim() } },
+      { toastLoadingMessage: "Rejecting application..." }
     );
     if (res?.success) {
-      form.reset();
-      onOpenChange(false);
+      handleOpenChange(false);
       onSuccess?.();
     }
-  };
-  */
-
-  const onSubmit = (_values: RejectApplicationFormValues) => {
-    form.reset();
-    onOpenChange(false);
-    onSuccess?.();
   };
 
   if (!item) return null;
@@ -65,7 +57,7 @@ const RejectApplicationModal: React.FC<RejectApplicationModalProps> = ({
   return (
     <ReuseableModal
       open={open}
-      onOpenChange={onOpenChange}
+      onOpenChange={handleOpenChange}
       maxWidth="sm:max-w-[500px]"
       className="bg-[#10192c] border border-white/10 text-white rounded-2xl p-6"
       title={
@@ -78,7 +70,7 @@ const RejectApplicationModal: React.FC<RejectApplicationModalProps> = ({
               Reject Resident Application
             </h3>
             <p className="text-xs text-[#9fb3cf] mt-0.5">
-              Provide official reason for rejection
+              {applicantName(item)} • {verificationLot(item)}
             </p>
           </div>
         </div>
@@ -87,7 +79,7 @@ const RejectApplicationModal: React.FC<RejectApplicationModalProps> = ({
         <div className="flex items-center justify-end gap-3 w-full pt-2">
           <button
             type="button"
-            onClick={() => onOpenChange(false)}
+            onClick={() => handleOpenChange(false)}
             className="text-xs sm:text-sm font-medium text-[#9fb3cf] hover:text-white px-4 py-2 cursor-pointer transition-colors outline-none focus:outline-none"
           >
             Cancel
@@ -95,9 +87,10 @@ const RejectApplicationModal: React.FC<RejectApplicationModalProps> = ({
           <button
             type="submit"
             form="reject-application-form"
-            className="bg-[#e53935] hover:bg-[#c62828] text-white px-5 py-2.5 rounded-xl font-semibold text-xs sm:text-sm cursor-pointer transition-colors shadow-sm"
+            disabled={isLoading}
+            className="bg-[#e53935] hover:bg-[#c62828] disabled:opacity-60 disabled:cursor-not-allowed text-white px-5 py-2.5 rounded-xl font-semibold text-xs sm:text-sm cursor-pointer transition-colors shadow-sm"
           >
-            Confirm Rejection
+            {isLoading ? "Rejecting..." : "Confirm Rejection"}
           </button>
         </div>
       }
@@ -113,7 +106,7 @@ const RejectApplicationModal: React.FC<RejectApplicationModalProps> = ({
             control={form.control}
             name="reason"
             label={<span className="text-xs font-medium text-[#9fb3cf]">Reason for Rejection</span>}
-            placeholder="e.g. TRN and deed title mismatch primary developer registry. Please visit operations desk."
+            placeholder="e.g. Proof of identity is unclear. Please upload a clearer copy."
             rows={4}
             inputClassName="bg-[#0a0f1d]! border-white/10! text-white! placeholder:text-gray-500! rounded-xl focus:border-red-500!"
           />

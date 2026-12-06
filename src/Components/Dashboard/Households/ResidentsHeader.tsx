@@ -2,19 +2,34 @@ import React from "react";
 import { Users } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
+import useUserData from "@/hooks/useUserData";
+import { MAX_PAGE_LIMIT } from "@/utils/authSession";
+import { useGetPendingVerificationsQuery } from "@/redux/features/verification/verificationApi";
+import { useGetMeQuery } from "@/redux/features/auth/authApi";
 
 export type ResidentsHeaderTab = "households" | "verifications";
 
 interface ResidentsHeaderProps {
   activeTab?: ResidentsHeaderTab;
-  verificationCount?: number;
 }
 
 const ResidentsHeader: React.FC<ResidentsHeaderProps> = ({
   activeTab = "households",
-  verificationCount = 3,
 }) => {
   const navigate = useNavigate();
+  const communityId = useUserData()?.communityId ?? null;
+
+  // Same args as the Verification Requests page's first page, so RTK Query
+  // shares one request there. `total` is the pending count.
+  const { data } = useGetPendingVerificationsQuery(
+    { page: 1, per_page: MAX_PAGE_LIMIT },
+    { skip: communityId == null }
+  );
+  const verificationCount = data?.data?.total ?? 0;
+
+  // Community name from /auth/me; only community_admin accounts have it.
+  const { data: me } = useGetMeQuery(undefined, { skip: communityId == null });
+  const communityName = me?.data?.community?.name;
 
   const handleTabClick = (tab: ResidentsHeaderTab) => {
     navigate(`/admin/residents/${tab}`);
@@ -32,7 +47,7 @@ const ResidentsHeader: React.FC<ResidentsHeaderProps> = ({
             Resident Management Registry
           </h1>
           <p className="text-xs sm:text-sm text-[#9fb3cf] mt-0.5">
-            Phoenix Park Village 1 • Resident Profiles, Households &amp; Onboarding Verification Workflow
+            {communityName ? `${communityName} • ` : ""}Resident Profiles, Households &amp; Onboarding Verification Workflow
           </p>
         </div>
       </div>
@@ -63,9 +78,11 @@ const ResidentsHeader: React.FC<ResidentsHeaderProps> = ({
           )}
         >
           <span>Verification Requests</span>
-          <span className="size-4.5 rounded-full bg-[#ffa500] text-black font-bold text-[10px] flex items-center justify-center shrink-0">
-            {verificationCount}
-          </span>
+          {verificationCount > 0 && (
+            <span className="min-w-4.5 h-4.5 px-1 rounded-full bg-[#ffa500] text-black font-bold text-[10px] flex items-center justify-center shrink-0">
+              {verificationCount}
+            </span>
+          )}
         </button>
       </div>
     </div>

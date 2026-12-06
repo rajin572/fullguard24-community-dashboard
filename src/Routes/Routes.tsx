@@ -66,7 +66,7 @@ const router: RouteObject[] = [
   {
     path: "/admin",
     element: (
-      <ProtectedRoute role="admin">
+      <ProtectedRoute>
         <DashboardLayout />
       </ProtectedRoute>
     ),
