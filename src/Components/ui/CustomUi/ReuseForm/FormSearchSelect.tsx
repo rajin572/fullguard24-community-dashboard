@@ -5,11 +5,14 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/Components/ui/popover
 import { FormBase } from "@/Components/ui/CustomUi/ReuseForm/Form";
 import { cn } from "@/lib/utils";
 import useDebouncedValue from "@/hooks/useDebouncedValue";
+import useWheelScroll from "@/hooks/useWheelScroll";
 
 export interface ISearchSelectOption {
   value: string;
   label: string;
   description?: string;
+  /** Extra values for onSelectOption, e.g. to fill other fields. */
+  meta?: Record<string, string>;
 }
 
 export interface ISearchSelectOptionsResult {
@@ -39,6 +42,8 @@ interface FormSearchSelectProps<T extends FieldValues> {
   /** e.g. "residents" → "Loading residents...", "No residents found." */
   itemsLabel: string;
   triggerClassName?: string;
+  /** Called with the picked option (after the field value is set). */
+  onSelectOption?: (option: ISearchSelectOption) => void;
 }
 
 /**
@@ -54,6 +59,7 @@ const FormSearchSelect = <T extends FieldValues>({
   searchPlaceholder = "Search...",
   itemsLabel,
   triggerClassName,
+  onSelectOption,
 }: FormSearchSelectProps<T>) => {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
@@ -61,6 +67,7 @@ const FormSearchSelect = <T extends FieldValues>({
   // Label of the picked option, kept so it still shows when another page or search hides it.
   const [selectedLabel, setSelectedLabel] = useState("");
   const debouncedSearch = useDebouncedValue(search.trim());
+  const listRef = useWheelScroll();
 
   const { options, lastPage, isFetching, isError, blockedMessage } = useOptions({
     search: debouncedSearch,
@@ -86,6 +93,7 @@ const FormSearchSelect = <T extends FieldValues>({
             onChange(option.value);
             setSelectedLabel(option.label);
             setOpen(false);
+            onSelectOption?.(option);
           }}
           className={cn(
             "w-full flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-xs sm:text-sm cursor-pointer transition-colors",
@@ -151,9 +159,12 @@ const FormSearchSelect = <T extends FieldValues>({
                 className="w-full bg-[#080d19] border border-white/10 rounded-lg pl-8 pr-3 py-2 text-xs text-white placeholder:text-[#9fb3cf]/50 focus:outline-none focus:border-[#a855f7]"
               />
             </div>
+            {/* Portaled outside the modal: useWheelScroll / stopPropagation get past the modal's scroll lock. */}
             <div
+              ref={listRef}
+              onTouchMove={(e) => e.stopPropagation()}
               className={cn(
-                "max-h-60 overflow-y-auto space-y-0.5",
+                "max-h-60 overflow-y-auto overscroll-contain space-y-0.5",
                 isFetching && options.length > 0 && "opacity-60"
               )}
             >

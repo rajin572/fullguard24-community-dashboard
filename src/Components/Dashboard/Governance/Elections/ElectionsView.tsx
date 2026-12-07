@@ -1,164 +1,88 @@
 import { useState } from "react";
+import { Plus } from "lucide-react";
+import { Button } from "@/Components/ui/button";
+import ReusablePagination from "@/Components/ui/CustomUi/ReusablePagination";
 import SpinLoader from "@/Components/ui/CustomUi/SpinLoader";
-import ConfirmModal from "@/Components/ui/CustomUi/Modal/ConfirmModal";
-import { ElectionStage, IElection, IElectionCandidate } from "@/types";
-import { DUMMY_ELECTION } from "./electionDummyData";
-import { getQuorumPercent } from "./electionUtils";
-import ElectionHeaderCard from "./ElectionHeaderCard";
-import ElectionStatsRow from "./ElectionStatsRow";
-import StartVotingBanner from "./StartVotingBanner";
-import ElectionPostsSection from "./ElectionPostsSection";
-import CertificationPanel from "./CertificationPanel";
-import StartVotingModal from "./StartVotingModal";
-import NominateCandidateModal from "./NominateCandidateModal";
-import CertificateModal from "./CertificateModal";
-import CandidateManifestoModal from "./CandidateManifestoModal";
-// import {
-//   useGetCurrentElectionQuery,
-//   useUpdateElectionStageMutation,
-//   useCertifyElectionResultsMutation,
-// } from "@/redux/features/governance/governanceApi";
-// import { tryCatchWrapper } from "@/utils/tryCatchWrapper";
+import { apiErrorMessage } from "@/Components/Dashboard/Households/residentDisplay";
+import { useGetElectionsQuery } from "@/redux/features/governance/governanceApi";
+import useUserData from "@/hooks/useUserData";
+import { MAX_PAGE_LIMIT } from "@/utils/authSession";
+import GovernanceSectionCard from "../shared/GovernanceSectionCard";
+import { INDIGO_BUTTON_CLASS } from "../shared/governanceStyles";
+import CreateElectionModal from "./CreateElectionModal";
+import ElectionCard from "./ElectionCard";
+import ElectionDetailView from "./ElectionDetailView";
 
-interface ElectionsContentProps {
-  election: IElection;
-}
+const emptyClassName = "py-10 text-center text-sm text-secondbase-color";
 
-const ElectionsContent: React.FC<ElectionsContentProps> = ({ election }) => {
-  const [stage, setStage] = useState<ElectionStage>(election.stage);
-  const [isStartVotingOpen, setIsStartVotingOpen] = useState(false);
-  const [isNominateOpen, setIsNominateOpen] = useState(false);
-  const [isCertifyConfirmOpen, setIsCertifyConfirmOpen] = useState(false);
-  const [isSealOpen, setIsSealOpen] = useState(false);
-  const [selectedCandidate, setSelectedCandidate] = useState<IElectionCandidate | null>(null);
+const ElectionsView: React.FC = () => {
+  const communityId = useUserData()?.communityId ?? null;
+  const [page, setPage] = useState(1);
+  const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [selectedId, setSelectedId] = useState<number | null>(null);
 
-  // TODO: wire to useUpdateElectionStageMutation once the endpoint exists.
-  // const [updateElectionStage] = useUpdateElectionStageMutation();
-  //
-  // const handleStageChange = async (nextStage: ElectionStage) => {
-  //   await tryCatchWrapper(
-  //     updateElectionStage,
-  //     { params: { id: election._id }, body: { stage: nextStage } },
-  //     {
-  //       toastLoadingMessage: "Updating election stage...",
-  //       toastSuccessMessage: "Election stage updated",
-  //     }
-  //   );
-  // };
-  const handleStageChange = setStage;
+  // GET /v1/community/elections?page=&per_page=
+  const { data, isLoading, isFetching, isError, error } = useGetElectionsQuery(
+    { page, per_page: MAX_PAGE_LIMIT },
+    { skip: communityId == null || selectedId != null, refetchOnMountOrArgChange: true }
+  );
 
-  // TODO: wire to useCertifyElectionResultsMutation once the endpoint exists.
-  // const [certifyElectionResults] = useCertifyElectionResultsMutation();
-  //
-  // const handleConfirmCertify = async () => {
-  //   const res = await tryCatchWrapper(
-  //     certifyElectionResults,
-  //     { params: { id: election._id } },
-  //     {
-  //       toastLoadingMessage: "Certifying election results...",
-  //       toastSuccessMessage: "Election results certified",
-  //     }
-  //   );
-  //   if (res?.success) {
-  //     setIsCertifyConfirmOpen(false);
-  //   }
-  // };
-  const handleConfirmCertify = () => setIsCertifyConfirmOpen(false);
+  if (selectedId != null) {
+    return <ElectionDetailView electionId={selectedId} onBack={() => setSelectedId(null)} />;
+  }
 
-  const openStartVoting = () => setIsStartVotingOpen(true);
+  const elections = data?.data?.data ?? [];
+  const total = data?.data?.total ?? 0;
+  const lastPage = data?.data?.last_page ?? 1;
+
+  const renderElections = () => {
+    if (communityId == null) {
+      return <div className={emptyClassName}>This account isn't linked to a community yet, so elections can't be loaded.</div>;
+    }
+    if (isLoading) {
+      return (
+        <div className="flex justify-center py-20">
+          <SpinLoader />
+        </div>
+      );
+    }
+    if (isError) {
+      return <div className="py-10 text-center text-sm text-red-300">{apiErrorMessage(error, "Couldn't load elections.")}</div>;
+    }
+    if (elections.length === 0) {
+      return <div className={emptyClassName}>No elections yet. Create one to open nominations.</div>;
+    }
+    return (
+      <div className={`grid grid-cols-1 gap-5 transition-opacity lg:grid-cols-2 ${isFetching ? "opacity-60" : ""}`}>
+        {elections.map((election) => (
+          <ElectionCard key={election.id} election={election} onOpen={(e) => setSelectedId(e.id)} />
+        ))}
+      </div>
+    );
+  };
 
   return (
     <div className="space-y-5">
-      <section className="space-y-4 rounded-2xl border border-white/10 bg-[#0c1322] p-5 shadow-sm">
-        <div className="border-b border-white/10 pb-4">
-          <ElectionHeaderCard
-            election={election}
-            stage={stage}
-            onStageChange={handleStageChange}
-            onStartVoting={openStartVoting}
-            onAddCandidate={() => setIsNominateOpen(true)}
-            onCertify={() => setIsCertifyConfirmOpen(true)}
-          />
-        </div>
-        <ElectionStatsRow election={election} />
-        <StartVotingBanner eligibleLots={election.eligibleLots} onStartVoting={openStartVoting} />
-      </section>
-
-      <ElectionPostsSection
-        posts={election.posts}
-        showWinners={election.resultsCertified}
-        onSelectCandidate={setSelectedCandidate}
+      <GovernanceSectionCard
+        title="Community Elections & Results"
+        description="Create elections with multiple positions, review nominations, open voting and publish certified results."
+        action={
+          <Button type="button" onClick={() => setIsCreateOpen(true)} className={`h-9 px-4 ${INDIGO_BUTTON_CLASS}`}>
+            <Plus className="size-4" />
+            Create Election
+          </Button>
+        }
       />
 
-      {election.certification && (
-        <CertificationPanel
-          certification={election.certification}
-          onViewSeal={() => setIsSealOpen(true)}
-        />
+      {renderElections()}
+
+      {lastPage > 1 && (
+        <ReusablePagination currentPage={page} setCurrentPage={setPage} limit={MAX_PAGE_LIMIT} total={total} />
       )}
 
-      <StartVotingModal
-        election={election}
-        open={isStartVotingOpen}
-        onOpenChange={setIsStartVotingOpen}
-      />
-      <NominateCandidateModal
-        election={election}
-        open={isNominateOpen}
-        onOpenChange={setIsNominateOpen}
-      />
-      <CertificateModal
-        certification={isSealOpen ? election.certification : null}
-        quorumPercent={getQuorumPercent(election)}
-        onClose={() => setIsSealOpen(false)}
-      />
-      <CandidateManifestoModal
-        candidate={selectedCandidate}
-        onClose={() => setSelectedCandidate(null)}
-      />
-
-      <ConfirmModal<IElection>
-        open={isCertifyConfirmOpen}
-        onCancel={() => setIsCertifyConfirmOpen(false)}
-        currentRecord={election}
-        onConfirm={handleConfirmCertify}
-        title="Certify Election Results"
-        description={`Are you sure you want to certify the results of "${election.title}"? Certified results are published to all residents and cannot be changed.`}
-        confirmText="Certify Results"
-        cancelText="Cancel"
-        variant="success"
-        iconPreset="approve"
-      />
+      <CreateElectionModal open={isCreateOpen} onOpenChange={setIsCreateOpen} onSuccess={() => setPage(1)} />
     </div>
   );
-};
-
-const ElectionsView: React.FC = () => {
-  // TODO: wire to useGetCurrentElectionQuery once the endpoint exists.
-  // const { data, isFetching } = useGetCurrentElectionQuery(undefined, {
-  //   refetchOnMountOrArgChange: true,
-  // });
-  // const election = data?.data ?? null;
-  const isFetching = false;
-  const election = DUMMY_ELECTION;
-
-  if (isFetching) {
-    return (
-      <div className="flex justify-center py-20">
-        <SpinLoader />
-      </div>
-    );
-  }
-
-  if (!election) {
-    return (
-      <div className="py-10 text-center text-sm text-secondbase-color">
-        No active election found.
-      </div>
-    );
-  }
-
-  return <ElectionsContent election={election} />;
 };
 
 export default ElectionsView;

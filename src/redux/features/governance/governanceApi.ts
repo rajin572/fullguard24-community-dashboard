@@ -1,13 +1,15 @@
 import {
-  IGetElectionResponse,
-  IStartVotingPayload,
-  IAddCandidatePayload,
-  IUpdateElectionStagePayload,
   IApiResponse,
   ILaravelPage,
   IGovernanceDocument,
   ICommunityNotice,
   IMeeting,
+  IElection,
+  IElectionCandidate,
+  IElectionDetails,
+  IElectionDocument,
+  IGetElectionsArgs,
+  IGetElectionCandidatesArgs,
   IGetMeetingsArgs,
   IGetCommunityNoticesArgs,
   IGetGovernanceDocumentsArgs,
@@ -15,77 +17,98 @@ import {
 import { baseApi } from "../../api/baseApi";
 import { tagTypes } from "../../tagTypes";
 
-interface IMutationResponse {
-  success: boolean;
-  message: string;
-}
-
 const governanceApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
-    getCurrentElection: builder.query<IGetElectionResponse, void>({
-      query: () => ({
-        url: "/admin/governance/elections/current",
+    // GET /v1/community/elections?page=&per_page=  (community_id added by baseQuery)
+    getElections: builder.query<IApiResponse<ILaravelPage<IElection>>, IGetElectionsArgs>({
+      query: (params) => ({ url: "/v1/community/elections", method: "GET", params }),
+      providesTags: [tagTypes.election],
+    }),
+
+    // GET /v1/community/elections/:id  (election + positions with candidates + turnout)
+    getElectionDetails: builder.query<IApiResponse<IElectionDetails>, number>({
+      query: (id) => ({ url: `/v1/community/elections/${id}`, method: "GET" }),
+      providesTags: [tagTypes.election],
+    }),
+
+    // POST /v1/community/elections  (form-data from buildElectionFormData)
+    createElection: builder.mutation({
+      query: (req: { body: FormData }) => ({ url: "/v1/community/elections", method: "POST", body: req.body }),
+      invalidatesTags: [tagTypes.election],
+    }),
+
+    // POST /v1/community/elections/:id/status  (form-data: status, is_result_published, _method=PUT)
+    updateElectionStatus: builder.mutation({
+      query: (req: { params: { id: number }; body: FormData }) => ({
+        url: `/v1/community/elections/${req.params.id}/status`,
+        method: "POST",
+        body: req.body,
+      }),
+      invalidatesTags: [tagTypes.election],
+    }),
+
+    // GET /v1/community/elections/candidates/list/:electionId?page=&per_page=&status=
+    getElectionCandidates: builder.query<
+      IApiResponse<ILaravelPage<IElectionCandidate>>,
+      IGetElectionCandidatesArgs
+    >({
+      query: ({ electionId, ...params }) => ({
+        url: `/v1/community/elections/candidates/list/${electionId}`,
         method: "GET",
+        params,
       }),
-      providesTags: [tagTypes.governance],
+      providesTags: [tagTypes.election],
     }),
 
-    updateElectionStage: builder.mutation<
-      IMutationResponse,
-      { params: { id: string }; body: IUpdateElectionStagePayload }
-    >({
-      query: ({ params, body }) => ({
-        url: `/admin/governance/elections/${params.id}/stage`,
-        method: "PATCH",
-        body,
-      }),
-      invalidatesTags: [tagTypes.governance],
+    // GET /v1/community/elections/candidates/:id
+    getCandidateDetails: builder.query<IApiResponse<IElectionCandidate>, number>({
+      query: (id) => ({ url: `/v1/community/elections/candidates/${id}`, method: "GET" }),
+      providesTags: [tagTypes.election],
     }),
 
-    startVoting: builder.mutation<
-      IMutationResponse,
-      { params: { id: string }; body: IStartVotingPayload }
-    >({
-      query: ({ params, body }) => ({
-        url: `/admin/governance/elections/${params.id}/start-voting`,
+    // POST /v1/community/elections/candidates/:id/status  (form-data: status, _method=PUT)
+    updateCandidateStatus: builder.mutation({
+      query: (req: { params: { id: number }; body: FormData }) => ({
+        url: `/v1/community/elections/candidates/${req.params.id}/status`,
         method: "POST",
-        body,
+        body: req.body,
       }),
-      invalidatesTags: [tagTypes.governance],
+      invalidatesTags: [tagTypes.election],
     }),
 
-    addCandidate: builder.mutation<
-      IMutationResponse,
-      { params: { id: string }; body: IAddCandidatePayload }
-    >({
-      query: ({ params, body }) => ({
-        url: `/admin/governance/elections/${params.id}/candidates`,
+    // POST /v1/community/elections/:id/candidates  (form-data from buildCandidateFormData)
+    addElectionCandidate: builder.mutation({
+      query: (req: { params: { id: number }; body: FormData }) => ({
+        url: `/v1/community/elections/${req.params.id}/candidates`,
         method: "POST",
-        body,
+        body: req.body,
       }),
-      invalidatesTags: [tagTypes.governance],
+      invalidatesTags: [tagTypes.election],
     }),
 
-    removeCandidate: builder.mutation<
-      IMutationResponse,
-      { params: { id: string; candidateId: string } }
-    >({
-      query: ({ params }) => ({
-        url: `/admin/governance/elections/${params.id}/candidates/${params.candidateId}`,
+    // GET /v1/community/elections/documents/:electionId  (not paginated)
+    getElectionDocuments: builder.query<IApiResponse<IElectionDocument[]>, number>({
+      query: (electionId) => ({ url: `/v1/community/elections/documents/${electionId}`, method: "GET" }),
+      providesTags: [tagTypes.election],
+    }),
+
+    // POST /v1/community/elections/:id/documents  (form-data: title, file, file_size)
+    uploadElectionDocument: builder.mutation({
+      query: (req: { params: { id: number }; body: FormData }) => ({
+        url: `/v1/community/elections/${req.params.id}/documents`,
+        method: "POST",
+        body: req.body,
+      }),
+      invalidatesTags: [tagTypes.election],
+    }),
+
+    // DELETE /v1/community/elections/documents/:documentId
+    deleteElectionDocument: builder.mutation({
+      query: (req: { params: { id: number } }) => ({
+        url: `/v1/community/elections/documents/${req.params.id}`,
         method: "DELETE",
       }),
-      invalidatesTags: [tagTypes.governance],
-    }),
-
-    certifyElectionResults: builder.mutation<
-      IMutationResponse,
-      { params: { id: string } }
-    >({
-      query: ({ params }) => ({
-        url: `/admin/governance/elections/${params.id}/certify`,
-        method: "PATCH",
-      }),
-      invalidatesTags: [tagTypes.governance],
+      invalidatesTags: [tagTypes.election],
     }),
 
     // GET /v1/meetings?page=&per_page=&search=  (community_id added by baseQuery)
@@ -203,12 +226,17 @@ const governanceApi = baseApi.injectEndpoints({
 });
 
 export const {
-  useGetCurrentElectionQuery,
-  useUpdateElectionStageMutation,
-  useStartVotingMutation,
-  useAddCandidateMutation,
-  useRemoveCandidateMutation,
-  useCertifyElectionResultsMutation,
+  useGetElectionsQuery,
+  useGetElectionDetailsQuery,
+  useCreateElectionMutation,
+  useUpdateElectionStatusMutation,
+  useGetElectionCandidatesQuery,
+  useGetCandidateDetailsQuery,
+  useUpdateCandidateStatusMutation,
+  useAddElectionCandidateMutation,
+  useGetElectionDocumentsQuery,
+  useUploadElectionDocumentMutation,
+  useDeleteElectionDocumentMutation,
   useGetMeetingsQuery,
   useGetMeetingDetailsQuery,
   useAddMeetingMutation,

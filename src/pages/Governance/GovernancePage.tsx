@@ -10,6 +10,7 @@ import DocumentsView from "@/Components/Dashboard/Governance/Documents/Documents
 import {
   useGetCommunityNoticesQuery,
   useGetDocumentLibraryQuery,
+  useGetElectionsQuery,
   useGetMeetingsQuery,
 } from "@/redux/features/governance/governanceApi";
 import useUserData from "@/hooks/useUserData";
@@ -45,6 +46,12 @@ const GovernancePage: React.FC<GovernancePageProps> = ({
   // Tab counts: `total` of each list API, with the same args as that tab's first page (so one shared request).
   const communityId = useUserData()?.communityId ?? null;
 
+  const { data: electionsData } = useGetElectionsQuery(
+    { page: 1, per_page: MAX_PAGE_LIMIT },
+    { skip: communityId == null }
+  );
+  const electionsCount = electionsData?.data?.total;
+
   const { data: meetingsData } = useGetMeetingsQuery(
     { page: 1, per_page: MAX_PAGE_LIMIT },
     { skip: communityId == null }
@@ -69,6 +76,7 @@ const GovernancePage: React.FC<GovernancePageProps> = ({
         <GovernanceHeader
           activeTab={activeTab}
           counts={{
+            elections: electionsCount,
             meetings: meetingsCount,
             notices: noticesCount,
             documents: documentsCount,

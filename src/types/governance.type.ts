@@ -24,83 +24,109 @@ export interface IGetCommunityNoticesArgs {
   phase?: string;
 }
 
-export type ElectionStage =
-  | "NOMINATIONS_OPEN"
-  | "VOTING_OPEN"
-  | "VOTING_CLOSED"
-  | "CERTIFIED";
+export type ElectionStatus = "upcoming" | "nomination" | "voting_open" | "voting_closed" | "completed";
 
-export interface IElectionCandidate {
-  _id: string;
-  fullName: string;
-  lot: string;
-  background: string;
-  photo: string | null;
-  votes: number;
-  highlights: string[];
-  statement: string;
-  pillars: string[];
+export type CandidateStatus = "pending" | "approved" | "rejected";
+
+/** Row of GET /v1/community/elections */
+export interface IElection {
+  id: number;
+  community_id: number;
+  created_by: number;
+  title: string;
+  description: string | null;
+  /** "2026-12-20T00:00:00.000000Z" (date only, stored as UTC midnight) */
+  nomination_starts_at: string;
+  nomination_ends_at: string;
+  voting_starts_at: string;
+  voting_ends_at: string;
+  agm_announcement_at: string | null;
+  status: ElectionStatus;
+  is_result_published: boolean;
+  created_at: string;
+  updated_at: string;
+  positions_count?: number;
+  candidates_count: number;
+  votes_count: number;
 }
 
-export interface IElectionPost {
-  _id: string;
+export interface IElectionCandidatePosition {
+  id: number;
   title: string;
-  description: string;
+  election_id?: number;
+  description?: string | null;
+}
+
+/** Candidate as returned by the details, candidate list and candidate details APIs. */
+export interface IElectionCandidate {
+  id: number;
+  election_id: number;
+  position_id: number;
+  resident_id: number;
+  name: string;
+  lot_info: string | null;
+  /** Absolute URL (a default avatar when none was uploaded). */
+  avatar: string | null;
+  manifesto_points: string[] | null;
+  bio: string | null;
+  status: CandidateStatus;
+  created_at: string;
+  updated_at: string;
+  vote_items_count?: number;
+  position?: IElectionCandidatePosition;
+}
+
+export interface IElectionPosition {
+  id: number;
+  election_id: number;
+  title: string;
+  description: string | null;
+  max_selections: number;
+  sort_order: number;
   candidates: IElectionCandidate[];
 }
 
-export interface IElectionCertification {
-  certifiedBy: string;
-  certifiedByRole: string;
-  certifiedAt: string;
-  legalPercent: number;
-  verificationHash: string;
-  hashStatus: string;
-  auditNotes: string;
+/** data of GET /v1/community/elections/:id */
+export interface IElectionDetails {
+  election: IElection & { positions: IElectionPosition[] };
+  turnout: {
+    eligible_households: number;
+    votes_cast: number;
+    turnout_percentage: number;
+  };
 }
 
-export interface IElection {
-  _id: string;
-  eyebrow: string;
+/** Row of GET /v1/community/elections/documents/:electionId */
+/**
+ * Row of GET /v1/community/elections/documents/:electionId.
+ * The file field's name isn't confirmed yet (see completed-pages/client-pending-items.md),
+ * so every likely name is optional and electionDocumentUrl() picks the one present.
+ */
+export interface IElectionDocument {
+  id: number;
+  election_id?: number;
   title: string;
-  description: string;
-  stage: ElectionStage;
-  eligibleLots: number;
-  verifiedLotsVoted: number;
-  requiredQuorumPercent: number;
-  resultsCertified: boolean;
-  posts: IElectionPost[];
-  certification: IElectionCertification | null;
+  file?: string | null;
+  file_url?: string | null;
+  file_path?: string | null;
+  path?: string | null;
+  url?: string | null;
+  attachment?: string | null;
+  file_size?: string | null;
+  created_at?: string;
+  updated_at?: string;
 }
 
-export interface IGetElectionResponse {
-  success: boolean;
-  statusCode: number;
-  message: string;
-  data: IElection | null;
+export interface IGetElectionsArgs {
+  page: number;
+  per_page: number;
 }
 
-export interface IStartVotingPayload {
-  title: string;
-  durationPreset: string;
-  closesAt: string;
-  minimumQuorumPercent: number;
-  resetBallots: boolean;
-  sendUrgentNotice: boolean;
-  announcementMessage: string;
-}
-
-export interface IAddCandidatePayload {
-  postId: string;
-  fullName: string;
-  lot: string;
-  background: string;
-  pillars: string[];
-  statement: string;
-}
-
-export interface IUpdateElectionStagePayload {
-  stage: ElectionStage;
+export interface IGetElectionCandidatesArgs {
+  electionId: number;
+  page: number;
+  per_page: number;
+  status?: CandidateStatus;
 }
 
 /** Row of GET /v1/meetings and the data of GET /v1/meetings/:id */

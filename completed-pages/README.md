@@ -12,5 +12,6 @@ General API rules (base URL, auth, `community_id`, `per_page`, response format) 
 | Governance → Document Library | `/admin/governance/documents` | [governance-document-library.md](./governance-document-library.md) |
 | Governance → Notices | `/admin/governance/notices` | [governance-notices.md](./governance-notices.md) |
 | Governance → Meetings & Agendas | `/admin/governance/meetings` | [governance-meetings.md](./governance-meetings.md) |
+| Governance → Elections & Results | `/admin/governance/elections` | [governance-elections.md](./governance-elections.md) |
 
 **Open questions:** [client-pending-items.md](./client-pending-items.md) lists what still has to come from the client (and open backend issues).

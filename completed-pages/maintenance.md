@@ -146,3 +146,8 @@ resolve                   → completed     (log: "Issue Completed & Tested")
 | Vendor "Test Electrical Services" | Created through Add Vendor |
 | Work order `#MT-4887` "TEST - Flickering lamp post near gate" | Created with Demo Company, then completed |
 | Work order `#MT-4421` "TEST - Leaking pipe at clubhouse" | Created without a vendor, then D&D assigned (in progress) |
+
+## Later fixes (2026-12-07)
+
+- **Resident and Vendor pickers didn't scroll with the mouse wheel.** The picker list is portaled outside the modal, and the modal's scroll lock cancelled wheel scrolling for it. `FormSearchSelect` now scrolls its list by hand through the new `src/hooks/useWheelScroll.ts`, which works with or without a modal. Same fix applies to the Resident picker in Governance → Elections → Add Candidate.
+- `FormSearchSelect` / `ResidentSelectField` gained an optional `onSelectOption` callback (used by Add Candidate to fill name and lot). Work Orders behave as before.

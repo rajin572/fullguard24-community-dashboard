@@ -1,5 +1,6 @@
 import type { Control, FieldPath, FieldValues } from "react-hook-form";
 import FormSearchSelect, {
+  ISearchSelectOption,
   UseSearchSelectOptions,
 } from "@/Components/ui/CustomUi/ReuseForm/FormSearchSelect";
 import { useGetResidentsQuery } from "@/redux/features/resident/residentApi";
@@ -19,6 +20,7 @@ const useResidentOptions: UseSearchSelectOptions = ({ search, page, enabled }) =
       value: String(resident.id),
       label: resident.name,
       description: `Lot ${resident.lot_number}${resident.street ? ` • ${resident.street}` : ""}`,
+      meta: { name: resident.name, lotNumber: resident.lot_number ?? "" },
     })),
     lastPage: data?.data?.last_page ?? 1,
     isFetching,
@@ -33,6 +35,8 @@ interface ResidentSelectFieldProps<T extends FieldValues> {
   label?: React.ReactNode;
   placeholder?: string;
   triggerClassName?: string;
+  /** option.meta has `name` and `lotNumber`. */
+  onSelectOption?: (option: ISearchSelectOption) => void;
 }
 
 const ResidentSelectField = <T extends FieldValues>({

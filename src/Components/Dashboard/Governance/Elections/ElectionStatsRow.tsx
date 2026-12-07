@@ -1,13 +1,7 @@
 import { ReactNode } from "react";
-import { IElection } from "@/types";
-import { countNominees, getQuorumPercent } from "./electionUtils";
+import { IElectionDetails } from "@/types";
 
-interface ElectionStatCardProps {
-  label: string;
-  children: ReactNode;
-}
-
-const ElectionStatCard: React.FC<ElectionStatCardProps> = ({ label, children }) => (
+const StatCard: React.FC<{ label: string; children: ReactNode }> = ({ label, children }) => (
   <div className="rounded-xl border border-white/10 bg-[#0b1324] px-4 py-3">
     <p className="text-[11px] text-slate-400">{label}</p>
     {children}
@@ -15,51 +9,49 @@ const ElectionStatCard: React.FC<ElectionStatCardProps> = ({ label, children }) 
 );
 
 interface ElectionStatsRowProps {
-  election: IElection;
+  details: IElectionDetails;
 }
 
-const ElectionStatsRow: React.FC<ElectionStatsRowProps> = ({ election }) => {
-  const quorumPercent = getQuorumPercent(election);
+const ElectionStatsRow: React.FC<ElectionStatsRowProps> = ({ details }) => {
+  const { election, turnout } = details;
+  const percent = Math.min(100, Math.max(0, Math.round(turnout.turnout_percentage)));
+  const approved = election.positions.reduce(
+    (total, position) => total + (position.candidates ?? []).filter((c) => c.status === "approved").length,
+    0
+  );
 
   return (
     <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-      <ElectionStatCard label="Verified Lots Voted">
+      <StatCard label="Voter Turnout">
         <p className="mt-2 text-xl font-bold text-white">
-          {election.verifiedLotsVoted}{" "}
-          <span className="text-[9px] font-semibold text-slate-300">
-            / {election.eligibleLots} Eligible Lots
-          </span>
+          {turnout.votes_cast}{" "}
+          <span className="text-[9px] font-semibold text-slate-300">/ {turnout.eligible_households} Eligible Households</span>
         </p>
         <div
           role="progressbar"
-          aria-valuenow={quorumPercent}
+          aria-valuenow={percent}
           aria-valuemin={0}
           aria-valuemax={100}
           className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10"
         >
-          <div
-            className="h-full rounded-full bg-[#5b3df5]"
-            style={{ width: `${quorumPercent}%` }}
-          />
+          <div className="h-full rounded-full bg-[#5b3df5]" style={{ width: `${percent}%` }} />
         </div>
-        <p className="mt-1.5 text-[10px] text-slate-400">
-          {quorumPercent}% Quorum Reached ({election.requiredQuorumPercent}% min required)
-        </p>
-      </ElectionStatCard>
+        <p className="mt-1.5 text-[10px] text-slate-400">{percent}% turnout • {election.votes_count} votes recorded</p>
+      </StatCard>
 
-      <ElectionStatCard label="Executive Posts Contested">
-        <p className="mt-2 text-xl font-bold text-white">{election.posts.length} Positions</p>
+      <StatCard label="Positions Contested">
+        <p className="mt-2 text-xl font-bold text-white">
+          {election.positions.length} {election.positions.length === 1 ? "Position" : "Positions"}
+        </p>
         <p className="mt-2 truncate text-[10px] text-slate-400">
-          {election.posts.map((post) => post.title).join(", ")}
+          {election.positions.map((position) => position.title).join(", ") || "—"}
         </p>
-      </ElectionStatCard>
+      </StatCard>
 
-      <ElectionStatCard label="Total Registered Candidates">
-        <p className="mt-2 text-xl font-bold text-emerald-400">
-          {countNominees(election)} Nominees
-        </p>
-        <p className="mt-2 text-[10px] text-slate-400">Vetted by Electoral Committee</p>
-      </ElectionStatCard>
+      <StatCard label="Registered Candidates">
+        <p className="mt-2 text-xl font-bold text-emerald-400">{election.candidates_count} Nominees</p>
+        <p className="mt-2 text-[10px] text-slate-400">{approved} approved for the ballot</p>
+      </StatCard>
     </div>
   );
 };

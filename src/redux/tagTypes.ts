@@ -24,6 +24,7 @@ export const tagTypes = {
   documentLibrary: "DocumentLibrary",
   notice: "Notice",
   meeting: "Meeting",
+  election: "Election",
   payroll: "Payroll",
 };
 
@@ -53,5 +54,6 @@ export const tagTypesList = [
   tagTypes.documentLibrary,
   tagTypes.notice,
   tagTypes.meeting,
+  tagTypes.election,
   tagTypes.payroll,
 ];
