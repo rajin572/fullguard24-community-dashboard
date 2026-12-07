@@ -7,3 +7,5 @@ General API rules (base URL, auth, `community_id`, `per_page`, response format) 
 | Page | Route(s) | Doc |
 |---|---|---|
 | Maintenance (Work Orders + Contractor Vendors) | `/admin/maintenance/work-orders`, `/admin/maintenance/contractor-vendors` | [maintenance.md](./maintenance.md) |
+| Residents (Households + Verification Requests) | `/admin/residents/households`, `/admin/residents/verifications` | [residents.md](./residents.md) |
+| Visitors (Visitor Activity) | `/admin/visitors` | [visitors.md](./visitors.md) |
