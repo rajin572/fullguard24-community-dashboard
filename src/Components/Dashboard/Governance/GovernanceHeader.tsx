@@ -12,7 +12,7 @@ interface GovernanceTab {
 const GOVERNANCE_TABS: GovernanceTab[] = [
   { key: "elections", label: "Elections & Results", url: "/admin/governance/elections" },
   { key: "meetings", label: "Meetings & Agendas", url: "/admin/governance/meetings" },
-  { key: "notices", label: "Notices & Broadcasts", url: "/admin/governance/notices" },
+  { key: "notices", label: "Notices", url: "/admin/governance/notices" },
   { key: "documents", label: "Document Library", url: "/admin/governance/documents" },
 ];
 

@@ -9,3 +9,8 @@ General API rules (base URL, auth, `community_id`, `per_page`, response format) 
 | Maintenance (Work Orders + Contractor Vendors) | `/admin/maintenance/work-orders`, `/admin/maintenance/contractor-vendors` | [maintenance.md](./maintenance.md) |
 | Residents (Households + Verification Requests) | `/admin/residents/households`, `/admin/residents/verifications` | [residents.md](./residents.md) |
 | Visitors (Visitor Activity) | `/admin/visitors` | [visitors.md](./visitors.md) |
+| Governance → Document Library | `/admin/governance/documents` | [governance-document-library.md](./governance-document-library.md) |
+| Governance → Notices | `/admin/governance/notices` | [governance-notices.md](./governance-notices.md) |
+| Governance → Meetings & Agendas | `/admin/governance/meetings` | [governance-meetings.md](./governance-meetings.md) |
+
+**Open questions:** [client-pending-items.md](./client-pending-items.md) lists what still has to come from the client (and open backend issues).

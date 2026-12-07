@@ -1,43 +1,93 @@
-import { getImageUrl } from "@/helpers/config/envConfig";
+import { useState } from "react";
+import { Pencil, Trash2 } from "lucide-react";
+import AttachmentViewerModal from "@/Components/Dashboard/VerificationRequests/AttachmentViewerModal";
 import { IGovernanceDocument } from "@/types";
 import { formatDocumentDate } from "@/utils/governanceDate";
-import DocumentCategoryTag from "./DocumentCategoryTag";
+import { attachmentFileName } from "./documentConstants";
 
 const linkClassName =
   "cursor-pointer text-xs font-medium text-blue-400 transition-colors hover:text-blue-300";
+const iconButtonClassName =
+  "grid size-7 shrink-0 cursor-pointer place-items-center rounded-md text-slate-400 transition-colors hover:bg-white/5";
 
 interface DocumentCardProps {
   governanceDocument: IGovernanceDocument;
+  onEdit: (doc: IGovernanceDocument) => void;
+  onDelete: (doc: IGovernanceDocument) => void;
 }
 
-const DocumentCard: React.FC<DocumentCardProps> = ({ governanceDocument: doc }) => {
-  const fileHref = doc.fileUrl ? `${getImageUrl()}${doc.fileUrl}` : undefined;
+const DocumentCard: React.FC<DocumentCardProps> = ({
+  governanceDocument: doc,
+  onEdit,
+  onDelete,
+}) => {
+  const [isViewerOpen, setIsViewerOpen] = useState(false);
+  const fileName = attachmentFileName(doc.attachment);
 
   return (
     <article className="rounded-2xl border border-white/10 bg-[#0c1322] p-4 shadow-sm">
-      <header className="flex items-center justify-between">
-        <DocumentCategoryTag category={doc.category} />
-        <span className="text-[11px] text-slate-300">
-          {doc.fileFormat} • {doc.fileSize}
-        </span>
+      <header className="flex items-start justify-between gap-3">
+        <h3
+          className="line-clamp-3 text-[15px] font-bold leading-tight tracking-tight text-white"
+          title={doc.document_title}
+        >
+          {doc.document_title}
+        </h3>
+        <div className="-mr-1.5 -mt-1 flex items-center">
+          <button
+            type="button"
+            aria-label="Edit document"
+            onClick={() => onEdit(doc)}
+            className={`${iconButtonClassName} hover:text-white`}
+          >
+            <Pencil className="size-3.5" />
+          </button>
+          <button
+            type="button"
+            aria-label="Delete document"
+            onClick={() => onDelete(doc)}
+            className={`${iconButtonClassName} hover:text-red-400`}
+          >
+            <Trash2 className="size-3.5" />
+          </button>
+        </div>
       </header>
 
-      <h3 className="mt-3 text-[15px] font-bold leading-tight tracking-tight text-white">
-        {doc.title}
-      </h3>
       <p className="mt-1.5 text-[11px] text-slate-400">
-        Added: {formatDocumentDate(doc.addedAt)}
-        {doc.isVerified && " · Verified Official Document"}
+        Added: {formatDocumentDate(doc.created_at)}
       </p>
 
       <footer className="mt-3 flex items-center justify-between border-t border-white/10 pt-2.5">
-        <a href={fileHref} target="_blank" rel="noreferrer" className={linkClassName}>
+        <button
+          type="button"
+          onClick={() => setIsViewerOpen(true)}
+          className={linkClassName}
+        >
           Read Document
-        </a>
-        <a href={fileHref} download className={linkClassName}>
+        </button>
+        <a
+          href={doc.attachment}
+          target="_blank"
+          rel="noreferrer"
+          download
+          className={linkClassName}
+        >
           Download
         </a>
       </footer>
+
+      <AttachmentViewerModal
+        open={isViewerOpen}
+        onOpenChange={setIsViewerOpen}
+        proofs={[
+          {
+            id: String(doc.id),
+            name: doc.document_title,
+            fileName,
+            url: doc.attachment,
+          },
+        ]}
+      />
     </article>
   );
 };

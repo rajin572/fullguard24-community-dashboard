@@ -1,22 +1,29 @@
 import * as z from "zod";
-import { requiredText } from "./common";
+import type { FileWithPreview } from "@/Components/ui/CustomUi/ReuseForm/FileUpload";
+import { requiredDate, requiredText, requiredTime } from "./common";
 
-export const NOTICE_PRIORITIES = [
-  "Urgent / Important",
-  "Operations",
-  "Security",
-  "General Announcement",
-  "Maintenance",
-] as const;
+export const TARGET_PHASES = ["Phase 1", "Phase 2", "Phase 3", "Phase 4", "Phase 5"] as const;
 
-export const TARGET_PHASES = ["Phase 1", "Phase 2", "Phase 3"] as const;
-
-export const composeNoticeSchema = z.object({
-  headline: requiredText("Notice headline", 150),
-  priority: z.enum(NOTICE_PRIORITIES, { error: "Select a priority level" }),
-  senderRole: requiredText("Sender role", 80),
-  content: requiredText("Notice content", 2000),
-  targetPhases: z.array(z.enum(TARGET_PHASES)).min(1, "Select at least one target phase"),
-});
+export const composeNoticeSchema = z
+  .object({
+    noticeType: requiredText("Notice type", 100),
+    title: requiredText("Notice title", 255),
+    description: requiredText("Description", 5000),
+    affectedDate: requiredDate("Affected date"),
+    startTime: requiredTime("Start time"),
+    endTime: requiredTime("End time"),
+    location: requiredText("Location", 255),
+    reason: requiredText("Reason", 2000),
+    isImportant: z.boolean(),
+    targetPhases: z.array(z.enum(TARGET_PHASES)).min(1, "Select at least one target phase"),
+    /** Optional; on edit the current file stays unless a new one is attached. */
+    attachment: z.array(z.custom<FileWithPreview>()).max(1, "Attach one file"),
+  })
+  .refine(
+    (values) =>
+      values.endTime.getHours() * 60 + values.endTime.getMinutes() >
+      values.startTime.getHours() * 60 + values.startTime.getMinutes(),
+    { message: "End time must be after the start time", path: ["endTime"] }
+  );
 
 export type ComposeNoticeFormValues = z.infer<typeof composeNoticeSchema>;

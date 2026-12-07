@@ -1,57 +1,27 @@
-import { IMeta } from "./common.type";
-
-export type NoticePriority = "IMPORTANT" | "SECURITY" | "URGENT" | "GENERAL";
-
 export interface ICommunityNotice {
-  _id: string;
-  headline: string;
-  priority: NoticePriority;
-  category: string;
-  content: string;
-  date: string;
-  issuedBy: string;
-  senderRole?: string;
-  targetPhases: string[];
-  targetDescription: string;
-  deliveryRate: number;
-  status: "Delivered" | "Pending" | "Draft";
-  createdAt?: string;
-  updatedAt?: string;
-}
-
-export interface IActiveUtilityNotice {
-  _id: string;
-  headline: string;
+  id: number;
+  community_id: number;
+  created_by: number;
+  notice_type: string;
+  notice_title: string;
+  is_important: boolean;
   description: string;
-  estRestoration: string;
-  affectedUtility: string;
-  isActive: boolean;
-  createdAt?: string;
+  affected_date: string;
+  affected_start_time: string;
+  affected_end_time: string;
+  location: string;
+  reason: string;
+  target_phases: string[];
+  attachment: string | null;
+  created_at: string;
+  updated_at: string;
 }
 
-export interface IGetCommunityNoticesResponse {
-  success: boolean;
-  statusCode: number;
-  message: string;
-  data: {
-    data: ICommunityNotice[];
-    meta: IMeta;
-  };
-}
-
-export interface IGetActiveUtilityNoticeResponse {
-  success: boolean;
-  statusCode: number;
-  message: string;
-  data: IActiveUtilityNotice | null;
-}
-
-export interface ICreateNoticePayload {
-  headline: string;
-  priority: string;
-  senderRole: string;
-  content: string;
-  targetPhases: string[];
+export interface IGetCommunityNoticesArgs {
+  page: number;
+  per_page: number;
+  search?: string;
+  phase?: string;
 }
 
 export type ElectionStage =
@@ -133,84 +103,49 @@ export interface IUpdateElectionStagePayload {
   stage: ElectionStage;
 }
 
-export type MeetingClassification = "AGM" | "TOWN_HALL" | "EXECUTIVE" | "SPECIAL";
-
-export type MeetingStatus = "Confirmed" | "Pending" | "Cancelled";
-
+/** Row of GET /v1/meetings and the data of GET /v1/meetings/:id */
 export interface IMeeting {
-  _id: string;
-  classification: MeetingClassification;
-  title: string;
-  startsAt: string;
-  endsAt: string;
-  status: MeetingStatus;
-  venue: string;
-  broadcastLabel: string;
-  broadcastUrl: string;
-  rsvpInPerson: number;
-  rsvpOnline: number;
+  id: number;
+  community_id: number;
+  meeting_title: string;
+  /** Free text on the backend (e.g. "AGM"); see MEETING_CLASSIFICATIONS. */
+  meeting_classification: string;
+  meeting_link: string | null;
+  meeting_date: string;
+  /** "09:10:00" */
+  meeting_start: string;
+  meeting_end: string;
+  location: string;
   agenda: string[];
+  created_at: string;
+  updated_at: string;
+  online_count: number;
+  in_person_count: number;
+  proxy_count: number;
+  cancelled_count: number;
+  has_responded?: boolean;
 }
 
-export interface IGetMeetingsResponse {
-  success: boolean;
-  statusCode: number;
-  message: string;
-  data: {
-    data: IMeeting[];
-    meta: IMeta;
-  };
+export interface IGetMeetingsArgs {
+  page: number;
+  per_page: number;
+  search?: string;
 }
 
-export interface ICreateMeetingPayload {
-  title: string;
-  classification: MeetingClassification;
-  startsAt: string;
-  endsAt: string;
-  venue: string;
-  agenda: string[];
-}
-
-export type GovernanceDocumentCategory =
-  | "BY_LAWS"
-  | "SECURITY_RULES"
-  | "MEETING_MINUTES";
-
+/** Row of GET /v1/document-library and the data of GET /v1/document-library/:id */
 export interface IGovernanceDocument {
-  _id: string;
-  title: string;
-  category: GovernanceDocumentCategory;
-  fileFormat: string;
-  fileSize: string;
-  addedAt: string;
-  fileUrl: string;
-  isVerified: boolean;
+  id: number;
+  community_id: number;
+  document_title: string;
+  /** Absolute file URL. */
+  attachment: string;
+  created_at: string;
+  updated_at: string;
 }
 
-export interface IGetGovernanceDocumentsResponse {
-  success: boolean;
-  statusCode: number;
-  message: string;
-  data: {
-    data: IGovernanceDocument[];
-    meta: IMeta;
-  };
+export interface IGetGovernanceDocumentsArgs {
+  page: number;
+  per_page: number;
+  search?: string;
 }
 
-export interface IUploadDocumentPayload {
-  title: string;
-  category: GovernanceDocumentCategory;
-  fileFormat: string;
-  fileSize: string;
-}
-
-export interface IGetGovernanceSummaryResponse {
-  success: boolean;
-  statusCode: number;
-  message: string;
-  data: {
-    meetingsCount: number;
-    noticesCount: number;
-    documentsCount: number;
-  };
-}

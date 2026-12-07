@@ -1,22 +1,24 @@
 import * as z from "zod";
+import type { FileWithPreview } from "@/Components/ui/CustomUi/ReuseForm/FileUpload";
 import { requiredText } from "./common";
 
-export const DOCUMENT_CATEGORIES = ["BY_LAWS", "SECURITY_RULES", "MEETING_MINUTES"] as const;
+export const GOVERNANCE_DOCUMENT_ACCEPT =
+  ".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png,.webp,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,image/jpeg,image/png,image/webp";
+export const GOVERNANCE_DOCUMENT_MAX_SIZE_MB = 20;
 
-export const DOCUMENT_FORMATS = ["PDF", "DOCX", "XLSX"] as const;
+const documentTitle = requiredText("Document title", 255);
+const documentFile = z.array(z.custom<FileWithPreview>()).max(1, "Attach one file");
 
+/** Add: the file is required. */
 export const uploadDocumentSchema = z.object({
-  title: requiredText("Document title", 150),
-  category: z.enum(DOCUMENT_CATEGORIES, { error: "Select a category" }),
-  fileFormat: z.enum(DOCUMENT_FORMATS, { error: "Select a file format" }),
-  fileSize: z
-    .string()
-    .trim()
-    .min(1, "File size is required")
-    .refine(
-      (value) => value === "" || /^\d+(\.\d+)?\s?(KB|MB|GB)$/i.test(value),
-      "Use a size like 840 KB or 1.8 MB"
-    ),
+  title: documentTitle,
+  file: documentFile.min(1, "Attach the document file"),
+});
+
+/** Edit: the current file stays unless a new one is attached. */
+export const editDocumentSchema = z.object({
+  title: documentTitle,
+  file: documentFile,
 });
 
 export type UploadDocumentFormValues = z.infer<typeof uploadDocumentSchema>;

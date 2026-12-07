@@ -1,8 +1,12 @@
+import { Check, ChevronDown, X } from "lucide-react";
 import { Control } from "react-hook-form";
 import { FormBase } from "@/Components/ui/CustomUi/ReuseForm/Form";
-import { ComposeNoticeFormValues } from "@/schemas/composeNotice";
+import { Popover, PopoverContent, PopoverTrigger } from "@/Components/ui/popover";
+import { ComposeNoticeFormValues, TARGET_PHASES } from "@/schemas/composeNotice";
 import { cn } from "@/lib/utils";
-import { TARGET_PHASE_OPTIONS } from "../governanceConstants";
+import GovernanceFieldLabel from "../shared/GovernanceFieldLabel";
+
+type TargetPhase = ComposeNoticeFormValues["targetPhases"][number];
 
 interface TargetPhasesFieldProps {
   control: Control<ComposeNoticeFormValues>;
@@ -12,35 +16,81 @@ const TargetPhasesField: React.FC<TargetPhasesFieldProps> = ({ control }) => (
   <FormBase
     control={control}
     name="targetPhases"
-    label={<span className="text-[13px] font-semibold text-white">Target Phases</span>}
+    label={<GovernanceFieldLabel required>Target Phases</GovernanceFieldLabel>}
   >
-    {({ value, onChange }) => (
-      <div role="group" aria-label="Target phases" className="flex flex-wrap items-center gap-2">
-        {TARGET_PHASE_OPTIONS.map((phase) => {
-          const isSelected = value.includes(phase);
-          return (
+    {({ value, onChange, id, "aria-invalid": ariaInvalid }) => {
+      const selected = value as TargetPhase[];
+      const toggle = (phase: TargetPhase) =>
+        onChange(
+          selected.includes(phase)
+            ? selected.filter((p) => p !== phase)
+            : TARGET_PHASES.filter((p) => p === phase || selected.includes(p))
+        );
+
+      return (
+        <Popover>
+          <PopoverTrigger asChild>
             <button
-              key={phase}
+              id={id}
               type="button"
-              aria-pressed={isSelected}
-              onClick={() =>
-                onChange(
-                  isSelected ? value.filter((p) => p !== phase) : [...value, phase]
-                )
-              }
-              className={cn(
-                "cursor-pointer rounded-lg border px-3.5 py-1.5 text-[11px] font-medium transition-colors",
-                isSelected
-                  ? "border-amber-500 bg-amber-900/60 text-amber-200"
-                  : "border-white/15 bg-[#0b1324] text-slate-300 hover:bg-white/5 hover:text-white"
-              )}
+              aria-invalid={ariaInvalid}
+              className="flex min-h-[38px] w-full cursor-pointer items-center gap-2 rounded-lg border border-white/15 bg-[#0b1324] px-3 py-1.5 text-left text-[11px] text-white aria-invalid:border-destructive"
             >
-              {phase}
+              <span className="flex flex-1 flex-wrap gap-1.5">
+                {selected.length === 0 ? (
+                  <span className="text-slate-500">Select target phases</span>
+                ) : (
+                  selected.map((phase) => (
+                    <span
+                      key={phase}
+                      className="inline-flex items-center gap-1 rounded-md border border-amber-500/60 bg-amber-900/50 px-2 py-0.5 text-amber-200"
+                    >
+                      {phase}
+                      <X
+                        aria-label={`Remove ${phase}`}
+                        className="size-3 cursor-pointer hover:text-white"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          toggle(phase);
+                        }}
+                      />
+                    </span>
+                  ))
+                )}
+              </span>
+              <ChevronDown className="size-3.5 shrink-0 text-slate-400" />
             </button>
-          );
-        })}
-      </div>
-    )}
+          </PopoverTrigger>
+          <PopoverContent
+            align="start"
+            className="w-(--radix-popover-trigger-width) rounded-lg border-white/10 bg-[#10192c] p-1 text-white"
+          >
+            {TARGET_PHASES.map((phase) => {
+              const isSelected = selected.includes(phase);
+              return (
+                <button
+                  key={phase}
+                  type="button"
+                  aria-pressed={isSelected}
+                  onClick={() => toggle(phase)}
+                  className="flex w-full cursor-pointer items-center gap-2 rounded-md px-2.5 py-2 text-xs text-slate-200 hover:bg-white/10"
+                >
+                  <span
+                    className={cn(
+                      "grid size-4 place-items-center rounded border",
+                      isSelected ? "border-amber-500 bg-amber-500 text-black" : "border-white/25"
+                    )}
+                  >
+                    {isSelected && <Check className="size-3" />}
+                  </span>
+                  {phase}
+                </button>
+              );
+            })}
+          </PopoverContent>
+        </Popover>
+      );
+    }}
   </FormBase>
 );
 

@@ -7,9 +7,13 @@ import ElectionsView from "@/Components/Dashboard/Governance/Elections/Elections
 import MeetingsView from "@/Components/Dashboard/Governance/Meetings/MeetingsView";
 import CommunityNoticesView from "@/Components/Dashboard/Governance/CommunityNotices/CommunityNoticesView";
 import DocumentsView from "@/Components/Dashboard/Governance/Documents/DocumentsView";
-import { DUMMY_MEETINGS } from "@/Components/Dashboard/Governance/Meetings/meetingDummyData";
-import { DUMMY_GOVERNANCE_DOCUMENTS } from "@/Components/Dashboard/Governance/Documents/documentDummyData";
-// import { useGetGovernanceSummaryQuery } from "@/redux/features/governance/governanceApi";
+import {
+  useGetCommunityNoticesQuery,
+  useGetDocumentLibraryQuery,
+  useGetMeetingsQuery,
+} from "@/redux/features/governance/governanceApi";
+import useUserData from "@/hooks/useUserData";
+import { MAX_PAGE_LIMIT } from "@/utils/authSession";
 
 interface GovernancePageProps {
   initialTab?: GovernanceTabKey;
@@ -38,14 +42,26 @@ const GovernancePage: React.FC<GovernancePageProps> = ({
   const { pathname } = useLocation();
   const activeTab = resolveActiveTab(pathname, initialTab);
 
-  // TODO: wire to useGetGovernanceSummaryQuery once the endpoint exists.
-  // const { data: summaryData } = useGetGovernanceSummaryQuery();
-  // const meetingsCount = summaryData?.data?.meetingsCount ?? 0;
-  // const noticesCount = summaryData?.data?.noticesCount ?? 0;
-  // const documentsCount = summaryData?.data?.documentsCount ?? 0;
-  const meetingsCount = DUMMY_MEETINGS.length;
-  const noticesCount = 3;
-  const documentsCount = DUMMY_GOVERNANCE_DOCUMENTS.length;
+  // Tab counts: `total` of each list API, with the same args as that tab's first page (so one shared request).
+  const communityId = useUserData()?.communityId ?? null;
+
+  const { data: meetingsData } = useGetMeetingsQuery(
+    { page: 1, per_page: MAX_PAGE_LIMIT },
+    { skip: communityId == null }
+  );
+  const meetingsCount = meetingsData?.data?.total;
+
+  const { data: documentsData } = useGetDocumentLibraryQuery(
+    { page: 1, per_page: MAX_PAGE_LIMIT },
+    { skip: communityId == null }
+  );
+  const documentsCount = documentsData?.data?.total;
+
+  const { data: noticesData } = useGetCommunityNoticesQuery(
+    { page: 1, per_page: MAX_PAGE_LIMIT },
+    { skip: communityId == null }
+  );
+  const noticesCount = noticesData?.data?.total;
 
   return (
     <PageWraper>

@@ -1,40 +1,19 @@
 import {
-  IGetCommunityNoticesResponse,
-  IGetActiveUtilityNoticeResponse,
   IGetElectionResponse,
-  IGetMeetingsResponse,
-  IGetGovernanceDocumentsResponse,
-  IGetGovernanceSummaryResponse,
-  ICreateNoticePayload,
   IStartVotingPayload,
   IAddCandidatePayload,
   IUpdateElectionStagePayload,
-  ICreateMeetingPayload,
+  IApiResponse,
+  ILaravelPage,
+  IGovernanceDocument,
+  ICommunityNotice,
+  IMeeting,
+  IGetMeetingsArgs,
+  IGetCommunityNoticesArgs,
+  IGetGovernanceDocumentsArgs,
 } from "@/types";
 import { baseApi } from "../../api/baseApi";
 import { tagTypes } from "../../tagTypes";
-
-export interface IGetNoticesArgs {
-  page?: number;
-  limit?: number;
-  searchTerm?: string;
-  category?: string;
-  priority?: string;
-}
-
-export interface IGetMeetingsArgs {
-  page?: number;
-  limit?: number;
-  searchTerm?: string;
-  classification?: string;
-}
-
-export interface IGetGovernanceDocumentsArgs {
-  page?: number;
-  limit?: number;
-  searchTerm?: string;
-  category?: string;
-}
 
 interface IMutationResponse {
   success: boolean;
@@ -43,14 +22,6 @@ interface IMutationResponse {
 
 const governanceApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
-    getGovernanceSummary: builder.query<IGetGovernanceSummaryResponse, void>({
-      query: () => ({
-        url: "/admin/governance/summary",
-        method: "GET",
-      }),
-      providesTags: [tagTypes.governance],
-    }),
-
     getCurrentElection: builder.query<IGetElectionResponse, void>({
       query: () => ({
         url: "/admin/governance/elections/current",
@@ -117,149 +88,121 @@ const governanceApi = baseApi.injectEndpoints({
       invalidatesTags: [tagTypes.governance],
     }),
 
-    getMeetings: builder.query<IGetMeetingsResponse, IGetMeetingsArgs | void>({
-      query: (params) => ({
-        url: "/admin/governance/meetings",
-        method: "GET",
-        params: {
-          page: params?.page,
-          limit: params?.limit,
-          searchParams: params?.searchTerm,
-          classification: params?.classification,
-        },
-      }),
-      providesTags: [tagTypes.governance],
+    // GET /v1/meetings?page=&per_page=&search=  (community_id added by baseQuery)
+    getMeetings: builder.query<IApiResponse<ILaravelPage<IMeeting>>, IGetMeetingsArgs>({
+      query: (params) => ({ url: "/v1/meetings", method: "GET", params }),
+      providesTags: [tagTypes.meeting],
     }),
 
-    createMeeting: builder.mutation<IMutationResponse, { body: ICreateMeetingPayload }>({
-      query: ({ body }) => ({
-        url: "/admin/governance/meetings",
+    // GET /v1/meetings/:id
+    getMeetingDetails: builder.query<IApiResponse<IMeeting>, number>({
+      query: (id) => ({ url: `/v1/meetings/${id}`, method: "GET" }),
+      providesTags: [tagTypes.meeting],
+    }),
+
+    // POST /v1/meetings  (form-data from buildMeetingFormData, incl. community_id)
+    addMeeting: builder.mutation({
+      query: (req: { body: FormData }) => ({ url: "/v1/meetings", method: "POST", body: req.body }),
+      invalidatesTags: [tagTypes.meeting],
+    }),
+
+    // POST /v1/meetings/:id with _method=PUT  (form-data)
+    updateMeeting: builder.mutation({
+      query: (req: { params: { id: number }; body: FormData }) => ({
+        url: `/v1/meetings/${req.params.id}`,
         method: "POST",
-        body,
+        body: req.body,
       }),
-      invalidatesTags: [tagTypes.governance],
+      invalidatesTags: [tagTypes.meeting],
     }),
 
-    updateMeeting: builder.mutation<
-      IMutationResponse,
-      { params: { id: string }; body: Partial<ICreateMeetingPayload> }
+    // DELETE /v1/meetings/:id
+    deleteMeeting: builder.mutation({
+      query: (req: { params: { id: number } }) => ({ url: `/v1/meetings/${req.params.id}`, method: "DELETE" }),
+      invalidatesTags: [tagTypes.meeting],
+    }),
+
+    // GET /v1/document-library?page=&per_page=&search=  (community_id added by baseQuery)
+    getDocumentLibrary: builder.query<
+      IApiResponse<ILaravelPage<IGovernanceDocument>>,
+      IGetGovernanceDocumentsArgs
     >({
-      query: ({ params, body }) => ({
-        url: `/admin/governance/meetings/${params.id}`,
-        method: "PATCH",
-        body,
-      }),
-      invalidatesTags: [tagTypes.governance],
+      query: (params) => ({ url: "/v1/document-library", method: "GET", params }),
+      providesTags: [tagTypes.documentLibrary],
     }),
 
-    deleteMeeting: builder.mutation<IMutationResponse, { params: { id: string } }>({
-      query: ({ params }) => ({
-        url: `/admin/governance/meetings/${params.id}`,
+    // GET /v1/document-library/:id
+    getDocumentLibraryDetails: builder.query<IApiResponse<IGovernanceDocument>, number>({
+      query: (id) => ({ url: `/v1/document-library/${id}`, method: "GET" }),
+      providesTags: [tagTypes.documentLibrary],
+    }),
+
+    // POST /v1/document-library  (form-data: document_title, attachment)
+    addDocument: builder.mutation({
+      query: (req: { body: FormData }) => ({
+        url: "/v1/document-library",
+        method: "POST",
+        body: req.body,
+      }),
+      invalidatesTags: [tagTypes.documentLibrary],
+    }),
+
+    // POST /v1/document-library/:id with _method=PUT  (form-data: document_title, attachment optional)
+    updateDocument: builder.mutation({
+      query: (req: { params: { id: number }; body: FormData }) => ({
+        url: `/v1/document-library/${req.params.id}`,
+        method: "POST",
+        body: req.body,
+      }),
+      invalidatesTags: [tagTypes.documentLibrary],
+    }),
+
+    // DELETE /v1/document-library/:id
+    deleteDocument: builder.mutation({
+      query: (req: { params: { id: number } }) => ({
+        url: `/v1/document-library/${req.params.id}`,
         method: "DELETE",
       }),
-      invalidatesTags: [tagTypes.governance],
+      invalidatesTags: [tagTypes.documentLibrary],
     }),
 
-    getGovernanceDocuments: builder.query<
-      IGetGovernanceDocumentsResponse,
-      IGetGovernanceDocumentsArgs | void
-    >({
-      query: (params) => ({
-        url: "/admin/governance/documents",
-        method: "GET",
-        params: {
-          page: params?.page,
-          limit: params?.limit,
-          searchParams: params?.searchTerm,
-          category: params?.category,
-        },
-      }),
-      providesTags: [tagTypes.governance],
+    // GET /v1/notices?page=&per_page=&search=&phase=  (community_id added by baseQuery)
+    getCommunityNotices: builder.query<IApiResponse<ILaravelPage<ICommunityNotice>>, IGetCommunityNoticesArgs>({
+      query: (params) => ({ url: "/v1/notices", method: "GET", params }),
+      providesTags: [tagTypes.notice],
     }),
 
-    uploadGovernanceDocument: builder.mutation<IMutationResponse, { body: FormData }>({
-      query: ({ body }) => ({
-        url: "/admin/governance/documents",
+    // GET /v1/notices/:id
+    getNoticeDetails: builder.query<IApiResponse<ICommunityNotice>, number>({
+      query: (id) => ({ url: `/v1/notices/${id}`, method: "GET" }),
+      providesTags: [tagTypes.notice],
+    }),
+
+    // POST /v1/notices  (form-data from buildNoticeFormData, incl. community_id)
+    addNotice: builder.mutation({
+      query: (req: { body: FormData }) => ({ url: "/v1/notices", method: "POST", body: req.body }),
+      invalidatesTags: [tagTypes.notice],
+    }),
+
+    // POST /v1/notices/:id with _method=PUT  (form-data)
+    updateNotice: builder.mutation({
+      query: (req: { params: { id: number }; body: FormData }) => ({
+        url: `/v1/notices/${req.params.id}`,
         method: "POST",
-        body,
+        body: req.body,
       }),
-      invalidatesTags: [tagTypes.governance],
+      invalidatesTags: [tagTypes.notice],
     }),
 
-    deleteGovernanceDocument: builder.mutation<
-      IMutationResponse,
-      { params: { id: string } }
-    >({
-      query: ({ params }) => ({
-        url: `/admin/governance/documents/${params.id}`,
-        method: "DELETE",
-      }),
-      invalidatesTags: [tagTypes.governance],
-    }),
-
-    getCommunityNotices: builder.query<
-      IGetCommunityNoticesResponse,
-      IGetNoticesArgs | void
-    >({
-      query: (params) => ({
-        url: "/admin/governance/notices",
-        method: "GET",
-        params: {
-          page: params?.page,
-          limit: params?.limit,
-          searchParams: params?.searchTerm,
-          category: params?.category,
-          priority: params?.priority,
-        },
-      }),
-      providesTags: [tagTypes.governance],
-    }),
-
-    getActiveUtilityNotice: builder.query<IGetActiveUtilityNoticeResponse, void>({
-      query: () => ({
-        url: "/admin/governance/utility-notice/active",
-        method: "GET",
-      }),
-      providesTags: [tagTypes.governance],
-    }),
-
-    createNotice: builder.mutation<IMutationResponse, { body: ICreateNoticePayload }>({
-      query: ({ body }) => ({
-        url: "/admin/governance/notices",
-        method: "POST",
-        body,
-      }),
-      invalidatesTags: [tagTypes.governance],
-    }),
-
-    resendPushAlert: builder.mutation<IMutationResponse, { params: { id: string } }>({
-      query: ({ params }) => ({
-        url: `/admin/governance/notices/${params.id}/resend`,
-        method: "POST",
-      }),
-      invalidatesTags: [tagTypes.governance],
-    }),
-
-    dismissUtilityNotice: builder.mutation<IMutationResponse, { params: { id: string } }>({
-      query: ({ params }) => ({
-        url: `/admin/governance/utility-notice/${params.id}/dismiss`,
-        method: "PATCH",
-      }),
-      invalidatesTags: [tagTypes.governance],
-    }),
-
-    deleteNotice: builder.mutation<IMutationResponse, { params: { id: string } }>({
-      query: ({ params }) => ({
-        url: `/admin/governance/notices/${params.id}`,
-        method: "DELETE",
-      }),
-      invalidatesTags: [tagTypes.governance],
+    // DELETE /v1/notices/:id
+    deleteNotice: builder.mutation({
+      query: (req: { params: { id: number } }) => ({ url: `/v1/notices/${req.params.id}`, method: "DELETE" }),
+      invalidatesTags: [tagTypes.notice],
     }),
   }),
 });
 
 export const {
-  useGetGovernanceSummaryQuery,
   useGetCurrentElectionQuery,
   useUpdateElectionStageMutation,
   useStartVotingMutation,
@@ -267,17 +210,19 @@ export const {
   useRemoveCandidateMutation,
   useCertifyElectionResultsMutation,
   useGetMeetingsQuery,
-  useCreateMeetingMutation,
+  useGetMeetingDetailsQuery,
+  useAddMeetingMutation,
   useUpdateMeetingMutation,
   useDeleteMeetingMutation,
-  useGetGovernanceDocumentsQuery,
-  useUploadGovernanceDocumentMutation,
-  useDeleteGovernanceDocumentMutation,
+  useGetDocumentLibraryQuery,
+  useGetDocumentLibraryDetailsQuery,
+  useAddDocumentMutation,
+  useUpdateDocumentMutation,
+  useDeleteDocumentMutation,
   useGetCommunityNoticesQuery,
-  useGetActiveUtilityNoticeQuery,
-  useCreateNoticeMutation,
-  useResendPushAlertMutation,
-  useDismissUtilityNoticeMutation,
+  useGetNoticeDetailsQuery,
+  useAddNoticeMutation,
+  useUpdateNoticeMutation,
   useDeleteNoticeMutation,
 } = governanceApi;
 
