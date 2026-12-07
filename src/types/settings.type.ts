@@ -31,7 +31,6 @@ export interface ISettingsUser {
   phone: string;
   role: SettingsUserRole;
   status: SettingsUserStatus;
-  lastActiveAt: string;
 }
 
 export interface IGetSettingsUsersResponse {
@@ -51,12 +50,6 @@ export interface IInviteUserPayload {
   phone: string;
 }
 
-export interface IDevelopmentPhase {
-  _id: string;
-  name: string;
-  lots: number;
-}
-
 export type PolicyTone = "success" | "warning" | "info";
 
 export interface IOperationalPolicy {
@@ -72,7 +65,6 @@ export interface ICommunitySettings {
   legalName: string;
   parish: string;
   postalZone: string;
-  developmentPhases: IDevelopmentPhase[];
   policies: IOperationalPolicy[];
 }
 

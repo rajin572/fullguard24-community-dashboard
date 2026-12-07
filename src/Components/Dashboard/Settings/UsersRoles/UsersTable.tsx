@@ -1,6 +1,5 @@
 import { Column } from "@/Components/ui/CustomUi/ReuseableTable";
 import { ISettingsUser } from "@/types";
-import { formatLastActive } from "@/utils/activityTime";
 import SettingsTable from "../SettingsTable";
 import UserAvatar from "./UserAvatar";
 import RoleTag from "./RoleTag";
@@ -29,7 +28,7 @@ const UsersTable: React.FC<UsersTableProps> = ({
     {
       header: "User",
       accessorKey: "fullName",
-      width: "33%",
+      width: "36%",
       render: (_, row) => (
         <div className="flex items-center gap-3">
           <UserAvatar name={row.fullName} role={row.role} />
@@ -43,33 +42,25 @@ const UsersTable: React.FC<UsersTableProps> = ({
     {
       header: "Role",
       accessorKey: "role",
-      width: "19%",
+      width: "20%",
       render: (_, row) => <RoleTag role={row.role} />,
     },
     {
       header: "Phone",
       accessorKey: "phone",
-      width: "15%",
+      width: "17%",
       render: (_, row) => <span className="text-xs text-slate-300">{row.phone}</span>,
     },
     {
       header: "Status",
       accessorKey: "status",
-      width: "11%",
+      width: "14%",
       render: (_, row) => <UserStatusTag status={row.status} />,
-    },
-    {
-      header: "Last Active",
-      accessorKey: "lastActiveAt",
-      width: "12%",
-      render: (_, row) => (
-        <span className="text-xs text-slate-300">{formatLastActive(row.lastActiveAt)}</span>
-      ),
     },
     {
       header: "Actions",
       accessorKey: "_id",
-      width: "10%",
+      width: "13%",
       render: (_, row) =>
         row.status === "DEACTIVATED" ? (
           <span className="text-xs text-slate-500">Locked</span>

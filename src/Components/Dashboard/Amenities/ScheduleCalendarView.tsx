@@ -5,7 +5,6 @@ import ReuseFilterSelect from "@/Components/ui/CustomUi/ReuseForm/ReuseFilterSel
 import {
   DUMMY_CALENDAR_EVENTS,
   DUMMY_FACILITY_SLOTS,
-  DUMMY_MAINTENANCE_BLOCKS,
 } from "./amenityDummyData";
 import { cn } from "@/lib/utils";
 
@@ -287,7 +286,6 @@ const ScheduleCalendarView: React.FC<ScheduleCalendarViewProps> = ({
           setSelectedDate={setMatrixDate}
           onOpenBlockSlotModal={onOpenBlockSlotModal}
           slots={DUMMY_FACILITY_SLOTS}
-          maintenanceBlocks={DUMMY_MAINTENANCE_BLOCKS}
         />
       ) : (
         <div className="rounded-2xl border border-white/5 bg-[#0b1324]/80 p-5 space-y-4">

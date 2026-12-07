@@ -10,8 +10,6 @@ interface BookingsReservationsTableProps {
   limit?: number;
   total?: number;
   onReview: (reservation: IAmenityReservationItem) => void;
-  onApprove: (reservation: IAmenityReservationItem) => void;
-  onReject: (reservation: IAmenityReservationItem) => void;
 }
 
 const BookingsReservationsTable: React.FC<BookingsReservationsTableProps> = ({
@@ -21,8 +19,6 @@ const BookingsReservationsTable: React.FC<BookingsReservationsTableProps> = ({
   limit = 10,
   total = data.length,
   onReview,
-  onApprove,
-  onReject,
 }) => {
   const columns: Column<IAmenityReservationItem>[] = [
     {
@@ -31,14 +27,9 @@ const BookingsReservationsTable: React.FC<BookingsReservationsTableProps> = ({
       headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 tracking-wider uppercase py-4 px-4",
       cellClassName: "py-4 px-4",
       render: (_, row) => (
-        <div className="flex flex-col">
-          <span className="text-sm font-semibold text-white tracking-tight">
-            {row.amenityName}
-          </span>
-          <span className="text-xs text-[#60a5fa] font-mono mt-0.5">
-            {row.reservationCode}
-          </span>
-        </div>
+        <span className="text-sm font-semibold text-white tracking-tight">
+          {row.amenityName}
+        </span>
       ),
     },
     {
@@ -132,40 +123,15 @@ const BookingsReservationsTable: React.FC<BookingsReservationsTableProps> = ({
       accessorKey: "_id",
       headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 tracking-wider uppercase py-4 px-4 text-right",
       cellClassName: "py-4 px-4 text-right",
-      render: (_, row) => {
-        const isPending = row.status === "PENDING APPROVAL";
-
-        return (
-          <div className="flex items-center justify-end gap-2">
-            <button
-              type="button"
-              onClick={() => onReview(row)}
-              className="rounded-lg bg-[#1e293b] hover:bg-[#334155] text-xs font-medium text-white px-3 py-1.5 transition-colors cursor-pointer"
-            >
-              Review
-            </button>
-
-            {isPending && (
-              <>
-                <button
-                  type="button"
-                  onClick={() => onApprove(row)}
-                  className="rounded-lg bg-[#10b981] hover:bg-[#059669] text-xs font-semibold text-white px-3 py-1.5 transition-colors shadow-sm cursor-pointer"
-                >
-                  Approve
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onReject(row)}
-                  className="rounded-lg bg-[#ef4444]/20 hover:bg-[#ef4444]/30 text-[#f87171] border border-[#ef4444]/30 text-xs font-semibold px-3 py-1.5 transition-colors cursor-pointer"
-                >
-                  Reject
-                </button>
-              </>
-            )}
-          </div>
-        );
-      },
+      render: (_, row) => (
+        <button
+          type="button"
+          onClick={() => onReview(row)}
+          className="rounded-lg bg-[#1e293b] hover:bg-[#334155] text-xs font-medium text-white px-3 py-1.5 transition-colors cursor-pointer"
+        >
+          Review
+        </button>
+      ),
     },
   ];
 

@@ -11,6 +11,7 @@ import {
   DUMMY_INCIDENTS,
   DUMMY_ACTIVE_SOS_ALERT,
   DUMMY_SECURITY_OVERVIEW,
+  DUMMY_GUARD_ROSTER,
 } from "@/Components/Dashboard/Security/securityDummyData";
 import { IIncidentItem } from "@/types";
 // import {
@@ -65,8 +66,8 @@ const SecurityPage = ({ initialTab }: SecurityPageProps) => {
   // const incidents = incidentsData?.data?.data ?? DUMMY_INCIDENTS;
   // const totalIncidents = incidentsData?.data?.meta?.total ?? DUMMY_INCIDENTS.length;
 
-  const incidents = DUMMY_INCIDENTS;
-  const totalIncidents = DUMMY_INCIDENTS.length;
+  const [incidents, setIncidents] = useState<IIncidentItem[]>(DUMMY_INCIDENTS);
+  const totalIncidents = incidents.length;
 
   // Filter dummy data locally if search or filter changed
   const filteredIncidents = incidents.filter((item) => {
@@ -89,6 +90,11 @@ const SecurityPage = ({ initialTab }: SecurityPageProps) => {
   const handleOpenDetail = (incident: IIncidentItem) => {
     setSelectedIncident(incident);
     setIsDetailModalOpen(true);
+  };
+
+  const handleIncidentUpdated = (updated: IIncidentItem) => {
+    setIncidents((prev) => prev.map((item) => (item._id === updated._id ? updated : item)));
+    setSelectedIncident(updated);
   };
 
   return (
@@ -140,6 +146,8 @@ const SecurityPage = ({ initialTab }: SecurityPageProps) => {
         open={isDetailModalOpen}
         onOpenChange={setIsDetailModalOpen}
         incident={selectedIncident}
+        officers={DUMMY_GUARD_ROSTER}
+        onStatusUpdated={handleIncidentUpdated}
       />
     </PageWraper>
   );

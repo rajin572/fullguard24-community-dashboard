@@ -20,8 +20,6 @@ import { IAmenityItem, IAmenityReservationItem } from "@/types";
 // import {
 //   useGetAmenitiesQuery,
 //   useGetReservationsQuery,
-//   useApproveReservationMutation,
-//   useRejectReservationMutation,
 //   useDeleteAmenityMutation,
 // } from "@/redux/features/amenity/amenityApi";
 // import { tryCatchWrapper } from "@/utils/tryCatchWrapper";
@@ -54,7 +52,6 @@ const AmenitiesPage = ({ initialTab }: AmenitiesPageProps) => {
 
   // Tab 2 (Bookings) state
   const [bookingSearch, setBookingSearch] = useState("");
-  const [selectedBookingAmenity, setSelectedBookingAmenity] = useState("ALL");
   const [selectedBookingStatus, setSelectedBookingStatus] = useState("ALL");
   const [selectedBookingDate, setSelectedBookingDate] = useState("");
   const [bookingPage, setBookingPage] = useState(1);
@@ -104,7 +101,6 @@ const AmenitiesPage = ({ initialTab }: AmenitiesPageProps) => {
   //     page: bookingPage,
   //     limit: 10,
   //     searchTerm: bookingSearch.length > 0 ? bookingSearch : undefined,
-  //     amenity: selectedBookingAmenity !== "ALL" ? selectedBookingAmenity : undefined,
   //     status: selectedBookingStatus !== "ALL" ? selectedBookingStatus : undefined,
   //     date: selectedBookingDate || undefined,
   //   },
@@ -123,16 +119,13 @@ const AmenitiesPage = ({ initialTab }: AmenitiesPageProps) => {
       item.reservationCode.toLowerCase().includes(bookingSearch.toLowerCase()) ||
       item.amenityName.toLowerCase().includes(bookingSearch.toLowerCase());
 
-    const matchesAmenity =
-      selectedBookingAmenity === "ALL" || item.amenityName === selectedBookingAmenity;
-
     const matchesStatus =
       selectedBookingStatus === "ALL" || item.status === selectedBookingStatus;
 
     const matchesDate =
       !selectedBookingDate || item.scheduledDate === selectedBookingDate;
 
-    return matchesSearch && matchesAmenity && matchesStatus && matchesDate;
+    return matchesSearch && matchesStatus && matchesDate;
   });
 
   // Action handlers
@@ -155,14 +148,6 @@ const AmenitiesPage = ({ initialTab }: AmenitiesPageProps) => {
     setIsReservationDetailOpen(true);
   };
 
-  const handleApproveReservation = (_reservation: IAmenityReservationItem) => {
-    // TODO: wire to useApproveReservationMutation once the endpoint exists.
-  };
-
-  const handleRejectReservation = (_reservation: IAmenityReservationItem) => {
-    // TODO: wire to useRejectReservationMutation once the endpoint exists.
-  };
-
   return (
     <PageWraper>
       <div className="space-y-6">
@@ -172,11 +157,10 @@ const AmenitiesPage = ({ initialTab }: AmenitiesPageProps) => {
           onTabChange={setActiveTab}
         />
 
-        {/* 4 Stat Cards */}
+        {/* Stat Cards */}
         <AmenitiesStatCards
           totalAmenities={7}
           activeCount={7}
-          pendingRequests={2}
           upcomingConfirmed={4}
         />
 
@@ -203,8 +187,6 @@ const AmenitiesPage = ({ initialTab }: AmenitiesPageProps) => {
             reservations={filteredReservations}
             searchTerm={bookingSearch}
             setSearchTerm={setBookingSearch}
-            selectedAmenity={selectedBookingAmenity}
-            setSelectedAmenity={setSelectedBookingAmenity}
             selectedStatus={selectedBookingStatus}
             setSelectedStatus={setSelectedBookingStatus}
             selectedDate={selectedBookingDate}
@@ -212,8 +194,6 @@ const AmenitiesPage = ({ initialTab }: AmenitiesPageProps) => {
             currentPage={bookingPage}
             setCurrentPage={setBookingPage}
             onReview={handleReviewReservation}
-            onApprove={handleApproveReservation}
-            onReject={handleRejectReservation}
           />
         )}
 

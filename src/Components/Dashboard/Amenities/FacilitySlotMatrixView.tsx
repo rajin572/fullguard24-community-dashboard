@@ -2,7 +2,7 @@ import React from "react";
 import { Ban } from "lucide-react";
 import ReuseFilterSelect from "@/Components/ui/CustomUi/ReuseForm/ReuseFilterSelect";
 import { Input } from "@/Components/ui/input";
-import { IFacilitySlotMatrixSlot, IFacilityMaintenanceBlock } from "@/types";
+import { IFacilitySlotMatrixSlot } from "@/types";
 
 interface FacilitySlotMatrixViewProps {
   selectedFacility: string;
@@ -11,8 +11,6 @@ interface FacilitySlotMatrixViewProps {
   setSelectedDate: (val: string) => void;
   onOpenBlockSlotModal: () => void;
   slots?: IFacilitySlotMatrixSlot[];
-  maintenanceBlocks?: IFacilityMaintenanceBlock[];
-  onReleaseBlock?: (blockId: string) => void;
 }
 
 const FACILITY_OPTIONS = [
@@ -31,8 +29,6 @@ const FacilitySlotMatrixView: React.FC<FacilitySlotMatrixViewProps> = ({
   setSelectedDate,
   onOpenBlockSlotModal,
   slots = [],
-  maintenanceBlocks = [],
-  onReleaseBlock = () => {},
 }) => {
   return (
     <div className="space-y-6">
@@ -130,45 +126,6 @@ const FacilitySlotMatrixView: React.FC<FacilitySlotMatrixViewProps> = ({
               </div>
             ))}
           </div>
-        </div>
-
-        {/* Scheduled Maintenance / Closed Blocks */}
-        <div className="mt-6 pt-4 border-t border-white/5">
-          <div className="text-[11px] font-bold tracking-wider uppercase text-[#94a3b8] mb-3">
-            Scheduled Maintenance / Closed Blocks
-          </div>
-
-          {maintenanceBlocks.length === 0 ? (
-            <div className="text-xs text-[#64748b] italic py-2">
-              No active maintenance closures configured for this facility.
-            </div>
-          ) : (
-            <div className="space-y-3">
-              {maintenanceBlocks.map((block) => (
-                <div
-                  key={block._id}
-                  className="rounded-xl border border-[#ef4444]/20 bg-[#1c1917]/60 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-                >
-                  <div>
-                    <div className="text-xs sm:text-sm font-semibold text-white">
-                      {block.date} • <span className="text-[#60a5fa]">{block.timeSlot}</span>
-                    </div>
-                    <div className="text-xs text-[#ef4444]/90 mt-1">
-                      Reason: {block.reason}
-                    </div>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => onReleaseBlock(block._id)}
-                    className="self-start sm:self-auto px-3.5 py-1.5 rounded-lg border border-[#ef4444]/40 bg-[#7f1d1d]/20 hover:bg-[#7f1d1d]/40 text-[#f87171] text-xs font-medium transition-colors cursor-pointer"
-                  >
-                    Release Block
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
         </div>
       </div>
     </div>

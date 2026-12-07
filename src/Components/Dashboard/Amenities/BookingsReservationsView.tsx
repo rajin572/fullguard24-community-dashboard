@@ -9,8 +9,6 @@ interface BookingsReservationsViewProps {
   reservations: IAmenityReservationItem[];
   searchTerm: string;
   setSearchTerm: React.Dispatch<React.SetStateAction<string>>;
-  selectedAmenity: string;
-  setSelectedAmenity: (val: string) => void;
   selectedStatus: string;
   setSelectedStatus: (val: string) => void;
   selectedDate: string;
@@ -18,19 +16,7 @@ interface BookingsReservationsViewProps {
   currentPage: number;
   setCurrentPage: (page: number) => void;
   onReview: (reservation: IAmenityReservationItem) => void;
-  onApprove: (reservation: IAmenityReservationItem) => void;
-  onReject: (reservation: IAmenityReservationItem) => void;
 }
-
-const AMENITY_FILTER_OPTIONS = [
-  { label: "All Amenities", value: "ALL" },
-  { label: "Clubhouse Grand Hall & Event Deck", value: "Clubhouse Grand Hall & Event Deck" },
-  { label: "Community Swimming Pool & Cabanas", value: "Community Swimming Pool & Cabanas" },
-  { label: "Fitness Gym & Movement Studio", value: "Fitness Gym & Movement Studio" },
-  { label: "Tennis & Pickleball Courts", value: "Tennis & Pickleball Courts" },
-  { label: "Multi-Purpose Community Hall", value: "Multi-Purpose Community Hall" },
-  { label: "BBQ & Picnic Pavilion North", value: "BBQ & Picnic Pavilion North" },
-];
 
 const STATUS_FILTER_OPTIONS = [
   { label: "All Booking Statuses", value: "ALL" },
@@ -44,8 +30,6 @@ const STATUS_FILTER_OPTIONS = [
 const BookingsReservationsView: React.FC<BookingsReservationsViewProps> = ({
   reservations,
   setSearchTerm,
-  selectedAmenity,
-  setSelectedAmenity,
   selectedStatus,
   setSelectedStatus,
   selectedDate,
@@ -53,8 +37,6 @@ const BookingsReservationsView: React.FC<BookingsReservationsViewProps> = ({
   currentPage,
   setCurrentPage,
   onReview,
-  onApprove,
-  onReject,
 }) => {
   return (
     <div className="space-y-4">
@@ -67,14 +49,6 @@ const BookingsReservationsView: React.FC<BookingsReservationsViewProps> = ({
           />
         </div>
 
-        <div className="w-56">
-          <ReuseFilterSelect
-            value={selectedAmenity}
-            onChange={setSelectedAmenity}
-            options={AMENITY_FILTER_OPTIONS}
-            placeholder="All Amenities"
-          />
-        </div>
 
         <div className="w-48">
           <ReuseFilterSelect
@@ -104,8 +78,6 @@ const BookingsReservationsView: React.FC<BookingsReservationsViewProps> = ({
         limit={10}
         total={reservations.length}
         onReview={onReview}
-        onApprove={onApprove}
-        onReject={onReject}
       />
     </div>
   );

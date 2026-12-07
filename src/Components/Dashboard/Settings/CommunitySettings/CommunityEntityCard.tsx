@@ -10,7 +10,6 @@ import {
 } from "@/schemas/communityEntity";
 import { ICommunitySettings } from "@/types";
 import SettingsFieldLabel from "../SettingsFieldLabel";
-import DevelopmentPhaseTags from "./DevelopmentPhaseTags";
 // import { useUpdateCommunitySettingsMutation } from "@/redux/features/settings/settingsApi";
 // import { tryCatchWrapper } from "@/utils/tryCatchWrapper";
 
@@ -86,8 +85,6 @@ const CommunityEntityCard: React.FC<CommunityEntityCardProps> = ({ settings }) =
             inputClassName={inputClassName}
           />
         </div>
-
-        <DevelopmentPhaseTags phases={settings.developmentPhases} />
       </ReuseableForm>
     </section>
   );

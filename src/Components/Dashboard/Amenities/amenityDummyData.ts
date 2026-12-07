@@ -2,7 +2,6 @@ import {
   IAmenityItem,
   IAmenityReservationItem,
   IFacilitySlotMatrixSlot,
-  IFacilityMaintenanceBlock,
 } from "@/types";
 
 export const DUMMY_AMENITIES: IAmenityItem[] = [
@@ -513,14 +512,3 @@ export const DUMMY_FACILITY_SLOTS: IFacilitySlotMatrixSlot[] = [
     subtext: "Open for Resident App booking",
   },
 ];
-
-export const DUMMY_MAINTENANCE_BLOCKS: IFacilityMaintenanceBlock[] = [
-  {
-    _id: "block-1",
-    facilityName: "Clubhouse Grand Hall & Event Deck",
-    date: "2026-10-18",
-    timeSlot: "Morning (9:00 AM – 1:00 PM)",
-    reason: "Quarterly HVAC Deep Chemical Cleaning & Air Filter Replacement",
-  },
-];
-

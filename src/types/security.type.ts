@@ -1,7 +1,5 @@
 import { IMeta } from "./common.type";
 
-export type IncidentPriority = "High" | "Medium" | "Low";
-
 export type IncidentStatus =
   | "INVESTIGATING"
   | "PATROL DISPATCHED"
@@ -16,8 +14,11 @@ export interface IIncidentItem {
   description: string;
   location: string;
   reportedTime: string;
-  priority: IncidentPriority;
   status: IncidentStatus;
+  assignedOfficer?: {
+    _id: string;
+    officerName: string;
+  };
   reporter?: string;
   createdAt?: string;
   updatedAt?: string;
@@ -142,6 +143,7 @@ export interface IGetSecurityOverviewResponse {
 
 export interface IUpdateIncidentStatusPayload {
   status: IncidentStatus;
+  assignedOfficerId?: string;
   resolutionNotes?: string;
 }
 

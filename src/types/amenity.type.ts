@@ -82,14 +82,6 @@ export interface IFacilitySlotMatrixSlot {
   subtext: string;
 }
 
-export interface IFacilityMaintenanceBlock {
-  _id: string;
-  date: string;
-  timeSlot: string;
-  facilityName: string;
-  reason: string;
-}
-
 export interface ICreateAmenityPayload {
   name: string;
   tagline: string;

@@ -216,7 +216,7 @@ const CreateAmenityModal: React.FC<CreateAmenityModalProps> = ({
           />
         </div>
 
-        {/* Advance Booking Limit & Pricing Deposit */}
+        {/* Advance Booking Limit & Pricing Type */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <FormInput
             control={form.control}
@@ -230,11 +230,12 @@ const CreateAmenityModal: React.FC<CreateAmenityModalProps> = ({
           <FormSelect
             control={form.control}
             name="pricingDeposit"
-            label="Pricing & Deposit"
+            label="Pricing Type"
             triggerClassName="bg-[#0b1324]! border-white/10! text-white! text-xs! h-10!"
           >
             <SelectItem value="Direct Rental Charge">Direct Rental Charge</SelectItem>
-            <SelectItem value="Complimentary">Complimentary</SelectItem>
+            <SelectItem value="Refundable Security Deposit">Refundable Security Deposit</SelectItem>
+            <SelectItem value="Free">Free</SelectItem>
           </FormSelect>
         </div>
 

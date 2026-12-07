@@ -6,18 +6,11 @@ import {
   ISettingsUser,
 } from "@/types";
 
-const minutesAgo = (minutes: number) => dayjs().subtract(minutes, "minute").toISOString();
-
 export const DUMMY_COMMUNITY_SETTINGS: ICommunitySettings = {
   _id: "community-1",
   legalName: "Phoenix Park Village 1 (Citizens Association & Community)",
   parish: "St. Catherine, Jamaica",
   postalZone: "Greater Portmore",
-  developmentPhases: [
-    { _id: "phase-1", name: "Phase 1", lots: 110 },
-    { _id: "phase-2", name: "Phase 2", lots: 120 },
-    { _id: "phase-3", name: "Phase 3", lots: 110 },
-  ],
   policies: [
     {
       _id: "policy-speed",
@@ -25,13 +18,6 @@ export const DUMMY_COMMUNITY_SETTINGS: ICommunitySettings = {
       description: "Strict community roadway safety speed",
       value: "25 km/h",
       tone: "success",
-    },
-    {
-      _id: "policy-curfew",
-      title: "Contractor Curfew",
-      description: "Heavy equipment & trade entry cutoff",
-      value: "6:00 PM",
-      tone: "warning",
     },
     {
       _id: "policy-quiet",
@@ -51,7 +37,6 @@ export const DUMMY_SETTINGS_USERS: ISettingsUser[] = [
     phone: "+1 (876) 555-8822",
     role: "president",
     status: "DEACTIVATED",
-    lastActiveAt: minutesAgo(5),
   },
   {
     _id: "user-2",
@@ -60,7 +45,6 @@ export const DUMMY_SETTINGS_USERS: ISettingsUser[] = [
     phone: "+1 (876) 555-4120",
     role: "vice_president",
     status: "ACTIVE",
-    lastActiveAt: minutesAgo(60),
   },
   {
     _id: "user-3",
@@ -69,7 +53,6 @@ export const DUMMY_SETTINGS_USERS: ISettingsUser[] = [
     phone: "+1 (876) 555-9031",
     role: "secretary",
     status: "ACTIVE",
-    lastActiveAt: minutesAgo(0),
   },
   {
     _id: "user-4",
@@ -78,7 +61,6 @@ export const DUMMY_SETTINGS_USERS: ISettingsUser[] = [
     phone: "+1 (876) 555-0194",
     role: "treasurer",
     status: "ACTIVE",
-    lastActiveAt: minutesAgo(12),
   },
   {
     _id: "user-5",
@@ -87,7 +69,6 @@ export const DUMMY_SETTINGS_USERS: ISettingsUser[] = [
     phone: "+1 (876) 555-7700",
     role: "property_manager",
     status: "ACTIVE",
-    lastActiveAt: minutesAgo(30),
   },
   {
     _id: "user-6",
@@ -96,7 +77,6 @@ export const DUMMY_SETTINGS_USERS: ISettingsUser[] = [
     phone: "+1 (876) 555-2201",
     role: "admin_staff",
     status: "ACTIVE",
-    lastActiveAt: minutesAgo(120),
   },
   {
     _id: "user-7",
@@ -105,7 +85,6 @@ export const DUMMY_SETTINGS_USERS: ISettingsUser[] = [
     phone: "+1 (876) 900-0000",
     role: "super_admin",
     status: "ACTIVE",
-    lastActiveAt: dayjs().subtract(1, "day").toISOString(),
   },
 ];
 

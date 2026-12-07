@@ -70,33 +70,6 @@ const IncidentsTable: React.FC<IncidentsTableProps> = ({
       ),
     },
     {
-      header: "PRIORITY",
-      accessorKey: "priority",
-      headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 tracking-wider uppercase py-4 px-4",
-      cellClassName: "py-4 px-4",
-      render: (_, row) => {
-        if (row.priority === "High") {
-          return (
-            <span className="bg-rose-500/15 text-rose-400 border border-rose-500/30 text-xs px-2.5 py-0.5 rounded-full font-medium inline-block">
-              High
-            </span>
-          );
-        }
-        if (row.priority === "Low") {
-          return (
-            <span className="bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-xs px-2.5 py-0.5 rounded-full font-medium inline-block">
-              Low
-            </span>
-          );
-        }
-        return (
-          <span className="bg-amber-500/15 text-amber-400 border border-amber-500/30 text-xs px-2.5 py-0.5 rounded-full font-medium inline-block">
-            Medium
-          </span>
-        );
-      },
-    },
-    {
       header: "STATUS",
       accessorKey: "status",
       headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 tracking-wider uppercase py-4 px-4",
