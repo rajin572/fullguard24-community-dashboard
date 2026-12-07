@@ -7,6 +7,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/Components/ui/select";
+import { WORK_ORDER_CATEGORIES, WORK_ORDER_STATUSES } from "./workOrderDisplay";
 
 interface WorkOrderFiltersProps {
   searchTerm: string;
@@ -36,7 +37,7 @@ const WorkOrderFilters: React.FC<WorkOrderFiltersProps> = ({
           type="text"
           value={searchTerm}
           onChange={(e) => onSearchChange(e.target.value)}
-          placeholder="Search ticket title, category, location..."
+          placeholder="Search ticket ID, title, location..."
           className="w-full bg-[#080d19] border border-white/10 rounded-xl pl-10 pr-4 py-2 text-xs sm:text-sm text-white placeholder:text-[#9fb3cf]/50 focus:outline-none focus:border-[#2061ef] transition-colors"
         />
       </div>
@@ -49,11 +50,11 @@ const WorkOrderFilters: React.FC<WorkOrderFiltersProps> = ({
           </SelectTrigger>
           <SelectContent className="bg-[#10192c] border-white/10 text-white">
             <SelectItem value="ALL">All Categories</SelectItem>
-            <SelectItem value="Street Lighting">Street Lighting</SelectItem>
-            <SelectItem value="Gate & Access Barrier">Gate &amp; Access Barrier</SelectItem>
-            <SelectItem value="Water & Plumbing">Water &amp; Plumbing</SelectItem>
-            <SelectItem value="Electrical">Electrical</SelectItem>
-            <SelectItem value="Grounds & Landscaping">Grounds &amp; Landscaping</SelectItem>
+            {WORK_ORDER_CATEGORIES.map((category) => (
+              <SelectItem key={category} value={category}>
+                {category}
+              </SelectItem>
+            ))}
           </SelectContent>
         </Select>
 
@@ -63,9 +64,11 @@ const WorkOrderFilters: React.FC<WorkOrderFiltersProps> = ({
           </SelectTrigger>
           <SelectContent className="bg-[#10192c] border-white/10 text-white">
             <SelectItem value="ALL">All Statuses</SelectItem>
-            <SelectItem value="IN PROGRESS">IN PROGRESS</SelectItem>
-            <SelectItem value="RESOLVED">RESOLVED</SelectItem>
-            <SelectItem value="SUBMITTED">SUBMITTED</SelectItem>
+            {WORK_ORDER_STATUSES.map((status) => (
+              <SelectItem key={status.value} value={status.value}>
+                {status.label}
+              </SelectItem>
+            ))}
           </SelectContent>
         </Select>
 

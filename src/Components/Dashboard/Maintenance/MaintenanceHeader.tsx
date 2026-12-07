@@ -8,6 +8,7 @@ export type MaintenanceHeaderTab = "work-orders" | "vendors";
 interface MaintenanceHeaderProps {
   activeTab?: MaintenanceHeaderTab;
   onTabChange?: (tab: MaintenanceHeaderTab) => void;
+  /** Totals from the API; left out until they load. */
   workOrdersCount?: number;
   vendorsCount?: number;
 }
@@ -15,8 +16,8 @@ interface MaintenanceHeaderProps {
 const MaintenanceHeader: React.FC<MaintenanceHeaderProps> = ({
   activeTab = "work-orders",
   onTabChange,
-  workOrdersCount = 3,
-  vendorsCount = 4,
+  workOrdersCount,
+  vendorsCount,
 }) => {
   const navigate = useNavigate();
 
@@ -58,7 +59,7 @@ const MaintenanceHeader: React.FC<MaintenanceHeaderProps> = ({
               : "text-[#9fb3cf] hover:text-white hover:bg-white/5"
           )}
         >
-          Work Orders ({workOrdersCount})
+          Work Orders{workOrdersCount !== undefined && ` (${workOrdersCount})`}
         </button>
 
         <button
@@ -71,7 +72,7 @@ const MaintenanceHeader: React.FC<MaintenanceHeaderProps> = ({
               : "text-[#9fb3cf] hover:text-white hover:bg-white/5"
           )}
         >
-          Contractor Vendors ({vendorsCount})
+          Contractor Vendors{vendorsCount !== undefined && ` (${vendorsCount})`}
         </button>
 
       </div>

@@ -1,14 +1,21 @@
 import React from "react";
 import ReusableTable, { Column } from "@/Components/ui/CustomUi/ReuseableTable";
-import { IWorkOrderItem } from "@/types";
+import { IWorkOrder } from "@/types";
+import { cn } from "@/lib/utils";
+import {
+  isUrgentPriority,
+  workOrderPriorityLabel,
+  workOrderStatusBadge,
+  workOrderStatusLabel,
+} from "./workOrderDisplay";
 
 interface WorkOrdersTableProps {
-  data: IWorkOrderItem[];
+  data: IWorkOrder[];
   currentPage?: number;
   setCurrentPage?: (page: number) => void;
   limit?: number;
   total?: number;
-  onSelectWorkOrder: (item: IWorkOrderItem) => void;
+  onSelectWorkOrder: (item: IWorkOrder) => void;
 }
 
 const WorkOrdersTable: React.FC<WorkOrdersTableProps> = ({
@@ -19,27 +26,27 @@ const WorkOrdersTable: React.FC<WorkOrdersTableProps> = ({
   total = data.length,
   onSelectWorkOrder,
 }) => {
-  const columns: Column<IWorkOrderItem>[] = [
+  const columns: Column<IWorkOrder>[] = [
     {
       header: "TICKET ID",
-      accessorKey: "ticketId",
+      accessorKey: "ticket_number",
       headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 tracking-wider uppercase py-4 px-4.5",
       cellClassName: "py-4 px-4.5",
       render: (_, row) => (
         <span className="font-mono text-xs sm:text-sm text-slate-300 font-medium">
-          {row.ticketId}
+          {row.ticket_number}
         </span>
       ),
     },
     {
       header: "ISSUE TITLE & CATEGORY",
-      accessorKey: "issueTitle",
+      accessorKey: "issue_title",
       headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 tracking-wider uppercase py-4 px-4",
       cellClassName: "py-4 px-4",
       render: (_, row) => (
         <div className="flex flex-col max-w-xs sm:max-w-md">
           <span className="text-sm font-semibold text-white tracking-tight">
-            {row.issueTitle}
+            {row.issue_title}
           </span>
           <span className="text-xs text-[#9fb3cf] mt-0.5">
             {row.category}
@@ -49,12 +56,12 @@ const WorkOrdersTable: React.FC<WorkOrdersTableProps> = ({
     },
     {
       header: "LOCATION",
-      accessorKey: "location",
+      accessorKey: "location_details",
       headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 tracking-wider uppercase py-4 px-4",
       cellClassName: "py-4 px-4",
       render: (_, row) => (
         <span className="text-xs sm:text-sm text-slate-200">
-          {row.location}
+          {row.location_details}
         </span>
       ),
     },
@@ -63,29 +70,27 @@ const WorkOrdersTable: React.FC<WorkOrdersTableProps> = ({
       accessorKey: "priority",
       headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 tracking-wider uppercase py-4 px-4",
       cellClassName: "py-4 px-4",
-      render: (_, row) => {
-        if (row.priority === "high" || row.priority === "critical") {
-          return (
-            <span className="bg-amber-500/15 text-amber-400 border border-amber-500/30 text-xs px-2.5 py-0.5 rounded-full font-medium inline-block">
-              {row.priority}
-            </span>
-          );
-        }
-        return (
-          <span className="bg-white/5 text-[#9fb3cf] border border-white/10 text-xs px-2.5 py-0.5 rounded-full font-medium inline-block">
-            {row.priority}
-          </span>
-        );
-      },
+      render: (_, row) => (
+        <span
+          className={cn(
+            "text-xs px-2.5 py-0.5 rounded-full font-medium inline-block border",
+            isUrgentPriority(row.priority)
+              ? "bg-amber-500/15 text-amber-400 border-amber-500/30"
+              : "bg-white/5 text-[#9fb3cf] border-white/10"
+          )}
+        >
+          {workOrderPriorityLabel(row.priority)}
+        </span>
+      ),
     },
     {
       header: "ASSIGNED CONTRACTOR",
-      accessorKey: "assignedContractor",
+      accessorKey: "vendor",
       headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 tracking-wider uppercase py-4 px-4",
       cellClassName: "py-4 px-4",
       render: (_, row) => (
-        <span className="text-xs sm:text-sm text-slate-300">
-          {row.assignedContractor}
+        <span className={cn("text-xs sm:text-sm", row.vendor ? "text-slate-300" : "text-[#9fb3cf]/70 italic")}>
+          {row.vendor?.company_name ?? "Unassigned"}
         </span>
       ),
     },
@@ -94,38 +99,20 @@ const WorkOrdersTable: React.FC<WorkOrdersTableProps> = ({
       accessorKey: "status",
       headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 tracking-wider uppercase py-4 px-4",
       cellClassName: "py-4 px-4",
-      render: (_, row) => {
-        if (row.status === "IN PROGRESS") {
-          return (
-            <span className="bg-[#2061ef]/15 text-[#60a5fa] border border-[#2061ef]/30 px-3 py-1 rounded-md text-[10px] font-bold tracking-wider uppercase inline-block">
-              IN PROGRESS
-            </span>
-          );
-        }
-        if (row.status === "RESOLVED") {
-          return (
-            <span className="bg-[#11c186]/15 text-[#11c186] border border-[#11c186]/30 px-3 py-1 rounded-md text-[10px] font-bold tracking-wider uppercase inline-block">
-              RESOLVED
-            </span>
-          );
-        }
-        if (row.status === "SUBMITTED") {
-          return (
-            <span className="bg-[#eab308]/15 text-[#facc15] border border-[#eab308]/30 px-3 py-1 rounded-md text-[10px] font-bold tracking-wider uppercase inline-block">
-              SUBMITTED
-            </span>
-          );
-        }
-        return (
-          <span className="bg-white/5 text-[#9fb3cf] border border-white/10 px-3 py-1 rounded-md text-[10px] font-bold tracking-wider uppercase inline-block">
-            {row.status}
-          </span>
-        );
-      },
+      render: (_, row) => (
+        <span
+          className={cn(
+            "px-3 py-1 rounded-md text-[10px] font-bold tracking-wider uppercase inline-block border whitespace-nowrap",
+            workOrderStatusBadge(row.status)
+          )}
+        >
+          {workOrderStatusLabel(row.status)}
+        </span>
+      ),
     },
     {
       header: "ACTIONS",
-      accessorKey: "ticketId",
+      accessorKey: "id",
       headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 tracking-wider uppercase py-4 px-4 text-right",
       cellClassName: "py-4 px-4 text-right",
       render: (_, row) => (

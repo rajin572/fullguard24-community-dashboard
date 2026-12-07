@@ -6,8 +6,17 @@ import ReuseableModal from "@/Components/ui/CustomUi/ReuseableModal";
 import ReuseableForm from "@/Components/ui/CustomUi/ReuseForm/ReuseableForm";
 import { FormInput } from "@/Components/ui/CustomUi/ReuseForm/Form";
 import { addVendorSchema, AddVendorFormValues } from "@/schemas/addVendor";
-// import { useCreateContractorVendorMutation } from "@/redux/features/maintenance/maintenanceApi";
-// import { tryCatchWrapper } from "@/utils/tryCatchWrapper";
+import { useAddVendorMutation } from "@/redux/features/maintenance/maintenanceApi";
+import useUserData from "@/hooks/useUserData";
+import tryCatchWrapper from "@/utils/tryCatchWrapper";
+
+const DEFAULT_VALUES: AddVendorFormValues = {
+  companyName: "",
+  serviceCategory: "",
+  contactPerson: "",
+  phone: "",
+  email: "",
+};
 
 interface AddContractorModalProps {
   open: boolean;
@@ -22,53 +31,42 @@ const AddContractorModal: React.FC<AddContractorModalProps> = ({
 }) => {
   const form = useForm<AddVendorFormValues>({
     resolver: zodResolver(addVendorSchema),
-    defaultValues: {
-      companyName: "",
-      serviceCategory: "General Maintenance & Masonry",
-      contactPerson: "",
-      phone: "",
-    },
+    defaultValues: DEFAULT_VALUES,
   });
 
-  // TODO: wire to useCreateContractorVendorMutation once the endpoint exists.
-  /*
-  const [createVendor, { isLoading }] = useCreateContractorVendorMutation();
+  const communityId = useUserData()?.communityId ?? null;
+  const [addVendor, { isLoading }] = useAddVendorMutation();
 
+  const handleOpenChange = (next: boolean) => {
+    if (!next) form.reset(DEFAULT_VALUES);
+    onOpenChange(next);
+  };
+
+  // POST /v1/vendors (form-data)
   const onSubmit = async (values: AddVendorFormValues) => {
+    const formData = new FormData();
+    formData.append("community_id", String(communityId ?? ""));
+    formData.append("company_name", values.companyName);
+    formData.append("service_category", values.serviceCategory);
+    formData.append("contact_person", values.contactPerson);
+    formData.append("phone", values.phone);
+    formData.append("email", values.email);
+
     const res = await tryCatchWrapper(
-      createVendor,
-      {
-        body: {
-          companyName: values.companyName,
-          serviceCategory: values.serviceCategory,
-          contactPerson: values.contactPerson,
-          phone: values.phone,
-        },
-      },
-      {
-        toastLoadingMessage: "Saving vendor...",
-        toastSuccessMessage: "Vendor added successfully",
-      }
+      addVendor,
+      { body: formData },
+      { toastLoadingMessage: "Saving vendor..." }
     );
     if (res?.success) {
-      form.reset();
-      onOpenChange(false);
+      handleOpenChange(false);
       onSuccess?.();
     }
-  };
-  */
-
-  const onSubmit = (_values: AddVendorFormValues) => {
-    // Design phase fallback
-    form.reset();
-    onOpenChange(false);
-    onSuccess?.();
   };
 
   return (
     <ReuseableModal
       open={open}
-      onOpenChange={onOpenChange}
+      onOpenChange={handleOpenChange}
       title=""
       className="bg-[#0c1322] border-white/10 text-white max-w-lg p-6 rounded-2xl"
       showCloseButton={false}
@@ -100,7 +98,7 @@ const AddContractorModal: React.FC<AddContractorModalProps> = ({
             control={form.control}
             name="serviceCategory"
             label={<span className="text-xs font-semibold text-[#9fb3cf]">Service Category</span>}
-            placeholder="General Maintenance & Masonry"
+            placeholder="e.g. General Maintenance & Masonry"
             inputClassName="bg-[#080d19]! border-white/10! text-white! rounded-xl! text-xs! sm:text-sm! py-2.5!"
           />
 
@@ -123,11 +121,20 @@ const AddContractorModal: React.FC<AddContractorModalProps> = ({
             />
           </div>
 
+          <FormInput
+            control={form.control}
+            name="email"
+            type="email"
+            label={<span className="text-xs font-semibold text-[#9fb3cf]">Email</span>}
+            placeholder="e.g. dispatch@company.com"
+            inputClassName="bg-[#080d19]! border-white/10! text-white! rounded-xl! text-xs! sm:text-sm! py-2.5!"
+          />
+
           {/* Footer Actions */}
           <div className="flex items-center justify-end gap-3 pt-3 border-t border-white/5">
             <button
               type="button"
-              onClick={() => onOpenChange(false)}
+              onClick={() => handleOpenChange(false)}
               className="text-xs sm:text-sm text-[#9fb3cf] hover:text-white px-4 py-2 rounded-xl transition-colors cursor-pointer"
             >
               Cancel
@@ -135,9 +142,10 @@ const AddContractorModal: React.FC<AddContractorModalProps> = ({
 
             <button
               type="submit"
-              className="bg-[#a855f7] hover:bg-[#9333ea] text-white px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-colors cursor-pointer shadow-md shadow-purple-950/30"
+              disabled={isLoading || communityId == null}
+              className="bg-[#a855f7] hover:bg-[#9333ea] text-white px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-colors cursor-pointer shadow-md shadow-purple-950/30 disabled:opacity-60 disabled:cursor-not-allowed"
             >
-              Save Vendor
+              {isLoading ? "Saving..." : "Save Vendor"}
             </button>
           </div>
         </ReuseableForm>

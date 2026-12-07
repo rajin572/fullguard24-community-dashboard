@@ -1,127 +1,95 @@
 import {
-  IGetWorkOrderListResponse,
-  IGetWorkOrderDetailResponse,
-  IGetVendorListResponse,
-  ICreateWorkOrderPayload,
-  ICreateVendorPayload,
-  IAssignContractorPayload,
+  IApiResponse,
+  IGetVendorsArgs,
+  IGetWorkOrdersArgs,
+  ILaravelPage,
+  IVendor,
+  IWorkOrder,
+  IWorkOrderDetails,
 } from "@/types";
 import { baseApi } from "../../api/baseApi";
 import { tagTypes } from "../../tagTypes";
 
-export interface IGetWorkOrdersArgs {
-  page?: number;
-  limit?: number;
-  searchTerm?: string;
-  category?: string;
-  status?: string;
-}
-
-export interface IGetVendorsArgs {
-  page?: number;
-  limit?: number;
-  searchTerm?: string;
-  category?: string;
-}
-
+// community_id is added to every GET by baseQuery (API_INTEGRATION_RULES.md).
 const maintenanceApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
-    getWorkOrders: builder.query<IGetWorkOrderListResponse, IGetWorkOrdersArgs | void>({
-      query: (params) => ({
-        url: "/admin/maintenance/work-orders",
-        method: "GET",
-        params: {
-          page: params?.page,
-          limit: params?.limit,
-          searchParams: params?.searchTerm,
-          category: params?.category,
-          status: params?.status,
-        },
-      }),
+    // GET /v1/work-orders?page=&per_page=&search=&category=&status=
+    getWorkOrders: builder.query<IApiResponse<ILaravelPage<IWorkOrder>>, IGetWorkOrdersArgs>({
+      query: (params) => ({ url: "/v1/work-orders", method: "GET", params }),
       providesTags: [tagTypes.maintenance],
     }),
 
-    getWorkOrderById: builder.query<IGetWorkOrderDetailResponse, string>({
-      query: (id) => ({
-        url: `/admin/maintenance/work-orders/${id}`,
-        method: "GET",
-      }),
+    // GET /v1/maintenance-requests/:id
+    getWorkOrderDetails: builder.query<IApiResponse<IWorkOrderDetails>, number>({
+      query: (id) => ({ url: `/v1/maintenance-requests/${id}`, method: "GET" }),
       providesTags: [tagTypes.maintenance],
     }),
 
-    createWorkOrder: builder.mutation<
-      { success: boolean; message: string },
-      { body: ICreateWorkOrderPayload }
-    >({
-      query: ({ body }) => ({
-        url: "/admin/maintenance/work-orders",
+    // POST /v1/work-orders  (form-data)
+    addWorkOrder: builder.mutation({
+      query: (req: { body: FormData }) => ({
+        url: "/v1/work-orders",
         method: "POST",
-        body,
+        body: req.body,
       }),
-      invalidatesTags: [tagTypes.maintenance],
+      invalidatesTags: [tagTypes.maintenance, tagTypes.vendor],
     }),
 
-    updateWorkOrderStatus: builder.mutation<
-      { success: boolean; message: string },
-      { id: string; body: { status: string; notes?: string } }
-    >({
-      query: ({ id, body }) => ({
-        url: `/admin/maintenance/work-orders/${id}/status`,
-        method: "PATCH",
-        body,
-      }),
-      invalidatesTags: [tagTypes.maintenance],
-    }),
-
-    assignContractor: builder.mutation<
-      { success: boolean; message: string },
-      { id: string; body: IAssignContractorPayload }
-    >({
-      query: ({ id, body }) => ({
-        url: `/admin/maintenance/work-orders/${id}/assign`,
-        method: "PATCH",
-        body,
-      }),
-      invalidatesTags: [tagTypes.maintenance],
-    }),
-
-    getContractorVendors: builder.query<IGetVendorListResponse, IGetVendorsArgs | void>({
-      query: (params) => ({
-        url: "/admin/maintenance/vendors",
-        method: "GET",
-        params: {
-          page: params?.page,
-          limit: params?.limit,
-          searchParams: params?.searchTerm,
-          category: params?.category,
-        },
-      }),
-      providesTags: [tagTypes.maintenance],
-    }),
-
-    createContractorVendor: builder.mutation<
-      { success: boolean; message: string },
-      { body: ICreateVendorPayload }
-    >({
-      query: ({ body }) => ({
-        url: "/admin/maintenance/vendors",
+    // POST /v1/work-orders/:id/assign-vendor  (form-data: vendor_id)
+    assignWorkOrderVendor: builder.mutation({
+      query: (req: { params: { id: number }; body: FormData }) => ({
+        url: `/v1/work-orders/${req.params.id}/assign-vendor`,
         method: "POST",
-        body,
+        body: req.body,
       }),
-      invalidatesTags: [tagTypes.maintenance],
+      invalidatesTags: [tagTypes.maintenance, tagTypes.vendor],
+    }),
+
+    // POST /v1/work-orders/:id/resolve
+    resolveWorkOrder: builder.mutation({
+      query: (req: { params: { id: number } }) => ({
+        url: `/v1/work-orders/${req.params.id}/resolve`,
+        method: "POST",
+      }),
+      invalidatesTags: [tagTypes.maintenance, tagTypes.vendor],
+    }),
+
+    // GET /v1/vendors?page=&per_page=&status=&search=
+    getVendors: builder.query<IApiResponse<ILaravelPage<IVendor>>, IGetVendorsArgs>({
+      query: (params) => ({ url: "/v1/vendors", method: "GET", params }),
+      providesTags: [tagTypes.vendor],
+    }),
+
+    // POST /v1/vendors  (form-data)
+    addVendor: builder.mutation({
+      query: (req: { body: FormData }) => ({
+        url: "/v1/vendors",
+        method: "POST",
+        body: req.body,
+      }),
+      invalidatesTags: [tagTypes.vendor],
+    }),
+
+    // PUT /v1/vendors/:id/toggle-status
+    toggleVendorStatus: builder.mutation({
+      query: (req: { params: { id: number } }) => ({
+        url: `/v1/vendors/${req.params.id}/toggle-status`,
+        method: "PUT",
+      }),
+      invalidatesTags: [tagTypes.vendor],
     }),
   }),
 });
 
 export const {
   useGetWorkOrdersQuery,
-  useGetWorkOrderByIdQuery,
-  useCreateWorkOrderMutation,
-  useUpdateWorkOrderStatusMutation,
-  useAssignContractorMutation,
-  useGetContractorVendorsQuery,
-  useCreateContractorVendorMutation,
+  useGetWorkOrderDetailsQuery,
+  useAddWorkOrderMutation,
+  useAssignWorkOrderVendorMutation,
+  useResolveWorkOrderMutation,
+  useGetVendorsQuery,
+  useAddVendorMutation,
+  useToggleVendorStatusMutation,
 } = maintenanceApi;
 
 export default maintenanceApi;
-

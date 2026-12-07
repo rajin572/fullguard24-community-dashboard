@@ -8,15 +8,19 @@ import CreateWorkOrderModal from "@/Components/Dashboard/Maintenance/CreateWorkO
 import WorkOrderDetailSheet from "@/Components/Dashboard/Maintenance/WorkOrderDetailSheet";
 import ContractorVendorsView from "@/Components/Dashboard/Maintenance/ContractorVendorsView";
 import AddContractorModal from "@/Components/Dashboard/Maintenance/AddContractorModal";
+import ReusablePagination from "@/Components/ui/CustomUi/ReusablePagination";
+import { Skeleton } from "@/Components/ui/skeleton";
+import { apiErrorMessage } from "@/Components/Dashboard/Households/residentDisplay";
+import { IVendor, IWorkOrder, WorkOrderStatus } from "@/types";
 import {
-  DUMMY_WORK_ORDERS,
-  DUMMY_CONTRACTOR_VENDORS,
-} from "@/Components/Dashboard/Maintenance/maintenanceDummyData";
-import { IWorkOrderItem } from "@/types";
-// import {
-//   useGetWorkOrdersQuery,
-//   useGetContractorVendorsQuery,
-// } from "@/redux/features/maintenance/maintenanceApi";
+  useGetVendorsQuery,
+  useGetWorkOrdersQuery,
+  useToggleVendorStatusMutation,
+} from "@/redux/features/maintenance/maintenanceApi";
+import useUserData from "@/hooks/useUserData";
+import useDebouncedValue from "@/hooks/useDebouncedValue";
+import { MAX_PAGE_LIMIT } from "@/utils/authSession";
+import tryCatchWrapper from "@/utils/tryCatchWrapper";
 
 interface MaintenancePageProps {
   initialTab?: MaintenanceHeaderTab;
@@ -39,63 +43,127 @@ const MaintenancePage = ({ initialTab }: MaintenancePageProps) => {
     setActiveTab(getTabFromUrl());
   }, [location.pathname, initialTab]);
 
+  const communityId = useUserData()?.communityId ?? null;
+
   // Tab 1 filters & state
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("ALL");
   const [selectedStatus, setSelectedStatus] = useState("ALL");
   const [currentPage, setCurrentPage] = useState(1);
+  const debouncedSearch = useDebouncedValue(searchTerm.trim());
 
   // Modals & Sheets
   const [isCreateWorkOrderOpen, setIsCreateWorkOrderOpen] = useState(false);
   const [isAddVendorOpen, setIsAddVendorOpen] = useState(false);
-  const [selectedWorkOrder, setSelectedWorkOrder] = useState<IWorkOrderItem | null>(null);
+  const [selectedWorkOrder, setSelectedWorkOrder] = useState<IWorkOrder | null>(null);
   const [isDetailSheetOpen, setIsDetailSheetOpen] = useState(false);
 
-  // TODO: wire to useGetWorkOrdersQuery once the endpoint exists.
-  // const { data: workOrdersData, isFetching: isWorkOrdersFetching } = useGetWorkOrdersQuery(
-  //   {
-  //     page: currentPage,
-  //     limit: 10,
-  //     searchTerm: searchTerm.length > 0 ? searchTerm : undefined,
-  //     category: selectedCategory !== "ALL" ? selectedCategory : undefined,
-  //     status: selectedStatus !== "ALL" ? selectedStatus : undefined,
-  //   },
-  //   { refetchOnMountOrArgChange: true }
-  // );
-  // const workOrders = workOrdersData?.data?.data ?? DUMMY_WORK_ORDERS;
-  // const totalWorkOrders = workOrdersData?.data?.meta?.total ?? DUMMY_WORK_ORDERS.length;
+  const {
+    data: workOrdersData,
+    isLoading: isWorkOrdersLoading,
+    isFetching: isWorkOrdersFetching,
+    isError: isWorkOrdersError,
+    error: workOrdersError,
+  } = useGetWorkOrdersQuery(
+    {
+      page: currentPage,
+      per_page: MAX_PAGE_LIMIT,
+      search: debouncedSearch || undefined,
+      category: selectedCategory !== "ALL" ? selectedCategory : undefined,
+      status: selectedStatus !== "ALL" ? (selectedStatus as WorkOrderStatus) : undefined,
+    },
+    { skip: communityId == null, refetchOnMountOrArgChange: true }
+  );
 
-  const workOrders = DUMMY_WORK_ORDERS;
-  const totalWorkOrders = DUMMY_WORK_ORDERS.length;
+  const workOrders = workOrdersData?.data?.data ?? [];
+  const totalWorkOrders = workOrdersData?.data?.total ?? 0;
+  const workOrdersPerPage = workOrdersData?.data?.per_page ?? MAX_PAGE_LIMIT;
 
-  // Filter dummy data locally
-  const filteredWorkOrders = workOrders.filter((item) => {
-    const matchesSearch =
-      searchTerm.length === 0 ||
-      item.ticketId.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      item.issueTitle.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      item.category.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      item.location.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      item.assignedContractor.toLowerCase().includes(searchTerm.toLowerCase());
+  const workOrdersErrorMessage =
+    communityId == null
+      ? "This account isn't linked to a community yet, so work orders can't be loaded."
+      : isWorkOrdersError
+        ? apiErrorMessage(workOrdersError, "Couldn't load work orders.")
+        : null;
 
-    const matchesCategory =
-      selectedCategory === "ALL" || item.category === selectedCategory;
+  const handleSearchChange = (value: string) => {
+    setSearchTerm(value);
+    setCurrentPage(1);
+  };
+  const handleCategoryChange = (value: string) => {
+    setSelectedCategory(value);
+    setCurrentPage(1);
+  };
+  const handleStatusChange = (value: string) => {
+    setSelectedStatus(value);
+    setCurrentPage(1);
+  };
 
-    const matchesStatus =
-      selectedStatus === "ALL" || item.status === selectedStatus;
+  const renderWorkOrders = () => {
+    if (workOrdersErrorMessage) {
+      return (
+        <div className="rounded-2xl border border-red-500/30 bg-red-500/5 p-6 text-center text-sm text-red-300">
+          {workOrdersErrorMessage}
+        </div>
+      );
+    }
+    if (isWorkOrdersLoading) return <Skeleton className="h-[420px] rounded-2xl bg-white/5" />;
+    return (
+      <div className={isWorkOrdersFetching ? "opacity-60 transition-opacity" : "transition-opacity"}>
+        <WorkOrdersTable
+          data={workOrders}
+          currentPage={currentPage}
+          setCurrentPage={setCurrentPage}
+          limit={workOrdersPerPage}
+          total={totalWorkOrders}
+          onSelectWorkOrder={handleOpenDetail}
+        />
+      </div>
+    );
+  };
 
-    return matchesSearch && matchesCategory && matchesStatus;
-  });
+  // Tab 2: vendors. status=all so deactivated vendors stay listed and can be re-activated.
+  const [vendorPage, setVendorPage] = useState(1);
+  const [togglingVendorId, setTogglingVendorId] = useState<number | null>(null);
 
-  // TODO: wire to useGetContractorVendorsQuery once the endpoint exists.
-  // const { data: vendorsData } = useGetContractorVendorsQuery();
-  // const vendors = vendorsData?.data?.data ?? DUMMY_CONTRACTOR_VENDORS;
-  const vendors = DUMMY_CONTRACTOR_VENDORS;
+  const {
+    data: vendorsData,
+    isLoading: isVendorsLoading,
+    isFetching: isVendorsFetching,
+    isError: isVendorsError,
+    error: vendorsError,
+  } = useGetVendorsQuery(
+    { page: vendorPage, per_page: MAX_PAGE_LIMIT, status: "all" },
+    { skip: communityId == null, refetchOnMountOrArgChange: true }
+  );
+  const [toggleVendorStatus] = useToggleVendorStatusMutation();
 
-  const handleOpenDetail = (workOrder: IWorkOrderItem) => {
+  const vendors = vendorsData?.data?.data ?? [];
+  const totalVendors = vendorsData?.data?.total ?? 0;
+  const vendorsPerPage = vendorsData?.data?.per_page ?? MAX_PAGE_LIMIT;
+  const vendorsLastPage = vendorsData?.data?.last_page ?? 1;
+
+  const vendorsErrorMessage =
+    communityId == null
+      ? "This account isn't linked to a community yet, so vendors can't be loaded."
+      : isVendorsError
+        ? apiErrorMessage(vendorsError, "Couldn't load vendors.")
+        : null;
+
+  const handleToggleVendorStatus = async (vendor: IVendor) => {
+    setTogglingVendorId(vendor.id);
+    await tryCatchWrapper(
+      toggleVendorStatus,
+      { params: { id: vendor.id } },
+      { toastLoadingMessage: "Updating vendor status..." }
+    );
+    setTogglingVendorId(null);
+  };
+
+  function handleOpenDetail(workOrder: IWorkOrder) {
     setSelectedWorkOrder(workOrder);
     setIsDetailSheetOpen(true);
-  };
+  }
 
   return (
     <PageWraper>
@@ -104,8 +172,8 @@ const MaintenancePage = ({ initialTab }: MaintenancePageProps) => {
         <MaintenanceHeader
           activeTab={activeTab}
           onTabChange={setActiveTab}
-          workOrdersCount={totalWorkOrders}
-          vendorsCount={vendors.length}
+          workOrdersCount={workOrdersData?.data?.total}
+          vendorsCount={vendorsData?.data?.total}
         />
 
         {/* Tab 1: Work Order Requests */}
@@ -113,31 +181,40 @@ const MaintenancePage = ({ initialTab }: MaintenancePageProps) => {
           <div className="space-y-4">
             <WorkOrderFilters
               searchTerm={searchTerm}
-              onSearchChange={setSearchTerm}
+              onSearchChange={handleSearchChange}
               selectedCategory={selectedCategory}
-              onCategoryChange={setSelectedCategory}
+              onCategoryChange={handleCategoryChange}
               selectedStatus={selectedStatus}
-              onStatusChange={setSelectedStatus}
+              onStatusChange={handleStatusChange}
               onCreateWorkOrder={() => setIsCreateWorkOrderOpen(true)}
             />
 
-            <WorkOrdersTable
-              data={filteredWorkOrders}
-              currentPage={currentPage}
-              setCurrentPage={setCurrentPage}
-              limit={10}
-              total={filteredWorkOrders.length}
-              onSelectWorkOrder={handleOpenDetail}
-            />
+            {renderWorkOrders()}
           </div>
         )}
 
         {/* Tab 2: Contractor Vendors */}
         {activeTab === "vendors" && (
-          <ContractorVendorsView
-            vendors={vendors}
-            onAddVendor={() => setIsAddVendorOpen(true)}
-          />
+          <div className="space-y-4">
+            <ContractorVendorsView
+              vendors={vendors}
+              isLoading={isVendorsLoading}
+              isFetching={isVendorsFetching}
+              errorMessage={vendorsErrorMessage}
+              togglingId={togglingVendorId}
+              onAddVendor={() => setIsAddVendorOpen(true)}
+              onToggleStatus={handleToggleVendorStatus}
+            />
+
+            {vendorsLastPage > 1 && (
+              <ReusablePagination
+                currentPage={vendorPage}
+                setCurrentPage={setVendorPage}
+                limit={vendorsPerPage}
+                total={totalVendors}
+              />
+            )}
+          </div>
         )}
       </div>
 
@@ -145,6 +222,7 @@ const MaintenancePage = ({ initialTab }: MaintenancePageProps) => {
       <CreateWorkOrderModal
         open={isCreateWorkOrderOpen}
         onOpenChange={setIsCreateWorkOrderOpen}
+        onSuccess={() => setCurrentPage(1)}
       />
 
       {/* Work Order Detail Slide-over Sheet */}
@@ -152,16 +230,13 @@ const MaintenancePage = ({ initialTab }: MaintenancePageProps) => {
         open={isDetailSheetOpen}
         onOpenChange={setIsDetailSheetOpen}
         workOrder={selectedWorkOrder}
-        onAssignClick={() => {
-          setIsDetailSheetOpen(false);
-          setActiveTab("vendors");
-        }}
       />
 
       {/* Add Contractor Vendor Modal */}
       <AddContractorModal
         open={isAddVendorOpen}
         onOpenChange={setIsAddVendorOpen}
+        onSuccess={() => setVendorPage(1)}
       />
     </PageWraper>
   );
