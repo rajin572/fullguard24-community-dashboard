@@ -44,6 +44,8 @@ interface FormSearchSelectProps<T extends FieldValues> {
   triggerClassName?: string;
   /** Called with the picked option (after the field value is set). */
   onSelectOption?: (option: ISearchSelectOption) => void;
+  /** Label for a value set from outside the picker, e.g. a preselected record. */
+  valueLabel?: string;
 }
 
 /**
@@ -60,12 +62,13 @@ const FormSearchSelect = <T extends FieldValues>({
   itemsLabel,
   triggerClassName,
   onSelectOption,
+  valueLabel,
 }: FormSearchSelectProps<T>) => {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
-  // Label of the picked option, kept so it still shows when another page or search hides it.
-  const [selectedLabel, setSelectedLabel] = useState("");
+  // The picked option, kept so its label still shows when another page or search hides it.
+  const [picked, setPicked] = useState<{ value: string; label: string } | null>(null);
   const debouncedSearch = useDebouncedValue(search.trim());
   const listRef = useWheelScroll();
 
@@ -91,7 +94,7 @@ const FormSearchSelect = <T extends FieldValues>({
           type="button"
           onClick={() => {
             onChange(option.value);
-            setSelectedLabel(option.label);
+            setPicked({ value: option.value, label: option.label });
             setOpen(false);
             onSelectOption?.(option);
           }}
@@ -137,7 +140,9 @@ const FormSearchSelect = <T extends FieldValues>({
               )}
             >
               <span className={cn("truncate", !value && "text-[#9fb3cf]/60")}>
-                {value ? selectedLabel || `#${value}` : placeholder}
+                {value
+                  ? (picked?.value === String(value) ? picked.label : valueLabel) || `#${value}`
+                  : placeholder}
               </span>
               <ChevronDown className="size-4 shrink-0 opacity-70" />
             </button>

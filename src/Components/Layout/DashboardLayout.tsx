@@ -3,10 +3,11 @@ import { SidebarProvider } from "../ui/sidebar";
 import { AppSidebar } from "../Shared/app-sidebar";
 import Container from "../ui/CustomUi/Container";
 import Topbar from "./Topbar";
-import useCommunitySync from "@/hooks/useCommunitySync";
+import useSessionSync from "@/hooks/useSessionSync";
+import PermissionGate from "@/Components/Shared/PermissionGate";
 
 export default function DashboardLayout() {
-  useCommunitySync();
+  useSessionSync();
 
   return (
     <SidebarProvider>
@@ -17,7 +18,9 @@ export default function DashboardLayout() {
         </div>
         <div className="">
           <Container>
-            <Outlet />
+            <PermissionGate>
+              <Outlet />
+            </PermissionGate>
           </Container>
         </div>
       </main>

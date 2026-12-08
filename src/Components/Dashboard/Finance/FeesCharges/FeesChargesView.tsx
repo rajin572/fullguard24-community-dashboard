@@ -3,9 +3,11 @@ import { Button } from "@/Components/ui/button";
 import AdjustFeeScheduleModal from "./AdjustFeeScheduleModal";
 import { DUMMY_FEE_SCHEDULE } from "../financeDummyData";
 import { IFeeSchedule } from "@/types";
+import { useCanManage } from "@/hooks/usePermissions";
 // import { useGetFeeScheduleQuery } from "@/redux/features/finance/financeApi";
 
 const FeesChargesView: React.FC = () => {
+  const canManage = useCanManage();
   const [isAdjustOpen, setIsAdjustOpen] = useState(false);
   const [feeSchedule, setFeeSchedule] = useState<IFeeSchedule>(DUMMY_FEE_SCHEDULE);
 
@@ -29,13 +31,15 @@ const FeesChargesView: React.FC = () => {
           </p>
         </div>
 
-        <Button
-          type="button"
-          onClick={() => setIsAdjustOpen(true)}
-          className="bg-orange-500 hover:bg-orange-600 text-white font-medium text-xs h-10 px-5 rounded-xl cursor-pointer shadow-sm shrink-0 transition-all"
-        >
-          Adjust Fee Schedule
-        </Button>
+        {canManage && (
+          <Button
+            type="button"
+            onClick={() => setIsAdjustOpen(true)}
+            className="bg-orange-500 hover:bg-orange-600 text-white font-medium text-xs h-10 px-5 rounded-xl cursor-pointer shadow-sm shrink-0 transition-all"
+          >
+            Adjust Fee Schedule
+          </Button>
+        )}
       </div>
 
       {/* 2 Main Card Panels Grid */}

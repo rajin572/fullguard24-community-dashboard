@@ -4,6 +4,7 @@ import { formatMeetingDay, formatMeetingTimeRange } from "@/utils/governanceDate
 import { MeetingClassificationTag } from "./MeetingBadges";
 import MeetingLogistics from "./MeetingLogistics";
 import { meetingEnd, meetingStart } from "./meetingConstants";
+import { useCanManage } from "@/hooks/usePermissions";
 
 const AGENDA_PREVIEW_COUNT = 3;
 
@@ -18,6 +19,7 @@ interface MeetingCardProps {
 }
 
 const MeetingCard: React.FC<MeetingCardProps> = ({ meeting, onViewDetails, onEdit, onDelete }) => {
+  const canManage = useCanManage();
   const start = meetingStart(meeting);
 
   return (
@@ -25,22 +27,26 @@ const MeetingCard: React.FC<MeetingCardProps> = ({ meeting, onViewDetails, onEdi
       <header className="flex items-center justify-between gap-3">
         <MeetingClassificationTag classification={meeting.meeting_classification} />
         <div className="-mr-1.5 flex items-center">
-          <button
-            type="button"
-            aria-label="Edit meeting"
-            onClick={() => onEdit(meeting)}
-            className={`${iconButtonClassName} hover:text-white`}
-          >
-            <Pencil className="size-3.5" />
-          </button>
-          <button
-            type="button"
-            aria-label="Delete meeting"
-            onClick={() => onDelete(meeting)}
-            className={`${iconButtonClassName} hover:text-red-400`}
-          >
-            <Trash2 className="size-3.5" />
-          </button>
+          {canManage && (
+            <button
+              type="button"
+              aria-label="Edit meeting"
+              onClick={() => onEdit(meeting)}
+              className={`${iconButtonClassName} hover:text-white`}
+            >
+              <Pencil className="size-3.5" />
+            </button>
+          )}
+          {canManage && (
+            <button
+              type="button"
+              aria-label="Delete meeting"
+              onClick={() => onDelete(meeting)}
+              className={`${iconButtonClassName} hover:text-red-400`}
+            >
+              <Trash2 className="size-3.5" />
+            </button>
+          )}
         </div>
       </header>
 

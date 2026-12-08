@@ -3,17 +3,13 @@ import PageWraper from "@/Components/ui/CustomUi/PageWraper";
 import SettingsHeader from "@/Components/Dashboard/Settings/SettingsHeader";
 import CommunitySettingsView from "@/Components/Dashboard/Settings/CommunitySettings/CommunitySettingsView";
 import UsersRolesView from "@/Components/Dashboard/Settings/UsersRoles/UsersRolesView";
-import PermissionMatrixView from "@/Components/Dashboard/Settings/PermissionMatrix/PermissionMatrixView";
-import AuditLogView from "@/Components/Dashboard/Settings/AuditLog/AuditLogView";
+import RolesPermissionsView from "@/Components/Dashboard/Settings/RolesPermissions/RolesPermissionsView";
 import {
   SETTINGS_TAB_PATHS,
   SettingsTabKey,
 } from "@/Components/Dashboard/Settings/settingsConstants";
-import {
-  DUMMY_AUDIT_LOGS,
-  DUMMY_SETTINGS_USERS,
-} from "@/Components/Dashboard/Settings/settingsDummyData";
-// import { useGetSettingsSummaryQuery } from "@/redux/features/settings/settingsApi";
+import usePermissions from "@/hooks/usePermissions";
+import { useGetRolesQuery } from "@/redux/features/settings/settingsApi";
 
 interface SettingsPageProps {
   initialTab?: SettingsTabKey;
@@ -32,26 +28,23 @@ const resolveActiveTab = (
 const SettingsPage: React.FC<SettingsPageProps> = ({ initialTab = "community" }) => {
   const { pathname } = useLocation();
   const activeTab = resolveActiveTab(pathname, initialTab);
+  const { canPage } = usePermissions();
 
-  // TODO: wire to useGetSettingsSummaryQuery once the endpoint exists.
-  // const { data: summaryData } = useGetSettingsSummaryQuery();
-  // const usersCount = summaryData?.data?.usersCount ?? 0;
-  // const auditLogsCount = summaryData?.data?.auditLogsCount ?? 0;
-  const usersCount = DUMMY_SETTINGS_USERS.length;
-  const auditLogsCount = DUMMY_AUDIT_LOGS.length;
+  const { data: rolesData } = useGetRolesQuery(undefined, {
+    skip: !canPage("settings.roles"),
+  });
 
   return (
     <PageWraper>
       <div className="space-y-5">
         <SettingsHeader
           activeTab={activeTab}
-          counts={{ users: usersCount, audit: auditLogsCount }}
+          counts={{ permissions: rolesData?.data?.length }}
         />
 
         {activeTab === "community" && <CommunitySettingsView />}
         {activeTab === "users" && <UsersRolesView />}
-        {activeTab === "permissions" && <PermissionMatrixView />}
-        {activeTab === "audit" && <AuditLogView />}
+        {activeTab === "permissions" && <RolesPermissionsView />}
       </div>
     </PageWraper>
   );

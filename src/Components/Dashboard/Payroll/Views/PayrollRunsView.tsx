@@ -14,6 +14,7 @@ import {
   PAYROLL_PRIMARY_BUTTON_CLASS,
   PAYROLL_SECONDARY_BUTTON_CLASS,
 } from "../shared/payrollStyles";
+import { useCanManage } from "@/hooks/usePermissions";
 // import { useGetPayrollRunsQuery } from "@/redux/features/payroll/payrollApi";
 
 /** Summary of the payroll run on screen. The API's IPayrollRunItem maps onto these fields. */
@@ -56,6 +57,7 @@ interface PayrollRunsViewProps {
 }
 
 const PayrollRunsView: React.FC<PayrollRunsViewProps> = () => {
+  const canManage = useCanManage();
   const [isReviewOpen, setIsReviewOpen] = useState(false);
   const [selectedPayslip, setSelectedPayslip] = useState<IPayslipItem | null>(null);
   const [isPayslipOpen, setIsPayslipOpen] = useState(false);
@@ -255,13 +257,15 @@ const PayrollRunsView: React.FC<PayrollRunsViewProps> = () => {
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setIsReviewOpen(true)}
-            className={cn(PAYROLL_PRIMARY_BUTTON_CLASS, "mb-[10px] h-[28px] shrink-0 self-start bg-[#00ac7d] px-[13px] text-[12px] sm:self-auto")}
-          >
-            Review &amp; Approve Payroll
-          </button>
+          {canManage && (
+            <button
+              type="button"
+              onClick={() => setIsReviewOpen(true)}
+              className={cn(PAYROLL_PRIMARY_BUTTON_CLASS, "mb-[10px] h-[28px] shrink-0 self-start bg-[#00ac7d] px-[13px] text-[12px] sm:self-auto")}
+            >
+              Review &amp; Approve Payroll
+            </button>
+          )}
         </div>
 
         <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">

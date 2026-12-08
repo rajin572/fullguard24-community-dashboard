@@ -9,9 +9,11 @@ import PayrollSectionHeader from "../shared/PayrollSectionHeader";
 import PayrollTableCard from "../shared/PayrollTableCard";
 import PayrollTag, { statusTagVariant } from "../shared/PayrollTag";
 import { PAYROLL_DARK_BUTTON_CLASS, PAYROLL_PRIMARY_BUTTON_CLASS } from "../shared/payrollStyles";
+import { useCanManage } from "@/hooks/usePermissions";
 // import { useGetHrDocumentsQuery } from "@/redux/features/payroll/payrollApi";
 
 const HrDocumentsView: React.FC = () => {
+  const canManage = useCanManage();
   const [isUploadOpen, setIsUploadOpen] = useState(false);
 
   // TODO: replace DUMMY_HR_DOCUMENTS once the HR documents endpoint is live.
@@ -114,14 +116,16 @@ const HrDocumentsView: React.FC = () => {
         title="Community Staff HR & Statutory Document Archive"
         subtitle="Contracts, National ID/TRN/NIS copies, medical certificates, and police records"
         action={
-          <button
-            type="button"
-            onClick={() => setIsUploadOpen(true)}
-            className={cn(PAYROLL_PRIMARY_BUTTON_CLASS, "h-[29px] gap-[9px] bg-[#00aa7c] px-[16px] text-[12px]")}
-          >
-            <Plus className="size-4 stroke-[2.5]" />
-            Upload Document
-          </button>
+          canManage && (
+            <button
+              type="button"
+              onClick={() => setIsUploadOpen(true)}
+              className={cn(PAYROLL_PRIMARY_BUTTON_CLASS, "h-[29px] gap-[9px] bg-[#00aa7c] px-[16px] text-[12px]")}
+            >
+              <Plus className="size-4 stroke-[2.5]" />
+              Upload Document
+            </button>
+          )
         }
       />
 

@@ -1,112 +1,89 @@
 import React from "react";
 import ReusableTable, { Column } from "@/Components/ui/CustomUi/ReuseableTable";
-import { IIncidentItem } from "@/types";
+import { IIncident } from "@/types";
+import IncidentStatusBadge from "./IncidentStatusBadge";
+import { formatReportedTime, incidentCode, lotLabel, personName } from "./securityConstants";
 
 interface IncidentsTableProps {
-  data: IIncidentItem[];
-  currentPage?: number;
-  setCurrentPage?: (page: number) => void;
-  limit?: number;
-  total?: number;
-  onSelectIncident: (item: IIncidentItem) => void;
+  data: IIncident[];
+  currentPage: number;
+  setCurrentPage: (page: number) => void;
+  limit: number;
+  total: number;
+  onSelectIncident: (item: IIncident) => void;
 }
+
+const HEADER_CLASS = "text-[11px] font-semibold text-[#9fb3cf]/70 tracking-wider uppercase py-4 px-4";
 
 const IncidentsTable: React.FC<IncidentsTableProps> = ({
   data,
-  currentPage = 1,
-  setCurrentPage = () => {},
-  limit = 10,
-  total = data.length,
+  currentPage,
+  setCurrentPage,
+  limit,
+  total,
   onSelectIncident,
 }) => {
-  const columns: Column<IIncidentItem>[] = [
+  const columns: Column<IIncident>[] = [
     {
       header: "INCIDENT ID",
-      accessorKey: "incidentId",
-      headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 tracking-wider uppercase py-4 px-4.5",
+      accessorKey: "id",
+      headerClassName: `${HEADER_CLASS} px-4.5`,
       cellClassName: "py-4 px-4.5",
       render: (_, row) => (
-        <span className="font-mono text-xs sm:text-sm text-slate-300 font-medium">
-          {row.incidentId}
-        </span>
+        <span className="font-mono text-xs sm:text-sm text-slate-300 font-medium">{incidentCode(row.id)}</span>
       ),
     },
     {
       header: "CATEGORY",
-      accessorKey: "category",
-      headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 tracking-wider uppercase py-4 px-4",
+      accessorKey: "classification",
+      headerClassName: HEADER_CLASS,
       cellClassName: "py-4 px-4",
       render: (_, row) => (
         <div className="flex flex-col max-w-xs sm:max-w-md">
-          <span className="text-sm font-semibold text-white tracking-tight">
-            {row.category}
-          </span>
-          <span className="text-xs text-[#9fb3cf] mt-0.5 line-clamp-1">
-            {row.summary}
-          </span>
+          <span className="text-sm font-semibold text-white tracking-tight">{row.classification}</span>
+          {row.details && <span className="text-xs text-[#9fb3cf] mt-0.5 line-clamp-1">{row.details}</span>}
         </div>
       ),
     },
     {
-      header: "LOCATION / PHASE",
-      accessorKey: "location",
-      headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 tracking-wider uppercase py-4 px-4",
+      header: "LOCATION",
+      accessorKey: "location_details",
+      headerClassName: HEADER_CLASS,
+      cellClassName: "py-4 px-4",
+      render: (_, row) => <span className="text-xs sm:text-sm text-slate-200">{row.location_details || "—"}</span>,
+    },
+    {
+      header: "REPORTED BY",
+      accessorKey: "user",
+      headerClassName: HEADER_CLASS,
       cellClassName: "py-4 px-4",
       render: (_, row) => (
-        <span className="text-xs sm:text-sm text-slate-200">
-          {row.location}
-        </span>
+        <div className="flex flex-col">
+          <span className="text-xs sm:text-sm text-white">{personName(row.user) ?? "—"}</span>
+          {lotLabel(row.resident?.lot_number) && (
+            <span className="text-xs text-[#60a5fa] mt-0.5">{lotLabel(row.resident?.lot_number)}</span>
+          )}
+        </div>
       ),
     },
     {
       header: "REPORTED",
-      accessorKey: "reportedTime",
-      headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 tracking-wider uppercase py-4 px-4",
+      accessorKey: "created_at",
+      headerClassName: HEADER_CLASS,
       cellClassName: "py-4 px-4",
-      render: (_, row) => (
-        <span className="text-xs text-[#9fb3cf]">
-          {row.reportedTime}
-        </span>
-      ),
+      render: (_, row) => <span className="text-xs text-[#9fb3cf]">{formatReportedTime(row.created_at)}</span>,
     },
     {
       header: "STATUS",
       accessorKey: "status",
-      headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 tracking-wider uppercase py-4 px-4",
+      headerClassName: HEADER_CLASS,
       cellClassName: "py-4 px-4",
-      render: (_, row) => {
-        if (row.status === "INVESTIGATING") {
-          return (
-            <span className="bg-[#eab308]/15 text-[#facc15] border border-[#eab308]/30 px-3 py-1 rounded-md text-[10px] font-bold tracking-wider uppercase inline-block">
-              INVESTIGATING
-            </span>
-          );
-        }
-        if (row.status === "PATROL DISPATCHED") {
-          return (
-            <span className="bg-[#2061ef]/15 text-[#60a5fa] border border-[#2061ef]/30 px-3 py-1 rounded-md text-[10px] font-bold tracking-wider uppercase inline-block">
-              PATROL DISPATCHED
-            </span>
-          );
-        }
-        if (row.status === "RESOLVED") {
-          return (
-            <span className="bg-[#11c186]/15 text-[#11c186] border border-[#11c186]/30 px-3 py-1 rounded-md text-[10px] font-bold tracking-wider uppercase inline-block">
-              RESOLVED
-            </span>
-          );
-        }
-        return (
-          <span className="bg-white/5 text-[#9fb3cf] border border-white/10 px-3 py-1 rounded-md text-[10px] font-bold tracking-wider uppercase inline-block">
-            {row.status}
-          </span>
-        );
-      },
+      render: (_, row) => <IncidentStatusBadge status={row.status} />,
     },
     {
       header: "ACTION",
-      accessorKey: "incidentId",
-      headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 tracking-wider uppercase py-4 px-4 text-right",
+      accessorKey: "id",
+      headerClassName: `${HEADER_CLASS} text-right`,
       cellClassName: "py-4 px-4 text-right",
       render: (_, row) => (
         <button
@@ -141,4 +118,3 @@ const IncidentsTable: React.FC<IncidentsTableProps> = ({
 };
 
 export default IncidentsTable;
-

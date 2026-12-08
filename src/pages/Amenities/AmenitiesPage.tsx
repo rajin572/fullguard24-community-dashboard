@@ -1,240 +1,162 @@
-import { useState, useEffect } from "react";
-import { useLocation } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import PageWraper from "@/Components/ui/CustomUi/PageWraper";
-import AmenitiesHeader, {
-  AmenitiesHeaderTab,
-} from "@/Components/Dashboard/Amenities/AmenitiesHeader";
+import ConfirmModal from "@/Components/ui/CustomUi/Modal/ConfirmModal";
+import AmenitiesHeader, { AmenitiesHeaderTab } from "@/Components/Dashboard/Amenities/AmenitiesHeader";
 import AmenitiesStatCards from "@/Components/Dashboard/Amenities/AmenitiesStatCards";
 import AmenitiesDirectoryView from "@/Components/Dashboard/Amenities/AmenitiesDirectoryView";
 import BookingsReservationsView from "@/Components/Dashboard/Amenities/BookingsReservationsView";
 import ScheduleCalendarView from "@/Components/Dashboard/Amenities/ScheduleCalendarView";
-import CreateAmenityModal from "@/Components/Dashboard/Amenities/CreateAmenityModal";
+import AmenityFormModal from "@/Components/Dashboard/Amenities/AmenityFormModal";
 import AmenityDetailModal from "@/Components/Dashboard/Amenities/AmenityDetailModal";
 import ReservationDetailModal from "@/Components/Dashboard/Amenities/ReservationDetailModal";
-import BlockTimeSlotModal from "@/Components/Dashboard/Amenities/BlockTimeSlotModal";
-import {
-  DUMMY_AMENITIES,
-  DUMMY_RESERVATIONS,
-} from "@/Components/Dashboard/Amenities/amenityDummyData";
-import { IAmenityItem, IAmenityReservationItem } from "@/types";
-// import {
-//   useGetAmenitiesQuery,
-//   useGetReservationsQuery,
-//   useDeleteAmenityMutation,
-// } from "@/redux/features/amenity/amenityApi";
-// import { tryCatchWrapper } from "@/utils/tryCatchWrapper";
+import BlockTimeSlotModal, { IBlockSlotTarget } from "@/Components/Dashboard/Amenities/BlockTimeSlotModal";
+import BlockedDatesModal from "@/Components/Dashboard/Amenities/BlockedDatesModal";
+import { IPickedAmenity } from "@/Components/Dashboard/Amenities/AmenityPicker";
+import { IAmenity, IAmenityBooking } from "@/types";
+import { useToggleAmenityStatusMutation } from "@/redux/features/amenity/amenityApi";
+import tryCatchWrapper from "@/utils/tryCatchWrapper";
 
 interface AmenitiesPageProps {
   initialTab?: AmenitiesHeaderTab;
 }
 
+const tabFromPath = (path: string): AmenitiesHeaderTab => {
+  if (path.includes("/bookings")) return "bookings";
+  if (path.includes("/schedule")) return "schedule";
+  return "directory";
+};
+
+const toPicked = (amenity: IAmenity): IPickedAmenity => ({ id: amenity.id, name: amenity.amenity_name });
+
 const AmenitiesPage = ({ initialTab }: AmenitiesPageProps) => {
   const location = useLocation();
-
-  const getTabFromUrl = (): AmenitiesHeaderTab => {
-    if (initialTab) return initialTab;
-    const path = location.pathname;
-    if (path.includes("/bookings")) return "bookings";
-    if (path.includes("/schedule")) return "schedule";
-    return "directory";
-  };
-
-  const [activeTab, setActiveTab] = useState<AmenitiesHeaderTab>(getTabFromUrl());
+  const navigate = useNavigate();
+  const [activeTab, setActiveTab] = useState<AmenitiesHeaderTab>(initialTab ?? tabFromPath(location.pathname));
 
   useEffect(() => {
-    setActiveTab(getTabFromUrl());
+    setActiveTab(initialTab ?? tabFromPath(location.pathname));
   }, [location.pathname, initialTab]);
 
-  // Tab 1 (Directory) state
-  const [amenitySearch, setAmenitySearch] = useState("");
-  const [selectedAmenityCategory, setSelectedAmenityCategory] = useState("ALL");
-  const [selectedAmenityStatus, setSelectedAmenityStatus] = useState("ALL");
-
-  // Tab 2 (Bookings) state
-  const [bookingSearch, setBookingSearch] = useState("");
-  const [selectedBookingStatus, setSelectedBookingStatus] = useState("ALL");
-  const [selectedBookingDate, setSelectedBookingDate] = useState("");
-  const [bookingPage, setBookingPage] = useState(1);
-
-  // Modals state
-  const [isCreateAmenityOpen, setIsCreateAmenityOpen] = useState(false);
-  const [selectedAmenity, setSelectedAmenity] = useState<IAmenityItem | null>(null);
-  const [isAmenityDetailOpen, setIsAmenityDetailOpen] = useState(false);
-  const [selectedReservation, setSelectedReservation] = useState<IAmenityReservationItem | null>(null);
-  const [isReservationDetailOpen, setIsReservationDetailOpen] = useState(false);
-  const [isBlockSlotOpen, setIsBlockSlotOpen] = useState(false);
-
-  // TODO: wire to useGetAmenitiesQuery once the endpoint exists.
-  // const { data: amenitiesData } = useGetAmenitiesQuery(
-  //   {
-  //     searchTerm: amenitySearch.length > 0 ? amenitySearch : undefined,
-  //     category: selectedAmenityCategory !== "ALL" ? selectedAmenityCategory : undefined,
-  //     status: selectedAmenityStatus !== "ALL" ? selectedAmenityStatus : undefined,
-  //   },
-  //   { refetchOnMountOrArgChange: true }
-  // );
-  // const amenities = amenitiesData?.data?.data ?? DUMMY_AMENITIES;
-
-  const amenities = DUMMY_AMENITIES;
-
-  // Filter amenities locally
-  const filteredAmenities = amenities.filter((item) => {
-    const matchesSearch =
-      amenitySearch.length === 0 ||
-      item.name.toLowerCase().includes(amenitySearch.toLowerCase()) ||
-      item.tagline.toLowerCase().includes(amenitySearch.toLowerCase()) ||
-      item.location.toLowerCase().includes(amenitySearch.toLowerCase()) ||
-      item.category.toLowerCase().includes(amenitySearch.toLowerCase());
-
-    const matchesCategory =
-      selectedAmenityCategory === "ALL" || item.category === selectedAmenityCategory;
-
-    const matchesStatus =
-      selectedAmenityStatus === "ALL" || item.status === selectedAmenityStatus;
-
-    return matchesSearch && matchesCategory && matchesStatus;
+  const [formState, setFormState] = useState<{ open: boolean; amenityId: number | null }>({ open: false, amenityId: null });
+  const [detailState, setDetailState] = useState<{ open: boolean; amenityId: number | null }>({ open: false, amenityId: null });
+  const [bookingState, setBookingState] = useState<{ open: boolean; booking: IAmenityBooking | null }>({
+    open: false,
+    booking: null,
   });
+  const [blockTarget, setBlockTarget] = useState<IBlockSlotTarget | null>(null);
+  const [isBlockOpen, setIsBlockOpen] = useState(false);
+  const [blockedAmenity, setBlockedAmenity] = useState<IPickedAmenity | null>(null);
+  const [isBlockedOpen, setIsBlockedOpen] = useState(false);
+  const [scheduleAmenity, setScheduleAmenity] = useState<IPickedAmenity | null>(null);
+  const [togglingAmenity, setTogglingAmenity] = useState<IAmenity | null>(null);
 
-  // TODO: wire to useGetReservationsQuery once the endpoint exists.
-  // const { data: reservationsData } = useGetReservationsQuery(
-  //   {
-  //     page: bookingPage,
-  //     limit: 10,
-  //     searchTerm: bookingSearch.length > 0 ? bookingSearch : undefined,
-  //     status: selectedBookingStatus !== "ALL" ? selectedBookingStatus : undefined,
-  //     date: selectedBookingDate || undefined,
-  //   },
-  //   { refetchOnMountOrArgChange: true }
-  // );
-  // const reservations = reservationsData?.data?.data ?? DUMMY_RESERVATIONS;
+  const [toggleAmenityStatus, { isLoading: isToggling }] = useToggleAmenityStatusMutation();
 
-  const reservations = DUMMY_RESERVATIONS;
-
-  // Filter reservations locally
-  const filteredReservations = reservations.filter((item) => {
-    const matchesSearch =
-      bookingSearch.length === 0 ||
-      item.residentName.toLowerCase().includes(bookingSearch.toLowerCase()) ||
-      item.lotNumber.toLowerCase().includes(bookingSearch.toLowerCase()) ||
-      item.reservationCode.toLowerCase().includes(bookingSearch.toLowerCase()) ||
-      item.amenityName.toLowerCase().includes(bookingSearch.toLowerCase());
-
-    const matchesStatus =
-      selectedBookingStatus === "ALL" || item.status === selectedBookingStatus;
-
-    const matchesDate =
-      !selectedBookingDate || item.scheduledDate === selectedBookingDate;
-
-    return matchesSearch && matchesStatus && matchesDate;
-  });
-
-  // Action handlers
-  const handleViewAmenity = (amenity: IAmenityItem) => {
-    setSelectedAmenity(amenity);
-    setIsAmenityDetailOpen(true);
+  const openForm = (amenityId: number | null) => setFormState({ open: true, amenityId });
+  const openDetails = (amenity: IAmenity) => setDetailState({ open: true, amenityId: amenity.id });
+  const openBooking = (booking: IAmenityBooking) => setBookingState({ open: true, booking });
+  const openBlock = (target: IBlockSlotTarget) => {
+    setBlockTarget(target);
+    setIsBlockOpen(true);
+  };
+  const openBlockedDates = (amenity: IPickedAmenity) => {
+    setBlockedAmenity(amenity);
+    setIsBlockedOpen(true);
+  };
+  const openSchedule = (amenity: IAmenity) => {
+    setScheduleAmenity(toPicked(amenity));
+    navigate("/admin/amenities/schedule");
   };
 
-  const handleEditAmenity = (amenity: IAmenityItem) => {
-    setSelectedAmenity(amenity);
-    setIsCreateAmenityOpen(true);
+  // PUT /v1/amenities/:id/status
+  const handleToggleStatus = async (amenity: IAmenity) => {
+    const res = await tryCatchWrapper(
+      toggleAmenityStatus,
+      { params: { id: amenity.id } },
+      { toastLoadingMessage: amenity.status === "active" ? "Deactivating amenity..." : "Activating amenity..." }
+    );
+    if (res?.success) setTogglingAmenity(null);
   };
 
-  const handleDeactivateAmenity = (_amenity: IAmenityItem) => {
-    // TODO: wire to useDeleteAmenityMutation once the endpoint exists.
-  };
-
-  const handleReviewReservation = (reservation: IAmenityReservationItem) => {
-    setSelectedReservation(reservation);
-    setIsReservationDetailOpen(true);
-  };
+  const isDeactivating = togglingAmenity?.status === "active";
 
   return (
     <PageWraper>
       <div className="space-y-6">
-        {/* Module Header with Sub-tabs */}
-        <AmenitiesHeader
-          activeTab={activeTab}
-          onTabChange={setActiveTab}
-        />
+        <AmenitiesHeader activeTab={activeTab} onTabChange={setActiveTab} />
+        <AmenitiesStatCards />
 
-        {/* Stat Cards */}
-        <AmenitiesStatCards
-          totalAmenities={7}
-          activeCount={7}
-          upcomingConfirmed={4}
-        />
-
-        {/* Tab 1: Amenities Directory */}
         {activeTab === "directory" && (
           <AmenitiesDirectoryView
-            amenities={filteredAmenities}
-            searchTerm={amenitySearch}
-            setSearchTerm={setAmenitySearch}
-            selectedCategory={selectedAmenityCategory}
-            setSelectedCategory={setSelectedAmenityCategory}
-            selectedStatus={selectedAmenityStatus}
-            setSelectedStatus={setSelectedAmenityStatus}
-            onOpenCreate={() => setIsCreateAmenityOpen(true)}
-            onViewDetails={handleViewAmenity}
-            onEdit={handleEditAmenity}
-            onDeactivate={handleDeactivateAmenity}
+            onOpenCreate={() => openForm(null)}
+            onViewDetails={openDetails}
+            onEdit={(amenity) => openForm(amenity.id)}
+            onToggleStatus={setTogglingAmenity}
           />
         )}
 
-        {/* Tab 2: Bookings & Reservations */}
-        {activeTab === "bookings" && (
-          <BookingsReservationsView
-            reservations={filteredReservations}
-            searchTerm={bookingSearch}
-            setSearchTerm={setBookingSearch}
-            selectedStatus={selectedBookingStatus}
-            setSelectedStatus={setSelectedBookingStatus}
-            selectedDate={selectedBookingDate}
-            setSelectedDate={setSelectedBookingDate}
-            currentPage={bookingPage}
-            setCurrentPage={setBookingPage}
-            onReview={handleReviewReservation}
-          />
-        )}
+        {activeTab === "bookings" && <BookingsReservationsView onReview={openBooking} />}
 
-        {/* Tab 3: Schedule / Calendar */}
         {activeTab === "schedule" && (
           <ScheduleCalendarView
-            onOpenBlockSlotModal={() => setIsBlockSlotOpen(true)}
-            onSelectEvent={(evt) => {
-              const matched = reservations.find(
-                (r) => r.residentName.includes(evt.title.split(" (")[0])
-              );
-              if (matched) {
-                handleReviewReservation(matched);
-              }
-            }}
+            amenity={scheduleAmenity}
+            onAmenityChange={setScheduleAmenity}
+            onSelectBooking={openBooking}
           />
         )}
 
-        {/* Modals */}
-        <CreateAmenityModal
-          open={isCreateAmenityOpen}
-          onOpenChange={setIsCreateAmenityOpen}
+        <AmenityFormModal
+          open={formState.open}
+          onOpenChange={(open) => setFormState((current) => ({ ...current, open }))}
+          amenityId={formState.amenityId}
         />
 
         <AmenityDetailModal
-          open={isAmenityDetailOpen}
-          onOpenChange={setIsAmenityDetailOpen}
-          amenity={selectedAmenity}
-          onEdit={handleEditAmenity}
-          onDeactivate={handleDeactivateAmenity}
+          open={detailState.open}
+          onOpenChange={(open) => setDetailState((current) => ({ ...current, open }))}
+          amenityId={detailState.amenityId}
+          onEdit={(amenity) => openForm(amenity.id)}
+          onToggleStatus={setTogglingAmenity}
+          onViewSchedule={openSchedule}
+          onViewBlockedDates={(amenity) => openBlockedDates(toPicked(amenity))}
+          onBlockSlot={(amenity) => openBlock({ amenityId: amenity.id, amenityName: amenity.amenity_name })}
         />
 
         <ReservationDetailModal
-          open={isReservationDetailOpen}
-          onOpenChange={setIsReservationDetailOpen}
-          reservation={selectedReservation}
+          open={bookingState.open}
+          onOpenChange={(open) => setBookingState((current) => ({ ...current, open }))}
+          booking={bookingState.booking}
         />
 
-        <BlockTimeSlotModal
-          open={isBlockSlotOpen}
-          onOpenChange={setIsBlockSlotOpen}
+        <BlockTimeSlotModal open={isBlockOpen} onOpenChange={setIsBlockOpen} target={blockTarget} />
+
+        <BlockedDatesModal
+          open={isBlockedOpen}
+          onOpenChange={setIsBlockedOpen}
+          amenity={blockedAmenity}
+          onBlockSlot={() => {
+            if (!blockedAmenity) return;
+            setIsBlockedOpen(false);
+            openBlock({ amenityId: blockedAmenity.id, amenityName: blockedAmenity.name });
+          }}
+        />
+
+        <ConfirmModal<IAmenity>
+          open={togglingAmenity != null}
+          onCancel={() => setTogglingAmenity(null)}
+          currentRecord={togglingAmenity}
+          onConfirm={handleToggleStatus}
+          title={isDeactivating ? "Deactivate Amenity" : "Activate Amenity"}
+          description={
+            isDeactivating
+              ? `Residents won't be able to book ${togglingAmenity?.amenity_name} until it is activated again.`
+              : `Make ${togglingAmenity?.amenity_name} available for resident bookings again?`
+          }
+          confirmText={isDeactivating ? "Deactivate" : "Activate"}
+          variant={isDeactivating ? "danger" : "success"}
+          iconPreset={isDeactivating ? "block" : "unblock"}
+          loading={isToggling}
         />
       </div>
     </PageWraper>

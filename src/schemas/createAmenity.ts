@@ -1,31 +1,71 @@
+import dayjs from "dayjs";
 import * as z from "zod";
+import { FileWithPreview } from "@/Components/ui/CustomUi/ReuseForm/FileUpload";
 import {
   moneyAmount,
   optionalText,
   positiveNumber,
   requiredText,
+  requiredTime,
   wholeNumber,
 } from "./common";
 
-export const createAmenitySchema = z.object({
-  name: requiredText("Amenity name", 100),
-  tagline: optionalText("Tagline", 150),
-  category: requiredText("Category", 80),
-  location: requiredText("Location", 150),
-  capacity: wholeNumber("Capacity", { min: 1, max: 10000 }),
-  operatingHours: requiredText("Operating hours", 80),
-  operatingDays: requiredText("Operating days", 80),
-  bookingDuration: positiveNumber("Booking duration", { max: 24 }),
-  advanceBookingLimitDays: wholeNumber("Advance booking limit", { min: 0, max: 365 }),
-  pricingDeposit: requiredText("Pricing model", 80),
-  rentalFee: moneyAmount("Rental fee", { allowZero: true }),
-  status: requiredText("Status", 80),
-  requireApproval: z.boolean(),
-  description: requiredText("Description", 1000),
-  cancellationRules: optionalText("Cancellation rules", 1000),
-  rulesAndBylaws: optionalText("Rules & bylaws", 2000),
-  includedItems: optionalText("Included items", 1000),
-  availableBookingSlots: optionalText("Available booking slots", 1000),
-});
+export const AMENITY_PRICING_TYPES = ["Direct Rental Charge", "Refundable Security Deposit", "Free"] as const;
+export const AMENITY_STATUSES = ["active", "inactive"] as const;
+export const WEEK_DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"] as const;
+
+const minutesOf = (date: Date) => dayjs(date).hour() * 60 + dayjs(date).minute();
+
+const listItem = z.object({ value: optionalText("Item", 300) });
+
+const bookingSlot = z
+  .object({
+    slotName: requiredText("Slot name", 60),
+    startTime: requiredTime("Start time"),
+    endTime: requiredTime("End time"),
+  })
+  .refine((slot) => minutesOf(slot.endTime) > minutesOf(slot.startTime), {
+    path: ["endTime"],
+    message: "End time must be after the start time",
+  });
+
+export const createAmenitySchema = z
+  .object({
+    amenityName: requiredText("Amenity name", 255),
+    amenityType: optionalText("Amenity type", 100),
+    category: requiredText("Category", 100),
+    location: requiredText("Location", 255),
+    capacity: wholeNumber("Capacity", { min: 1, max: 10000 }),
+    openTime: requiredTime("Opening time"),
+    closeTime: requiredTime("Closing time"),
+    openDay: z.enum(WEEK_DAYS, { error: "First operating day is required" }),
+    closeDay: z.enum(WEEK_DAYS, { error: "Last operating day is required" }),
+    bookingDuration: positiveNumber("Booking duration", { max: 24 }),
+    advanceBookingLimit: wholeNumber("Advance booking limit", { min: 0, max: 365 }),
+    pricingType: z.enum(AMENITY_PRICING_TYPES, { error: "Pricing type is required" }),
+    rentalFee: z.string().trim(),
+    securityMoney: z.string().trim(),
+    status: z.enum(AMENITY_STATUSES),
+    description: requiredText("Description", 2000),
+    cancellationRules: optionalText("Cancellation rules", 2000),
+    rulesAndBylaws: z.array(listItem),
+    includedItems: z.array(listItem),
+    bookingSlots: z.array(bookingSlot).min(1, "Add at least one booking slot"),
+    image: z.array(z.custom<FileWithPreview>()).max(1, "Upload one image"),
+  })
+  .refine((values) => minutesOf(values.closeTime) > minutesOf(values.openTime), {
+    path: ["closeTime"],
+    message: "Closing time must be after the opening time",
+  })
+  .superRefine((values, ctx) => {
+    const checkMoney = (field: "rentalFee" | "securityMoney", label: string) => {
+      const result = moneyAmount(label).safeParse(values[field]);
+      if (!result.success) {
+        ctx.addIssue({ code: "custom", path: [field], message: result.error.issues[0].message });
+      }
+    };
+    if (values.pricingType !== "Free") checkMoney("rentalFee", "Rental fee");
+    if (values.pricingType === "Refundable Security Deposit") checkMoney("securityMoney", "Security deposit");
+  });
 
 export type CreateAmenityFormValues = z.infer<typeof createAmenitySchema>;

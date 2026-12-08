@@ -9,6 +9,7 @@ import CreateInvoiceModal from "./CreateInvoiceModal";
 import InvoiceReceiptModal from "./InvoiceReceiptModal";
 import { DUMMY_INVOICES } from "../financeDummyData";
 import { IInvoice } from "@/types";
+import { useCanManage } from "@/hooks/usePermissions";
 // import {
 //   useGetInvoicesQuery,
 //   useRunBatchAssessmentMutation,
@@ -16,6 +17,7 @@ import { IInvoice } from "@/types";
 // import { tryCatchWrapper } from "@/utils/tryCatchWrapper";
 
 const InvoicesView: React.FC = () => {
+  const canManage = useCanManage();
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("Overdue");
   const [currentPage, setCurrentPage] = useState(1);
@@ -98,24 +100,28 @@ const InvoicesView: React.FC = () => {
             />
           </div>
 
-          <Button
-            type="button"
-            onClick={() => setIsCreateOpen(true)}
-            className="bg-orange-500 hover:bg-orange-600 text-white font-medium text-xs h-10 px-4 rounded-xl cursor-pointer shadow-sm flex items-center gap-1.5 transition-all"
-          >
-            <Plus className="size-4" />
-            <span>+ Create Invoice</span>
-          </Button>
+          {canManage && (
+            <Button
+              type="button"
+              onClick={() => setIsCreateOpen(true)}
+              className="bg-orange-500 hover:bg-orange-600 text-white font-medium text-xs h-10 px-4 rounded-xl cursor-pointer shadow-sm flex items-center gap-1.5 transition-all"
+            >
+              <Plus className="size-4" />
+              <span>+ Create Invoice</span>
+            </Button>
+          )}
 
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => setIsBatchConfirmOpen(true)}
-            className="bg-[#11192e] border-white/10 text-slate-200 hover:bg-slate-800 hover:text-white text-xs h-10 px-4 rounded-xl cursor-pointer flex items-center gap-1.5"
-          >
-            <Play className="size-3.5" />
-            <span>Batch Assessment Run</span>
-          </Button>
+          {canManage && (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setIsBatchConfirmOpen(true)}
+              className="bg-[#11192e] border-white/10 text-slate-200 hover:bg-slate-800 hover:text-white text-xs h-10 px-4 rounded-xl cursor-pointer flex items-center gap-1.5"
+            >
+              <Play className="size-3.5" />
+              <span>Batch Assessment Run</span>
+            </Button>
+          )}
         </div>
       </div>
 

@@ -16,12 +16,14 @@ import { INDIGO_BUTTON_CLASS } from "../shared/governanceStyles";
 import { attachmentFileName } from "../Documents/documentConstants";
 import UploadElectionDocumentModal from "./UploadElectionDocumentModal";
 import { electionDocumentUrl } from "./electionConstants";
+import { useCanManage } from "@/hooks/usePermissions";
 
 interface ElectionDocumentsSectionProps {
   electionId: number;
 }
 
 const ElectionDocumentsSection: React.FC<ElectionDocumentsSectionProps> = ({ electionId }) => {
+  const canManage = useCanManage();
   const [isUploadOpen, setIsUploadOpen] = useState(false);
   const [viewing, setViewing] = useState<IElectionDocument | null>(null);
   const [deleting, setDeleting] = useState<IElectionDocument | null>(null);
@@ -74,14 +76,16 @@ const ElectionDocumentsSection: React.FC<ElectionDocumentsSectionProps> = ({ ele
                   : "File unavailable"}
               </p>
             </button>
-            <button
-              type="button"
-              aria-label="Delete document"
-              onClick={() => setDeleting(doc)}
-              className="grid size-7 shrink-0 cursor-pointer place-items-center rounded-md text-slate-400 transition-colors hover:bg-white/5 hover:text-red-400"
-            >
-              <Trash2 className="size-3.5" />
-            </button>
+            {canManage && (
+              <button
+                type="button"
+                aria-label="Delete document"
+                onClick={() => setDeleting(doc)}
+                className="grid size-7 shrink-0 cursor-pointer place-items-center rounded-md text-slate-400 transition-colors hover:bg-white/5 hover:text-red-400"
+              >
+                <Trash2 className="size-3.5" />
+              </button>
+            )}
           </li>
         ))}
       </ul>
@@ -95,10 +99,12 @@ const ElectionDocumentsSection: React.FC<ElectionDocumentsSectionProps> = ({ ele
           <h2 className="text-sm font-semibold uppercase tracking-tight text-white sm:text-base">Election Documents</h2>
           <p className="text-[11px] text-slate-400">Rules, notices and official results shared with residents.</p>
         </div>
-        <Button type="button" onClick={() => setIsUploadOpen(true)} className={`h-8 px-3.5 ${INDIGO_BUTTON_CLASS}`}>
-          <Plus className="size-4" />
-          Upload Document
-        </Button>
+        {canManage && (
+          <Button type="button" onClick={() => setIsUploadOpen(true)} className={`h-8 px-3.5 ${INDIGO_BUTTON_CLASS}`}>
+            <Plus className="size-4" />
+            Upload Document
+          </Button>
+        )}
       </div>
 
       <div className="mt-3">{renderList()}</div>

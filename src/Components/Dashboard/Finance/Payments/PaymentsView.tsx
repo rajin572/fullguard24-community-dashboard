@@ -4,9 +4,11 @@ import { Button } from "@/Components/ui/button";
 import PaymentsTable from "./PaymentsTable";
 import RecordPaymentModal from "./RecordPaymentModal";
 import { DUMMY_PAYMENTS } from "../financeDummyData";
+import { useCanManage } from "@/hooks/usePermissions";
 // import { useGetPaymentsQuery } from "@/redux/features/finance/financeApi";
 
 const PaymentsView: React.FC = () => {
+  const canManage = useCanManage();
   const [currentPage, setCurrentPage] = useState(1);
   const [isRecordOpen, setIsRecordOpen] = useState(false);
 
@@ -36,14 +38,16 @@ const PaymentsView: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-3 shrink-0">
-          <Button
-            type="button"
-            onClick={() => setIsRecordOpen(true)}
-            className="bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-xs h-9 px-4 rounded-xl cursor-pointer shadow-sm flex items-center gap-1.5 transition-all"
-          >
-            <Plus className="size-4" />
-            <span>+ Record Payment</span>
-          </Button>
+          {canManage && (
+            <Button
+              type="button"
+              onClick={() => setIsRecordOpen(true)}
+              className="bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-xs h-9 px-4 rounded-xl cursor-pointer shadow-sm flex items-center gap-1.5 transition-all"
+            >
+              <Plus className="size-4" />
+              <span>+ Record Payment</span>
+            </Button>
+          )}
 
           <div className="bg-[#0b1324] border border-white/10 text-slate-300 text-xs font-medium px-3.5 py-2 rounded-xl select-none">
             JMD Currency Primary

@@ -3,6 +3,7 @@ import ReusableTable, { Column } from "@/Components/ui/CustomUi/ReuseableTable";
 import Tag from "@/Components/ui/CustomUi/ReuseTag";
 import { Button } from "@/Components/ui/button";
 import { IDelinquencyRecord } from "@/types";
+import { useCanManage } from "@/hooks/usePermissions";
 
 interface DelinquencyTableProps {
   records: IDelinquencyRecord[];
@@ -23,6 +24,7 @@ const DelinquencyTable: React.FC<DelinquencyTableProps> = ({
   total,
   limit = 10,
 }) => {
+  const canManage = useCanManage();
   const columns: Column<IDelinquencyRecord>[] = [
     {
       header: "LOT NUMBER",
@@ -112,21 +114,25 @@ const DelinquencyTable: React.FC<DelinquencyTableProps> = ({
       cellClassName: "py-4 px-5 text-right",
       render: (_, row) => (
         <div className="flex items-center justify-end gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => onSendReminder(row)}
-            className="bg-[#1e293b] hover:bg-slate-700 text-slate-200 border-white/10 text-xs py-1 h-8 rounded-lg cursor-pointer"
-          >
-            Send Reminder
-          </Button>
-          <Button
-            size="sm"
-            onClick={() => onSetPromise(row)}
-            className="bg-blue-600 hover:bg-blue-700 text-white text-xs py-1 h-8 rounded-lg cursor-pointer font-medium"
-          >
-            Set Promise
-          </Button>
+          {canManage && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => onSendReminder(row)}
+              className="bg-[#1e293b] hover:bg-slate-700 text-slate-200 border-white/10 text-xs py-1 h-8 rounded-lg cursor-pointer"
+            >
+              Send Reminder
+            </Button>
+          )}
+          {canManage && (
+            <Button
+              size="sm"
+              onClick={() => onSetPromise(row)}
+              className="bg-blue-600 hover:bg-blue-700 text-white text-xs py-1 h-8 rounded-lg cursor-pointer font-medium"
+            >
+              Set Promise
+            </Button>
+          )}
         </div>
       ),
     },

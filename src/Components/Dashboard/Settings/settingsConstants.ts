@@ -1,6 +1,6 @@
-import { SettingsUserRole } from "@/types";
+import { PERMISSION_PAGES, permissionOf } from "@/utils/permissions";
 
-export type SettingsTabKey = "community" | "users" | "permissions" | "audit";
+export type SettingsTabKey = "community" | "users" | "permissions";
 
 export interface SettingsTab {
   key: SettingsTabKey;
@@ -10,69 +10,46 @@ export interface SettingsTab {
 
 export const SETTINGS_TABS: SettingsTab[] = [
   { key: "community", label: "Community Settings", url: "/admin/settings/community" },
-  { key: "users", label: "Users & Roles", url: "/admin/settings/users" },
-  { key: "permissions", label: "Permission Matrix UI", url: "/admin/settings/permissions" },
-  { key: "audit", label: "Audit Log", url: "/admin/settings/audit" },
+  { key: "users", label: "Users", url: "/admin/settings/users" },
+  { key: "permissions", label: "Roles & Permissions", url: "/admin/settings/permissions" },
 ];
 
 export const SETTINGS_TAB_PATHS: Record<SettingsTabKey, string> = {
   community: "/settings/community",
   users: "/settings/users",
   permissions: "/settings/permissions",
-  audit: "/settings/audit",
 };
 
-interface RoleConfig {
-  label: string;
-  optionLabel?: string;
-  tagClassName: string;
-  avatarClassName: string;
-}
+/** Dark input look shared by the Settings modals. */
+export const SETTINGS_FIELD_CLASS =
+  "bg-[#060b17]! border-white/20! text-white! text-xs! h-[36px]! py-0! rounded-lg! placeholder:text-slate-400!";
 
-export const ROLE_CONFIG: Record<SettingsUserRole, RoleConfig> = {
-  president: {
-    label: "President",
-    tagClassName: "border-emerald-500/50 bg-emerald-500/10 text-emerald-400",
-    avatarClassName: "bg-emerald-600",
-  },
-  vice_president: {
-    label: "Vice President",
-    tagClassName: "border-teal-400/50 bg-teal-500/10 text-teal-300",
-    avatarClassName: "bg-teal-500",
-  },
-  secretary: {
-    label: "Secretary",
-    tagClassName: "border-purple-500/50 bg-purple-500/10 text-purple-300",
-    avatarClassName: "bg-purple-600",
-  },
-  treasurer: {
-    label: "Treasurer",
-    tagClassName: "border-amber-500/50 bg-amber-500/10 text-amber-400",
-    avatarClassName: "bg-orange-500",
-  },
-  property_manager: {
-    label: "Property Manager",
-    tagClassName: "border-blue-500/50 bg-blue-500/10 text-blue-300",
-    avatarClassName: "bg-blue-600",
-  },
-  admin_staff: {
-    label: "Admin Staff",
-    optionLabel: "Admin Staff (Clerical)",
-    tagClassName: "border-white/20 bg-white/5 text-slate-300",
-    avatarClassName: "bg-slate-500",
-  },
-  super_admin: {
-    label: "Community Super Admin",
-    tagClassName: "border-indigo-400/50 bg-indigo-500/10 text-indigo-300",
-    avatarClassName: "bg-violet-600",
-  },
+export const SETTINGS_MODAL_PROPS = {
+  className: "gap-0 rounded-2xl border-white/15 bg-[#0c1322] p-0 text-white shadow-2xl",
+  headerClassName: "h-[52px] justify-center border-b border-white/10 px-5",
+  titleClassName: "text-[15px]! font-semibold! tracking-tight text-white",
+  closeButtonClassName: "top-[19px] right-5 text-white",
+  bodyClassName: "px-5 pt-4 pb-3",
+  footerClassName: "border-t border-white/10 px-5 py-3 sm:items-center",
 };
 
-export const ROLE_OPTIONS = (Object.keys(ROLE_CONFIG) as SettingsUserRole[]).map(
-  (role) => ({
-    value: role,
-    label: ROLE_CONFIG[role].optionLabel ?? ROLE_CONFIG[role].label,
-  })
+const KNOWN_PERMISSIONS = new Set(
+  PERMISSION_PAGES.flatMap((page) => [
+    permissionOf(page.key, "view"),
+    permissionOf(page.key, "manage"),
+  ])
 );
 
-export const DEFAULT_INVITE_ROLE: SettingsUserRole = "admin_staff";
+/** Permissions a role holds that this dashboard does not use (e.g. set from another client). */
+export const otherPermissions = (permissions: string[]): string[] =>
+  permissions.filter((permission) => !KNOWN_PERMISSIONS.has(permission));
+
+/** "View 5 pages · Manage 2" for a role's permission list. */
+export const summarizePermissions = (permissions: string[]) => {
+  const granted = new Set(permissions);
+  const view = PERMISSION_PAGES.filter((p) => granted.has(permissionOf(p.key, "view"))).length;
+  const manage = PERMISSION_PAGES.filter(
+    (p) => granted.has(permissionOf(p.key, "view")) && granted.has(permissionOf(p.key, "manage"))
+  ).length;
+  return { view, manage, total: PERMISSION_PAGES.length };
+};

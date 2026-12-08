@@ -10,6 +10,7 @@ import {
   verificationAddress,
   verificationLot,
 } from "./verificationDisplay";
+import { useCanManage } from "@/hooks/usePermissions";
 
 interface VerificationRequestCardProps {
   item: IPendingVerification;
@@ -31,6 +32,7 @@ const VerificationRequestCard: React.FC<VerificationRequestCardProps> = ({
   onReject,
   onApprove,
 }) => {
+  const canManage = useCanManage();
   const proofs = identityProofs(item);
   const homeowner = isHomeowner(item.resident_type);
 
@@ -124,21 +126,25 @@ const VerificationRequestCard: React.FC<VerificationRequestCardProps> = ({
 
       {/* Action Buttons Row */}
       <div className="flex items-center justify-end gap-2.5 pt-1 flex-wrap">
-        <button
-          type="button"
-          onClick={() => onReject(item)}
-          className="bg-transparent border border-red-500/30 text-[#e53935] hover:bg-red-500/10 text-xs font-semibold px-4 py-2 rounded-xl cursor-pointer transition-colors"
-        >
-          Reject
-        </button>
+        {canManage && (
+          <button
+            type="button"
+            onClick={() => onReject(item)}
+            className="bg-transparent border border-red-500/30 text-[#e53935] hover:bg-red-500/10 text-xs font-semibold px-4 py-2 rounded-xl cursor-pointer transition-colors"
+          >
+            Reject
+          </button>
+        )}
 
-        <button
-          type="button"
-          onClick={() => onApprove(item)}
-          className="bg-[#11c186] hover:bg-[#0ea873] text-white text-xs font-semibold px-4 py-2 rounded-xl cursor-pointer transition-colors shadow-sm"
-        >
-          Approve Verification
-        </button>
+        {canManage && (
+          <button
+            type="button"
+            onClick={() => onApprove(item)}
+            className="bg-[#11c186] hover:bg-[#0ea873] text-white text-xs font-semibold px-4 py-2 rounded-xl cursor-pointer transition-colors shadow-sm"
+          >
+            Approve Verification
+          </button>
+        )}
       </div>
     </div>
   );

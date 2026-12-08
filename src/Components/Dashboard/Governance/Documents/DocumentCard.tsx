@@ -4,6 +4,7 @@ import AttachmentViewerModal from "@/Components/Dashboard/VerificationRequests/A
 import { IGovernanceDocument } from "@/types";
 import { formatDocumentDate } from "@/utils/governanceDate";
 import { attachmentFileName } from "./documentConstants";
+import { useCanManage } from "@/hooks/usePermissions";
 
 const linkClassName =
   "cursor-pointer text-xs font-medium text-blue-400 transition-colors hover:text-blue-300";
@@ -21,6 +22,7 @@ const DocumentCard: React.FC<DocumentCardProps> = ({
   onEdit,
   onDelete,
 }) => {
+  const canManage = useCanManage();
   const [isViewerOpen, setIsViewerOpen] = useState(false);
   const fileName = attachmentFileName(doc.attachment);
 
@@ -34,22 +36,26 @@ const DocumentCard: React.FC<DocumentCardProps> = ({
           {doc.document_title}
         </h3>
         <div className="-mr-1.5 -mt-1 flex items-center">
-          <button
-            type="button"
-            aria-label="Edit document"
-            onClick={() => onEdit(doc)}
-            className={`${iconButtonClassName} hover:text-white`}
-          >
-            <Pencil className="size-3.5" />
-          </button>
-          <button
-            type="button"
-            aria-label="Delete document"
-            onClick={() => onDelete(doc)}
-            className={`${iconButtonClassName} hover:text-red-400`}
-          >
-            <Trash2 className="size-3.5" />
-          </button>
+          {canManage && (
+            <button
+              type="button"
+              aria-label="Edit document"
+              onClick={() => onEdit(doc)}
+              className={`${iconButtonClassName} hover:text-white`}
+            >
+              <Pencil className="size-3.5" />
+            </button>
+          )}
+          {canManage && (
+            <button
+              type="button"
+              aria-label="Delete document"
+              onClick={() => onDelete(doc)}
+              className={`${iconButtonClassName} hover:text-red-400`}
+            >
+              <Trash2 className="size-3.5" />
+            </button>
+          )}
         </div>
       </header>
 

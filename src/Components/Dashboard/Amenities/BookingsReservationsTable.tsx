@@ -1,127 +1,103 @@
 import React from "react";
 import ReusableTable, { Column } from "@/Components/ui/CustomUi/ReuseableTable";
-import { IAmenityReservationItem } from "@/types";
-import { cn } from "@/lib/utils";
+import { IAmenityBooking } from "@/types";
+import BookingStatusBadge from "./BookingStatusBadge";
+import {
+  bookingAmenityName,
+  bookingResidentName,
+  bookingSlotLabel,
+  formatDisplayDate,
+} from "./amenityConstants";
 
 interface BookingsReservationsTableProps {
-  data: IAmenityReservationItem[];
-  currentPage?: number;
-  setCurrentPage?: (page: number) => void;
-  limit?: number;
-  total?: number;
-  onReview: (reservation: IAmenityReservationItem) => void;
+  data: IAmenityBooking[];
+  currentPage: number;
+  setCurrentPage: (page: number) => void;
+  limit: number;
+  total: number;
+  onReview: (booking: IAmenityBooking) => void;
 }
+
+const HEADER_CLASS = "text-[11px] font-semibold text-[#9fb3cf]/70 tracking-wider uppercase py-4 px-4";
 
 const BookingsReservationsTable: React.FC<BookingsReservationsTableProps> = ({
   data,
-  currentPage = 1,
-  setCurrentPage = () => {},
-  limit = 10,
-  total = data.length,
+  currentPage,
+  setCurrentPage,
+  limit,
+  total,
   onReview,
 }) => {
-  const columns: Column<IAmenityReservationItem>[] = [
+  const columns: Column<IAmenityBooking>[] = [
     {
       header: "AMENITY SPACE",
-      accessorKey: "amenityName",
-      headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 tracking-wider uppercase py-4 px-4",
+      accessorKey: "id",
+      headerClassName: HEADER_CLASS,
       cellClassName: "py-4 px-4",
       render: (_, row) => (
-        <span className="text-sm font-semibold text-white tracking-tight">
-          {row.amenityName}
+        <span className="text-sm font-semibold text-white tracking-tight line-clamp-2 max-w-xs">
+          {bookingAmenityName(row)}
         </span>
       ),
     },
     {
       header: "RESIDENT & LOT",
-      accessorKey: "residentName",
-      headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 tracking-wider uppercase py-4 px-4",
+      accessorKey: "user",
+      headerClassName: HEADER_CLASS,
       cellClassName: "py-4 px-4",
       render: (_, row) => (
         <div className="flex flex-col">
-          <span className="text-sm font-medium text-white">
-            {row.residentName}
-          </span>
-          <span className="text-xs text-[#60a5fa] mt-0.5 font-medium">
-            {row.lotNumber}
-          </span>
+          <span className="text-sm font-medium text-white">{bookingResidentName(row) ?? "—"}</span>
+          {row.lot_number && <span className="text-xs text-[#60a5fa] mt-0.5 font-medium">{row.lot_number}</span>}
         </div>
       ),
     },
     {
       header: "DATE & TIME SLOT",
-      accessorKey: "scheduledDate",
-      headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 tracking-wider uppercase py-4 px-4",
+      accessorKey: "booking_date",
+      headerClassName: HEADER_CLASS,
       cellClassName: "py-4 px-4",
       render: (_, row) => (
         <div className="flex flex-col">
-          <span className="text-sm font-medium text-white">
-            {row.scheduledDate}
-          </span>
-          <span className="text-xs text-[#94a3b8] mt-0.5">
-            {row.timeSlot}
-          </span>
+          <span className="text-sm font-medium text-white">{formatDisplayDate(row.booking_date)}</span>
+          <span className="text-xs text-[#94a3b8] mt-0.5">{bookingSlotLabel(row)}</span>
         </div>
       ),
     },
     {
-      header: "GUESTS & PURPOSE",
-      accessorKey: "guestCount",
-      headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 tracking-wider uppercase py-4 px-4",
+      header: "EVENT & ATTENDEES",
+      accessorKey: "event_title",
+      headerClassName: HEADER_CLASS,
       cellClassName: "py-4 px-4",
       render: (_, row) => (
         <div className="flex flex-col max-w-xs">
-          <span className="text-sm font-semibold text-white">
-            {row.guestCountLabel || `${row.guestCount} Guests`}
+          <span className="text-sm font-semibold text-white truncate" title={row.event_title ?? undefined}>
+            {row.event_title || "—"}
           </span>
-          <span className="text-xs text-[#94a3b8] mt-0.5 truncate">
-            {row.purpose}
-          </span>
+          {row.attendees != null && (
+            <span className="text-xs text-[#94a3b8] mt-0.5">{row.attendees} Attendees</span>
+          )}
         </div>
       ),
     },
     {
       header: "STATUS",
-      accessorKey: "status",
-      headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 tracking-wider uppercase py-4 px-4",
+      accessorKey: "booking_status",
+      headerClassName: HEADER_CLASS,
       cellClassName: "py-4 px-4",
-      render: (_, row) => {
-        const isConfirmed = row.status === "CONFIRMED";
-        const isUpcoming = row.status === "UPCOMING";
-        const isPending = row.status === "PENDING APPROVAL";
-
-        return (
-          <span
-            className={cn(
-              "px-2.5 py-1 rounded-full text-xs font-semibold inline-block border",
-              isConfirmed &&
-                "bg-[#064e3b]/60 text-[#34d399] border-[#10b981]/30",
-              isUpcoming &&
-                "bg-[#1e3a8a]/60 text-[#60a5fa] border-[#3b82f6]/30",
-              isPending &&
-                "bg-[#713f12]/50 text-[#facc15] border-[#eab308]/30",
-              !isConfirmed &&
-                !isUpcoming &&
-                !isPending &&
-                "bg-white/10 text-slate-300 border-white/10"
-            )}
-          >
-            {row.status}
-          </span>
-        );
-      },
+      render: (_, row) => <BookingStatusBadge status={row.booking_status} />,
     },
     {
       header: "CREATED",
-      accessorKey: "createdDate",
-      headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 tracking-wider uppercase py-4 px-4",
+      accessorKey: "created_at",
+      headerClassName: HEADER_CLASS,
       cellClassName: "py-4 px-4 text-xs text-[#94a3b8]",
-      render: (_, row) => row.createdDate,
+      render: (_, row) => formatDisplayDate(row.created_at),
     },
     {
       header: "ACTIONS",
-      accessorKey: "_id",
-      headerClassName: "text-[11px] font-semibold text-[#9fb3cf]/70 tracking-wider uppercase py-4 px-4 text-right",
+      accessorKey: "id",
+      headerClassName: `${HEADER_CLASS} text-right`,
       cellClassName: "py-4 px-4 text-right",
       render: (_, row) => (
         <button

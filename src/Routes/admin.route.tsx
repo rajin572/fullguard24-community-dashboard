@@ -257,19 +257,14 @@ export const adminRoutes: NavGroup[] = [
             element: <SettingsPage initialTab="community" />,
           },
           {
-            title: "Users & Roles",
+            title: "Users",
             url: "settings/users",
             element: <SettingsPage initialTab="users" />,
           },
           {
-            title: "Permission Matrix UI",
+            title: "Roles & Permissions",
             url: "settings/permissions",
             element: <SettingsPage initialTab="permissions" />,
-          },
-          {
-            title: "Audit / Activity Log",
-            url: "settings/audit",
-            element: <SettingsPage initialTab="audit" />,
           },
         ],
       },

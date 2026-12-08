@@ -6,6 +6,7 @@ import PayrollTableCard from "../shared/PayrollTableCard";
 import PayrollAvatar from "../shared/PayrollAvatar";
 import PayrollTag, { statusTagVariant } from "../shared/PayrollTag";
 import { PAYROLL_CYAN_OUTLINE_BUTTON_CLASS } from "../shared/payrollStyles";
+import { useCanManage } from "@/hooks/usePermissions";
 
 interface EmployeesTableProps {
   data: IPayrollEmployee[];
@@ -41,6 +42,7 @@ const EmployeesTable: React.FC<EmployeesTableProps> = ({
   onViewProfile,
   onEditEmployee,
 }) => {
+  const canManage = useCanManage();
   const columns: Column<IPayrollEmployee>[] = [
     {
       header: "Employee",
@@ -131,9 +133,11 @@ const EmployeesTable: React.FC<EmployeesTableProps> = ({
           >
             Profile
           </button>
-          <button type="button" onClick={() => onEditEmployee(row)} className={EDIT_BUTTON_CLASS}>
-            Edit
-          </button>
+          {canManage && (
+            <button type="button" onClick={() => onEditEmployee(row)} className={EDIT_BUTTON_CLASS}>
+              Edit
+            </button>
+          )}
         </div>
       ),
     },

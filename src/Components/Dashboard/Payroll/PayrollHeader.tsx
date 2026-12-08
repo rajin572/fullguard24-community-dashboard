@@ -1,6 +1,7 @@
 import React from "react";
 import { Plus, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
+import usePermissions from "@/hooks/usePermissions";
 import PayrollTag from "./shared/PayrollTag";
 import { PAYROLL_CARD_CLASS, PAYROLL_PRIMARY_BUTTON_CLASS } from "./shared/payrollStyles";
 
@@ -25,15 +26,15 @@ interface PayrollHeaderProps {
   communityName?: string;
 }
 
-const TABS: { id: PayrollTabType; label: string }[] = [
-  { id: "employees", label: "Community Staff & Employees" },
-  { id: "payroll-runs", label: "Payroll Runs" },
-  { id: "timesheets", label: "Timesheets" },
-  { id: "leave", label: "Leave" },
-  { id: "payslips", label: "Payslips" },
-  { id: "statutory", label: "Statutory & SO01" },
-  { id: "documents", label: "HR Documents" },
-  { id: "audit", label: "Audit Trail" },
+const TABS: { id: PayrollTabType; label: string; path: string }[] = [
+  { id: "employees", label: "Community Staff & Employees", path: "payroll-hr/employees" },
+  { id: "payroll-runs", label: "Payroll Runs", path: "payroll-hr/payroll" },
+  { id: "timesheets", label: "Timesheets", path: "payroll-hr/timesheets" },
+  { id: "leave", label: "Leave", path: "payroll-hr/leave" },
+  { id: "payslips", label: "Payslips", path: "payroll-hr/payslips" },
+  { id: "statutory", label: "Statutory & SO01", path: "payroll-hr/statutory" },
+  { id: "documents", label: "HR Documents", path: "payroll-hr/documents" },
+  { id: "audit", label: "Audit Trail", path: "payroll-hr/audit" },
 ];
 
 const PayrollHeader: React.FC<PayrollHeaderProps> = ({
@@ -43,6 +44,7 @@ const PayrollHeader: React.FC<PayrollHeaderProps> = ({
   counts = {},
   communityName = "Phoenix Park Village 2",
 }) => {
+  const { canViewPath, canPage } = usePermissions();
   return (
     <div className="flex flex-col">
       {/* Title block + Add Employee action */}
@@ -60,14 +62,16 @@ const PayrollHeader: React.FC<PayrollHeaderProps> = ({
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={onAddEmployee}
-          className={cn(PAYROLL_PRIMARY_BUTTON_CLASS, "h-[30px] shrink-0 self-start px-4 text-[12px] sm:mb-[7px] sm:self-auto")}
-        >
-          <Plus className="size-3.5 stroke-[3]" />
-          Add Employee
-        </button>
+        {canPage("payroll.employees", "manage") && (
+          <button
+            type="button"
+            onClick={onAddEmployee}
+            className={cn(PAYROLL_PRIMARY_BUTTON_CLASS, "h-[30px] shrink-0 self-start px-4 text-[12px] sm:mb-[7px] sm:self-auto")}
+          >
+            <Plus className="size-3.5 stroke-[3]" />
+            Add Employee
+          </button>
+        )}
       </div>
 
       {/* Module tabs */}
@@ -77,7 +81,7 @@ const PayrollHeader: React.FC<PayrollHeaderProps> = ({
           "no-scrollbar mt-[9px] flex items-center gap-1 overflow-x-auto p-1"
         )}
       >
-        {TABS.map((tab) => {
+        {TABS.filter((tab) => canViewPath(tab.path)).map((tab) => {
           const isActive = activeTab === tab.id;
           const count = counts[tab.id];
           return (

@@ -18,6 +18,7 @@ import {
   workOrderStatusBadge,
   workOrderStatusLabel,
 } from "./workOrderDisplay";
+import { useCanManage } from "@/hooks/usePermissions";
 
 interface WorkOrderDetailSheetProps {
   open: boolean;
@@ -42,6 +43,7 @@ const WorkOrderDetailSheet: React.FC<WorkOrderDetailSheetProps> = ({
   onOpenChange,
   workOrder,
 }) => {
+  const canManage = useCanManage();
   const [isAssignOpen, setIsAssignOpen] = useState(false);
   const [isCompleteConfirmOpen, setIsCompleteConfirmOpen] = useState(false);
 
@@ -57,8 +59,8 @@ const WorkOrderDetailSheet: React.FC<WorkOrderDetailSheetProps> = ({
   const attachments = detail?.attachments ?? [];
   const logs = detail?.logs ?? [];
   const reporter = workOrder.user ? `${workOrder.user.first_name} ${workOrder.user.last_name}`.trim() : null;
-  const canAssignVendor = !!detail && detail.vendor_id == null && detail.status !== "completed";
-  const canComplete = detail?.status === "in_progress";
+  const canAssignVendor = canManage && !!detail && detail.vendor_id == null && detail.status !== "completed";
+  const canComplete = canManage && detail?.status === "in_progress";
 
   // POST /v1/work-orders/:id/resolve
   const handleComplete = async () => {

@@ -2,6 +2,7 @@ import React from "react";
 import { Calendar } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
+import usePermissions from "@/hooks/usePermissions";
 
 export type AmenitiesHeaderTab = "directory" | "bookings" | "schedule";
 
@@ -15,6 +16,7 @@ const AmenitiesHeader: React.FC<AmenitiesHeaderProps> = ({
   onTabChange,
 }) => {
   const navigate = useNavigate();
+  const { canViewPath } = usePermissions();
 
   const handleTabClick = (tab: AmenitiesHeaderTab) => {
     onTabChange?.(tab);
@@ -44,51 +46,57 @@ const AmenitiesHeader: React.FC<AmenitiesHeaderProps> = ({
             </span>
           </div>
           <p className="text-xs sm:text-sm text-[#94a3b8] mt-1">
-            Oversee community facilities, configure booking duration &amp; operating hours, approve resident reservations, and monitor schedules.
+            Oversee community facilities, configure booking duration &amp; operating hours, manage resident reservations, and monitor schedules.
           </p>
         </div>
       </div>
 
       {/* Top Module Tabs */}
       <div className="flex items-center gap-1.5 self-start xl:self-auto bg-[#0a101f]/80 p-1 rounded-xl border border-white/5">
-        <button
-          type="button"
-          onClick={() => handleTabClick("directory")}
-          className={cn(
-            "px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer",
-            activeTab === "directory"
-              ? "bg-[#2563eb] text-white shadow-md"
-              : "text-[#94a3b8] hover:text-white hover:bg-white/5"
-          )}
-        >
-          Amenities Directory
-        </button>
+        {canViewPath("amenities/directory") && (
+          <button
+            type="button"
+            onClick={() => handleTabClick("directory")}
+            className={cn(
+              "px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer",
+              activeTab === "directory"
+                ? "bg-[#2563eb] text-white shadow-md"
+                : "text-[#94a3b8] hover:text-white hover:bg-white/5"
+            )}
+          >
+            Amenities Directory
+          </button>
+        )}
 
-        <button
-          type="button"
-          onClick={() => handleTabClick("bookings")}
-          className={cn(
-            "px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 cursor-pointer",
-            activeTab === "bookings"
-              ? "bg-[#2563eb] text-white shadow-md"
-              : "text-[#94a3b8] hover:text-white hover:bg-white/5"
-          )}
-        >
-          <span>Bookings &amp; Reservations</span>
-        </button>
+        {canViewPath("amenities/bookings") && (
+          <button
+            type="button"
+            onClick={() => handleTabClick("bookings")}
+            className={cn(
+              "px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 cursor-pointer",
+              activeTab === "bookings"
+                ? "bg-[#2563eb] text-white shadow-md"
+                : "text-[#94a3b8] hover:text-white hover:bg-white/5"
+            )}
+          >
+            <span>Bookings &amp; Reservations</span>
+          </button>
+        )}
 
-        <button
-          type="button"
-          onClick={() => handleTabClick("schedule")}
-          className={cn(
-            "px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer",
-            activeTab === "schedule"
-              ? "bg-[#2563eb] text-white shadow-md"
-              : "text-[#94a3b8] hover:text-white hover:bg-white/5"
-          )}
-        >
-          Schedule / Calendar
-        </button>
+        {canViewPath("amenities/schedule") && (
+          <button
+            type="button"
+            onClick={() => handleTabClick("schedule")}
+            className={cn(
+              "px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer",
+              activeTab === "schedule"
+                ? "bg-[#2563eb] text-white shadow-md"
+                : "text-[#94a3b8] hover:text-white hover:bg-white/5"
+            )}
+          >
+            Schedule / Calendar
+          </button>
+        )}
       </div>
     </div>
   );

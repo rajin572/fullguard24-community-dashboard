@@ -1,178 +1,135 @@
 import {
-  IGetAmenitiesResponse,
-  IGetAmenityDetailsResponse,
-  IGetReservationsResponse,
-  IGetReservationDetailsResponse,
-  ICreateAmenityPayload,
-  IBlockSlotPayload,
+  IApiResponse,
+  ILaravelPage,
+  IAmenity,
+  IAmenityBlockedDate,
+  IAmenityBooking,
+  CalendarBookingsByDay,
+  IAmenityCount,
+  IAmenityDetails,
+  IGetAmenitiesArgs,
+  IGetAmenityBookingsArgs,
+  IGetBlockedDatesArgs,
+  IGetCalendarBookingsArgs,
 } from "@/types";
+import { getCreatorScope } from "@/utils/authSession";
 import { baseApi } from "../../api/baseApi";
 import { tagTypes } from "../../tagTypes";
 
-export interface IGetAmenitiesArgs {
-  page?: number;
-  limit?: number;
-  searchTerm?: string;
-  category?: string;
-  status?: string;
-}
-
-export interface IGetReservationsArgs {
-  page?: number;
-  limit?: number;
-  searchTerm?: string;
-  amenity?: string;
-  status?: string;
-  date?: string;
-}
-
+// community_id is added to every GET by baseQuery; creator_id only for a community_user.
 const amenityApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
-    getAmenities: builder.query<IGetAmenitiesResponse, IGetAmenitiesArgs | void>({
-      query: (params) => ({
-        url: "/admin/amenities",
-        method: "GET",
-        params: {
-          page: params?.page,
-          limit: params?.limit,
-          searchParams: params?.searchTerm,
-          category: params?.category,
-          status: params?.status,
-        },
-      }),
+    // GET /v1/amenities?page=&per_page=&search=&status=&category=&creator_id=
+    getAmenities: builder.query<IApiResponse<ILaravelPage<IAmenity>>, IGetAmenitiesArgs>({
+      query: (params) => ({ url: "/v1/amenities", method: "GET", params: { ...params, ...getCreatorScope() } }),
       providesTags: [tagTypes.amenity],
     }),
 
-    getAmenityById: builder.query<IGetAmenityDetailsResponse, string>({
-      query: (id) => ({
-        url: `/admin/amenities/${id}`,
-        method: "GET",
-      }),
+    // GET /v1/amenity-count?creator_id=
+    getAmenityCount: builder.query<IApiResponse<IAmenityCount>, void>({
+      query: () => ({ url: "/v1/amenity-count", method: "GET", params: getCreatorScope() }),
       providesTags: [tagTypes.amenity],
     }),
 
-    createAmenity: builder.mutation<
-      { success: boolean; message: string },
-      { body: ICreateAmenityPayload }
-    >({
-      query: ({ body }) => ({
-        url: "/admin/amenities",
+    // GET /v1/amenity-categories?creator_id=  (filter options only)
+    getAmenityCategories: builder.query<IApiResponse<string[]>, void>({
+      query: () => ({ url: "/v1/amenity-categories", method: "GET", params: getCreatorScope() }),
+      providesTags: [tagTypes.amenity],
+    }),
+
+    // GET /v1/amenities/:id?date=  (with a date, each slot carries status / is_available)
+    getAmenityDetails: builder.query<IApiResponse<IAmenityDetails>, { id: number; date?: string }>({
+      query: ({ id, date }) => ({ url: `/v1/amenities/${id}`, method: "GET", params: { date } }),
+      providesTags: [tagTypes.amenity],
+    }),
+
+    // POST /v1/amenities  (form-data from buildAmenityFormData)
+    createAmenity: builder.mutation({
+      query: (req: { body: FormData }) => ({ url: "/v1/amenities", method: "POST", body: req.body }),
+      invalidatesTags: [tagTypes.amenity],
+    }),
+
+    // POST /v1/amenities/:id with _method=PUT  (form-data)
+    updateAmenity: builder.mutation({
+      query: (req: { params: { id: number }; body: FormData }) => ({
+        url: `/v1/amenities/${req.params.id}`,
         method: "POST",
-        body,
+        body: req.body,
       }),
       invalidatesTags: [tagTypes.amenity],
     }),
 
-    updateAmenity: builder.mutation<
-      { success: boolean; message: string },
-      { params: { id: string }; body: Partial<ICreateAmenityPayload> }
-    >({
-      query: ({ params, body }) => ({
-        url: `/admin/amenities/${params.id}`,
-        method: "PATCH",
-        body,
+    // PUT /v1/amenities/:id/status  (toggles active / inactive)
+    toggleAmenityStatus: builder.mutation({
+      query: (req: { params: { id: number } }) => ({
+        url: `/v1/amenities/${req.params.id}/status`,
+        method: "PUT",
       }),
       invalidatesTags: [tagTypes.amenity],
     }),
 
-    deleteAmenity: builder.mutation<
-      { success: boolean; message: string },
-      { params: { id: string } }
-    >({
-      query: ({ params }) => ({
-        url: `/admin/amenities/${params.id}`,
-        method: "DELETE",
-      }),
-      invalidatesTags: [tagTypes.amenity],
-    }),
-
-    getReservations: builder.query<IGetReservationsResponse, IGetReservationsArgs | void>({
+    // GET /v1/booking-and-reservations?page=&per_page=&search=&booking_status=&date=&creator_id=
+    getAmenityBookings: builder.query<IApiResponse<ILaravelPage<IAmenityBooking>>, IGetAmenityBookingsArgs>({
       query: (params) => ({
-        url: "/admin/amenities/reservations",
+        url: "/v1/booking-and-reservations",
         method: "GET",
-        params: {
-          page: params?.page,
-          limit: params?.limit,
-          searchParams: params?.searchTerm,
-          amenity: params?.amenity,
-          status: params?.status,
-          date: params?.date,
-        },
+        params: { ...params, ...getCreatorScope() },
       }),
       providesTags: [tagTypes.amenity],
     }),
 
-    getReservationById: builder.query<IGetReservationDetailsResponse, string>({
-      query: (id) => ({
-        url: `/admin/amenities/reservations/${id}`,
-        method: "GET",
-      }),
-      providesTags: [tagTypes.amenity],
-    }),
-
-    approveReservation: builder.mutation<
-      { success: boolean; message: string },
-      { params: { id: string } }
-    >({
-      query: ({ params }) => ({
-        url: `/admin/amenities/reservations/${params.id}/approve`,
-        method: "PATCH",
+    // PUT /v1/booking-mark-completed/:id
+    markBookingCompleted: builder.mutation({
+      query: (req: { params: { id: number } }) => ({
+        url: `/v1/booking-mark-completed/${req.params.id}`,
+        method: "PUT",
       }),
       invalidatesTags: [tagTypes.amenity],
     }),
 
-    rejectReservation: builder.mutation<
-      { success: boolean; message: string },
-      { params: { id: string }; body?: { reason?: string } }
-    >({
-      query: ({ params, body }) => ({
-        url: `/admin/amenities/reservations/${params.id}/reject`,
-        method: "PATCH",
-        body,
-      }),
-      invalidatesTags: [tagTypes.amenity],
-    }),
-
-    cancelReservation: builder.mutation<
-      { success: boolean; message: string },
-      { params: { id: string } }
-    >({
-      query: ({ params }) => ({
-        url: `/admin/amenities/reservations/${params.id}/cancel`,
-        method: "PATCH",
-      }),
-      invalidatesTags: [tagTypes.amenity],
-    }),
-
-    completeReservation: builder.mutation<
-      { success: boolean; message: string },
-      { params: { id: string } }
-    >({
-      query: ({ params }) => ({
-        url: `/admin/amenities/reservations/${params.id}/complete`,
-        method: "PATCH",
-      }),
-      invalidatesTags: [tagTypes.amenity],
-    }),
-
-    blockFacilitySlot: builder.mutation<
-      { success: boolean; message: string },
-      { body: IBlockSlotPayload }
-    >({
-      query: ({ body }) => ({
-        url: "/admin/amenities/block-slot",
+    // POST /v1/amenity-bookings/:id  (cancels the booking)
+    cancelAmenityBooking: builder.mutation({
+      query: (req: { params: { id: number } }) => ({
+        url: `/v1/amenity-bookings/${req.params.id}`,
         method: "POST",
-        body,
       }),
       invalidatesTags: [tagTypes.amenity],
     }),
 
-    releaseFacilityBlock: builder.mutation<
-      { success: boolean; message: string },
-      { params: { id: string } }
-    >({
-      query: ({ params }) => ({
-        url: `/admin/amenities/block-slot/${params.id}`,
+    // GET /v1/bookings/calendar?start_date=&end_date=&amenity_id=&status=&creator_id=
+    getCalendarBookings: builder.query<IApiResponse<CalendarBookingsByDay>, IGetCalendarBookingsArgs>({
+      query: (params) => ({
+        url: "/v1/bookings/calendar",
+        method: "GET",
+        params: { ...params, ...getCreatorScope() },
+      }),
+      providesTags: [tagTypes.amenity],
+    }),
+
+    // GET /v1/amenities/:id/blocked-dates?page=&per_page=&month=
+    getBlockedDates: builder.query<IApiResponse<ILaravelPage<IAmenityBlockedDate>>, IGetBlockedDatesArgs>({
+      query: ({ amenityId, ...params }) => ({
+        url: `/v1/amenities/${amenityId}/blocked-dates`,
+        method: "GET",
+        params,
+      }),
+      providesTags: [tagTypes.amenity],
+    }),
+
+    // POST /v1/amenities/:id/block  (form-data: blocked_date, slot_name, reason)
+    blockAmenitySlot: builder.mutation({
+      query: (req: { params: { id: number }; body: FormData }) => ({
+        url: `/v1/amenities/${req.params.id}/block`,
+        method: "POST",
+        body: req.body,
+      }),
+      invalidatesTags: [tagTypes.amenity],
+    }),
+
+    // DELETE /v1/amenities/release/:blockId
+    releaseAmenityBlock: builder.mutation({
+      query: (req: { params: { blockId: number } }) => ({
+        url: `/v1/amenities/release/${req.params.blockId}`,
         method: "DELETE",
       }),
       invalidatesTags: [tagTypes.amenity],
@@ -182,19 +139,19 @@ const amenityApi = baseApi.injectEndpoints({
 
 export const {
   useGetAmenitiesQuery,
-  useGetAmenityByIdQuery,
+  useGetAmenityCountQuery,
+  useGetAmenityCategoriesQuery,
+  useGetAmenityDetailsQuery,
   useCreateAmenityMutation,
   useUpdateAmenityMutation,
-  useDeleteAmenityMutation,
-  useGetReservationsQuery,
-  useGetReservationByIdQuery,
-  useApproveReservationMutation,
-  useRejectReservationMutation,
-  useCancelReservationMutation,
-  useCompleteReservationMutation,
-  useBlockFacilitySlotMutation,
-  useReleaseFacilityBlockMutation,
+  useToggleAmenityStatusMutation,
+  useGetAmenityBookingsQuery,
+  useMarkBookingCompletedMutation,
+  useCancelAmenityBookingMutation,
+  useGetCalendarBookingsQuery,
+  useGetBlockedDatesQuery,
+  useBlockAmenitySlotMutation,
+  useReleaseAmenityBlockMutation,
 } = amenityApi;
 
 export default amenityApi;
-

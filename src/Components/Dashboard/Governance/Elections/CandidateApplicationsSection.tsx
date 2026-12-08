@@ -14,6 +14,7 @@ import { MAX_PAGE_LIMIT } from "@/utils/authSession";
 import tryCatchWrapper from "@/utils/tryCatchWrapper";
 import CandidateAvatar from "./CandidateAvatar";
 import { CANDIDATE_STATUS_CONFIG, CANDIDATE_STATUS_TABS } from "./electionConstants";
+import { useCanManage } from "@/hooks/usePermissions";
 
 interface CandidateApplicationsSectionProps {
   electionId: number;
@@ -25,6 +26,7 @@ type StatusChange = { candidate: IElectionCandidate; status: Exclude<CandidateSt
 const smallButtonClassName = "h-7 rounded-lg px-2.5 text-[10px] font-semibold";
 
 const CandidateApplicationsSection: React.FC<CandidateApplicationsSectionProps> = ({ electionId, onViewCandidate }) => {
+  const canManage = useCanManage();
   const [status, setStatus] = useState<CandidateStatus>("pending");
   const [page, setPage] = useState(1);
   const [change, setChange] = useState<StatusChange | null>(null);
@@ -98,7 +100,7 @@ const CandidateApplicationsSection: React.FC<CandidateApplicationsSectionProps> 
               >
                 View
               </Button>
-              {candidate.status !== "approved" && (
+              {canManage && candidate.status !== "approved" && (
                 <Button
                   type="button"
                   onClick={() => setChange({ candidate, status: "approved" })}
@@ -107,7 +109,7 @@ const CandidateApplicationsSection: React.FC<CandidateApplicationsSectionProps> 
                   Approve
                 </Button>
               )}
-              {candidate.status !== "rejected" && (
+              {canManage && candidate.status !== "rejected" && (
                 <Button
                   type="button"
                   onClick={() => setChange({ candidate, status: "rejected" })}

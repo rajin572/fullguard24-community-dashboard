@@ -4,6 +4,7 @@ import ConfirmModal from "@/Components/ui/CustomUi/Modal/ConfirmModal";
 import PrepareReconciliationModal from "./PrepareReconciliationModal";
 import { DUMMY_BANK_RECONCILIATION } from "../financeDummyData";
 import { IBankReconciliation } from "@/types";
+import { useCanManage } from "@/hooks/usePermissions";
 // import {
 //   useGetBankReconciliationsQuery,
 //   useSignoffBankReconciliationMutation,
@@ -11,6 +12,7 @@ import { IBankReconciliation } from "@/types";
 // import { tryCatchWrapper } from "@/utils/tryCatchWrapper";
 
 const BankReconciliationView: React.FC = () => {
+  const canManage = useCanManage();
   const [isPrepareOpen, setIsPrepareOpen] = useState(false);
   const [isSignoffConfirmOpen, setIsSignoffConfirmOpen] = useState(false);
   const [targetReconciliation, setTargetReconciliation] =
@@ -62,13 +64,15 @@ const BankReconciliationView: React.FC = () => {
           </p>
         </div>
 
-        <Button
-          type="button"
-          onClick={() => setIsPrepareOpen(true)}
-          className="bg-orange-500 hover:bg-orange-600 text-white font-medium text-xs h-10 px-5 rounded-xl cursor-pointer shadow-sm shrink-0 transition-all"
-        >
-          Prepare Reconciliation (Treasurer)
-        </Button>
+        {canManage && (
+          <Button
+            type="button"
+            onClick={() => setIsPrepareOpen(true)}
+            className="bg-orange-500 hover:bg-orange-600 text-white font-medium text-xs h-10 px-5 rounded-xl cursor-pointer shadow-sm shrink-0 transition-all"
+          >
+            Prepare Reconciliation (Treasurer)
+          </Button>
+        )}
       </div>
 
       {/* Reconciliation Cards List */}
@@ -101,13 +105,15 @@ const BankReconciliationView: React.FC = () => {
                       <span className="inline-block bg-[#1e293b] text-amber-300 border border-amber-500/30 rounded-full px-3 py-1 text-xs font-semibold">
                         PENDING PRESIDENT APPROVAL
                       </span>
-                      <Button
-                        size="sm"
-                        onClick={() => handleApproveClick(rec)}
-                        className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-3.5 py-1.5 h-8 rounded-lg cursor-pointer font-medium transition-all"
-                      >
-                        Approve & Sign-Off (President)
-                      </Button>
+                      {canManage && (
+                        <Button
+                          size="sm"
+                          onClick={() => handleApproveClick(rec)}
+                          className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-3.5 py-1.5 h-8 rounded-lg cursor-pointer font-medium transition-all"
+                        >
+                          Approve & Sign-Off (President)
+                        </Button>
+                      )}
                     </>
                   ) : (
                     <span className="inline-block bg-[#1e293b] text-emerald-300 border border-emerald-500/30 rounded-full px-3.5 py-1 text-xs font-semibold">

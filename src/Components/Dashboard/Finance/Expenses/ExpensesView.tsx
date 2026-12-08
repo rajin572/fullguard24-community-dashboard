@@ -8,6 +8,7 @@ import CreateExpenseVoucherModal from "./CreateExpenseVoucherModal";
 import ExpenseVoucherDetailModal from "./ExpenseVoucherDetailModal";
 import { DUMMY_EXPENSES, DUMMY_FINANCE_STATS } from "../financeDummyData";
 import { IExpenseVoucher } from "@/types";
+import { useCanManage } from "@/hooks/usePermissions";
 // import {
 //   useGetExpensesQuery,
 //   useSignoffExpenseVoucherMutation,
@@ -15,6 +16,7 @@ import { IExpenseVoucher } from "@/types";
 // import { tryCatchWrapper } from "@/utils/tryCatchWrapper";
 
 const ExpensesView: React.FC = () => {
+  const canManage = useCanManage();
   const [categoryFilter, setCategoryFilter] = useState("All Categories");
   const [currentPage, setCurrentPage] = useState(1);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
@@ -114,14 +116,16 @@ const ExpensesView: React.FC = () => {
             />
           </div>
 
-          <Button
-            type="button"
-            onClick={() => setIsCreateOpen(true)}
-            className="bg-orange-500 hover:bg-orange-600 text-white font-medium text-xs h-10 px-4 rounded-xl cursor-pointer shadow-sm flex items-center gap-1.5 transition-all"
-          >
-            <Plus className="size-4" />
-            <span>+ Record Expense Voucher</span>
-          </Button>
+          {canManage && (
+            <Button
+              type="button"
+              onClick={() => setIsCreateOpen(true)}
+              className="bg-orange-500 hover:bg-orange-600 text-white font-medium text-xs h-10 px-4 rounded-xl cursor-pointer shadow-sm flex items-center gap-1.5 transition-all"
+            >
+              <Plus className="size-4" />
+              <span>+ Record Expense Voucher</span>
+            </Button>
+          )}
         </div>
       </div>
 

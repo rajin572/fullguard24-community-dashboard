@@ -29,10 +29,21 @@ import {
 } from "./types";
 import { Link, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
+import usePermissions from "@/hooks/usePermissions";
 
 export function NavGroup({ title, activeCount, items }: NavGroupProps) {
   const { state, isMobile } = useSidebar();
   const href = useLocation().pathname;
+  const { canViewPath } = usePermissions();
+
+  // Only the pages the user's role grants; a module with none is hidden.
+  const visibleItems = items.flatMap((item): NavItem[] => {
+    if (!item.items || item.items.length === 0) {
+      return canViewPath(String(item.url ?? "")) ? [item] : [];
+    }
+    const subItems = item.items.filter((sub) => canViewPath(String(sub.url)));
+    return subItems.length ? [{ ...item, items: subItems } as NavCollapsible] : [];
+  });
 
   return (
     <SidebarGroup className="p-0">
@@ -49,7 +60,7 @@ export function NavGroup({ title, activeCount, items }: NavGroupProps) {
       </div>
 
       <SidebarMenu className="gap-1">
-        {items.map((item) => {
+        {visibleItems.map((item) => {
           // Skip utility/alias routes without icons in the main visible list
           if (!item.icon) return null;
 

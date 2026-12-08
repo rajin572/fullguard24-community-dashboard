@@ -8,9 +8,11 @@ import PayrollSectionHeader from "../shared/PayrollSectionHeader";
 import PayrollTableCard from "../shared/PayrollTableCard";
 import PayrollTag, { statusTagVariant } from "../shared/PayrollTag";
 import { PAYROLL_DARK_BUTTON_CLASS, PAYROLL_PRIMARY_BUTTON_CLASS } from "../shared/payrollStyles";
+import { useCanManage } from "@/hooks/usePermissions";
 // import { useGetLeaveListQuery } from "@/redux/features/payroll/payrollApi";
 
 const LeaveManagementView: React.FC = () => {
+  const canManage = useCanManage();
   const [isRecordLeaveOpen, setIsRecordLeaveOpen] = useState(false);
 
   // TODO: replace DUMMY_LEAVE_GOVERNANCE once the leave endpoint is live.
@@ -103,14 +105,16 @@ const LeaveManagementView: React.FC = () => {
         title="Employee Leave Governance (Holidays with Pay Act)"
         subtitle="Tracks Annual Vacation Leave (1 day per 22 days worked), Certified Sick Leave, and Maternity Leave."
         action={
-          <button
-            type="button"
-            onClick={() => setIsRecordLeaveOpen(true)}
-            className={cn(PAYROLL_PRIMARY_BUTTON_CLASS, "h-[29px] gap-[9px] bg-[#00aa7c] px-[16px] text-[12px]")}
-          >
-            <Plus className="size-4 stroke-[2.5]" />
-            Record Leave
-          </button>
+          canManage && (
+            <button
+              type="button"
+              onClick={() => setIsRecordLeaveOpen(true)}
+              className={cn(PAYROLL_PRIMARY_BUTTON_CLASS, "h-[29px] gap-[9px] bg-[#00aa7c] px-[16px] text-[12px]")}
+            >
+              <Plus className="size-4 stroke-[2.5]" />
+              Record Leave
+            </button>
+          )
         }
       />
 

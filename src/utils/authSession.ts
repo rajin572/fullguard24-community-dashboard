@@ -29,16 +29,42 @@ export const extractCommunityId = (
   return id != null ? Number(id) : null;
 };
 
-const toSessionUser = (user: ILoginUser, communityId: number | null): IJwtPayload => ({
+/**
+ * Claims the backend puts in the access token. Only `sub` is certain; the
+ * rest are read when present and win over the login response.
+ */
+interface IAccessTokenClaims {
+  sub?: string | number;
+  exp?: number;
+  role?: string;
+  user_type?: string;
+  community_id?: number | string | null;
+  permissions?: string[];
+}
+
+export const readTokenClaims = (token: string | null | undefined): IAccessTokenClaims => {
+  if (!token) return {};
+  try {
+    return decodedToken(token) as IAccessTokenClaims;
+  } catch {
+    return {};
+  }
+};
+
+const toSessionUser = (
+  user: ILoginUser,
+  communityId: number | null,
+  claims: IAccessTokenClaims
+): IJwtPayload => ({
   userId: String(user.id),
-  role: user.role?.name ?? "",
-  userType: user.user_type as CommunityUserType,
-  permissions: user.role?.permissions ?? [],
+  role: user.role?.name ?? claims.role ?? "",
+  userType: (claims.user_type ?? user.user_type) as CommunityUserType,
+  permissions: claims.permissions ?? user.role?.permissions ?? [],
   fullName: [user.first_name, user.last_name].filter(Boolean).join(" "),
   profileImage: user.avatar,
   email: user.email,
   phone: user.phone,
-  communityId,
+  communityId: claims.community_id != null ? Number(claims.community_id) : communityId,
 });
 
 export const saveSession = (
@@ -51,17 +77,22 @@ export const saveSession = (
   const expires = expiresInSeconds / 86400; // js-cookie takes days
   Cookies.set(ACCESS_TOKEN_KEY, accessToken, { path: "/", expires, secure: false });
   Cookies.set(REFRESH_TOKEN_KEY, refreshToken, { path: "/", expires, secure: false });
-  localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(toSessionUser(user, communityId)));
+  localStorage.setItem(
+    USER_STORAGE_KEY,
+    JSON.stringify(toSessionUser(user, communityId, readTokenClaims(accessToken)))
+  );
   window.dispatchEvent(new Event(TOKEN_UPDATED_EVENT));
 };
 
-/** Fills in the community id of a session saved without one. */
-export const setSessionCommunityId = (communityId: number) => {
+/** Merges fresh values (community id, role, permissions) into the saved user. */
+export const updateSessionUser = (patch: Partial<IJwtPayload>) => {
   const raw = localStorage.getItem(USER_STORAGE_KEY);
   if (!raw) return;
   try {
     const user = JSON.parse(raw) as IJwtPayload;
-    localStorage.setItem(USER_STORAGE_KEY, JSON.stringify({ ...user, communityId }));
+    const next = JSON.stringify({ ...user, ...patch });
+    if (next === raw) return;
+    localStorage.setItem(USER_STORAGE_KEY, next);
     window.dispatchEvent(new Event(TOKEN_UPDATED_EVENT));
   } catch {
     // Corrupt entry: leave it; getSessionUser treats it as signed out.
@@ -77,7 +108,7 @@ export const clearSession = () => {
 
 const isTokenExpired = (token: string): boolean => {
   try {
-    const { exp } = decodedToken(token) as { exp?: number };
+    const { exp } = decodedToken(token) as IAccessTokenClaims;
     return typeof exp === "number" && exp * 1000 <= Date.now();
   } catch {
     return true;
@@ -93,12 +124,24 @@ export const getSessionUser = (token: string | null): IJwtPayload | null => {
 
   try {
     const user = JSON.parse(raw) as IJwtPayload;
+    const claims = readTokenClaims(token);
+    const communityId =
+      claims.community_id != null ? Number(claims.community_id) : user.communityId ?? null;
     return isAllowedUserType(user.userType)
-      ? { ...user, communityId: user.communityId ?? null }
+      ? { ...user, communityId, permissions: user.permissions ?? [] }
       : null;
   } catch {
     return null;
   }
+};
+
+/**
+ * creator_id for the amenity and booking lists: a community_user sees only
+ * their own records, a community_admin sees the whole community.
+ */
+export const getCreatorScope = (): { creator_id?: string } => {
+  const user = getSessionUser(Cookies.get(ACCESS_TOKEN_KEY) ?? null);
+  return user?.userType === "community_user" ? { creator_id: user.userId } : {};
 };
 
 /** Backend (Laravel) returns at most 10 rows per page. */

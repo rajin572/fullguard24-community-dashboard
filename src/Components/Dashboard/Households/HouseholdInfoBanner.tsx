@@ -1,11 +1,13 @@
 import React from "react";
 import { Button } from "@/Components/ui/button";
+import { useCanManage } from "@/hooks/usePermissions";
 
 interface HouseholdInfoBannerProps {
   onAddResident?: () => void;
 }
 
 const HouseholdInfoBanner: React.FC<HouseholdInfoBannerProps> = ({ onAddResident }) => {
+  const canManage = useCanManage();
   return (
     <div className="flex flex-col justify-between gap-4 rounded-[16px] border border-[#22314a] bg-[#111a2d] p-4 shadow-xl sm:flex-row sm:items-center">
       <div>
@@ -17,7 +19,7 @@ const HouseholdInfoBanner: React.FC<HouseholdInfoBannerProps> = ({ onAddResident
         </p>
       </div>
 
-      {onAddResident && (
+      {canManage && onAddResident && (
         <Button
           type="button"
           onClick={onAddResident}

@@ -3,6 +3,7 @@ import ReusableTable, { Column } from "@/Components/ui/CustomUi/ReuseableTable";
 import Tag from "@/Components/ui/CustomUi/ReuseTag";
 import { Button } from "@/Components/ui/button";
 import { IExpenseVoucher } from "@/types";
+import { useCanManage } from "@/hooks/usePermissions";
 
 interface ExpensesTableProps {
   vouchers: IExpenseVoucher[];
@@ -23,6 +24,7 @@ const ExpensesTable: React.FC<ExpensesTableProps> = ({
   total,
   limit = 10,
 }) => {
+  const canManage = useCanManage();
   const columns: Column<IExpenseVoucher>[] = [
     {
       header: "VOUCHER #",
@@ -116,7 +118,7 @@ const ExpensesTable: React.FC<ExpensesTableProps> = ({
 
         return (
           <div className="flex items-center justify-end gap-2">
-            {isAwaitingPresident && (
+            {canManage && isAwaitingPresident && (
               <Button
                 size="sm"
                 onClick={() => onSignoff(row, "President")}
@@ -126,7 +128,7 @@ const ExpensesTable: React.FC<ExpensesTableProps> = ({
               </Button>
             )}
 
-            {isAwaitingTreasurer && (
+            {canManage && isAwaitingTreasurer && (
               <Button
                 size="sm"
                 onClick={() => onSignoff(row, "Treasurer")}

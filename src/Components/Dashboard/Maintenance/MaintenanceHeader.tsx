@@ -2,6 +2,7 @@ import React from "react";
 import { Wrench } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
+import usePermissions from "@/hooks/usePermissions";
 
 export type MaintenanceHeaderTab = "work-orders" | "vendors";
 
@@ -20,6 +21,7 @@ const MaintenanceHeader: React.FC<MaintenanceHeaderProps> = ({
   vendorsCount,
 }) => {
   const navigate = useNavigate();
+  const { canViewPath } = usePermissions();
 
   const handleTabClick = (tab: MaintenanceHeaderTab) => {
     onTabChange?.(tab);
@@ -49,31 +51,35 @@ const MaintenanceHeader: React.FC<MaintenanceHeaderProps> = ({
 
       {/* Top Module Tabs */}
       <div className="flex items-center gap-1.5 self-start xl:self-auto bg-[#0a101f]/80 p-1 rounded-xl border border-white/5">
-        <button
-          type="button"
-          onClick={() => handleTabClick("work-orders")}
-          className={cn(
-            "px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer",
-            activeTab === "work-orders"
-              ? "bg-[#2061ef] text-white shadow-md"
-              : "text-[#9fb3cf] hover:text-white hover:bg-white/5"
-          )}
-        >
-          Work Orders{workOrdersCount !== undefined && ` (${workOrdersCount})`}
-        </button>
+        {canViewPath("maintenance/work-orders") && (
+          <button
+            type="button"
+            onClick={() => handleTabClick("work-orders")}
+            className={cn(
+              "px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer",
+              activeTab === "work-orders"
+                ? "bg-[#2061ef] text-white shadow-md"
+                : "text-[#9fb3cf] hover:text-white hover:bg-white/5"
+            )}
+          >
+            Work Orders{workOrdersCount !== undefined && ` (${workOrdersCount})`}
+          </button>
+        )}
 
-        <button
-          type="button"
-          onClick={() => handleTabClick("vendors")}
-          className={cn(
-            "px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all cursor-pointer",
-            activeTab === "vendors"
-              ? "bg-[#2061ef] text-white shadow-md"
-              : "text-[#9fb3cf] hover:text-white hover:bg-white/5"
-          )}
-        >
-          Contractor Vendors{vendorsCount !== undefined && ` (${vendorsCount})`}
-        </button>
+        {canViewPath("maintenance/contractor-vendors") && (
+          <button
+            type="button"
+            onClick={() => handleTabClick("vendors")}
+            className={cn(
+              "px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all cursor-pointer",
+              activeTab === "vendors"
+                ? "bg-[#2061ef] text-white shadow-md"
+                : "text-[#9fb3cf] hover:text-white hover:bg-white/5"
+            )}
+          >
+            Contractor Vendors{vendorsCount !== undefined && ` (${vendorsCount})`}
+          </button>
+        )}
 
       </div>
     </div>

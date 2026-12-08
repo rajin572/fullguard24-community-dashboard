@@ -1,93 +1,44 @@
 import { useState } from "react";
+import { UserPlus, Users } from "lucide-react";
 import { Button } from "@/Components/ui/button";
-import ConfirmModal from "@/Components/ui/CustomUi/Modal/ConfirmModal";
-import { ISettingsUser } from "@/types";
-import { DUMMY_SETTINGS_USERS } from "../settingsDummyData";
+import { useCanManage } from "@/hooks/usePermissions";
 import SettingsSectionCard from "../SettingsSectionCard";
-import UsersTable from "./UsersTable";
-import InviteUserModal from "./InviteUserModal";
-// import {
-//   useGetSettingsUsersQuery,
-//   useDeactivateUserMutation,
-// } from "@/redux/features/settings/settingsApi";
-// import { tryCatchWrapper } from "@/utils/tryCatchWrapper";
-
-const LIMIT = 10;
+import AddUserModal from "./AddUserModal";
 
 const UsersRolesView: React.FC = () => {
-  const [currentPage, setCurrentPage] = useState(1);
-  const [isInviteOpen, setIsInviteOpen] = useState(false);
-  const [userToDeactivate, setUserToDeactivate] = useState<ISettingsUser | null>(null);
-
-  // TODO: wire to useGetSettingsUsersQuery once the endpoint exists.
-  // const { data, isFetching } = useGetSettingsUsersQuery(
-  //   { page: currentPage, limit: LIMIT },
-  //   { refetchOnMountOrArgChange: true }
-  // );
-  // const users = data?.data?.data ?? [];
-  // const total = data?.data?.meta?.total ?? 0;
-  const isFetching = false;
-  const users = DUMMY_SETTINGS_USERS;
-  const total = users.length;
-
-  // TODO: wire to useDeactivateUserMutation once the endpoint exists.
-  // const [deactivateUser] = useDeactivateUserMutation();
-  //
-  // const handleConfirmDeactivate = async (user: ISettingsUser) => {
-  //   const res = await tryCatchWrapper(
-  //     deactivateUser,
-  //     { params: { id: user._id } },
-  //     {
-  //       toastLoadingMessage: "Deactivating user...",
-  //       toastSuccessMessage: `${user.fullName} has been deactivated`,
-  //     }
-  //   );
-  //   if (res?.success) {
-  //     setUserToDeactivate(null);
-  //   }
-  // };
-  const handleConfirmDeactivate = () => setUserToDeactivate(null);
+  const canManage = useCanManage();
+  const [isAddOpen, setIsAddOpen] = useState(false);
 
   return (
     <div className="space-y-5">
       <SettingsSectionCard
-        title="Community User Accounts & Role Assignments"
-        description="Staff and executive seats provisioned inside the Phoenix Park Village 1 tenant."
+        title="Community User Accounts"
+        description="Create staff and executive accounts and give each one a role from Roles & Permissions."
         action={
-          <Button
-            type="button"
-            onClick={() => setIsInviteOpen(true)}
-            className="h-9 rounded-xl bg-[#5b3df5] px-4 text-xs font-semibold text-white hover:bg-[#4c2fe0]"
-          >
-            Invite New User
-          </Button>
+          canManage && (
+            <Button
+              type="button"
+              onClick={() => setIsAddOpen(true)}
+              className="h-9 rounded-xl bg-[#5b3df5] px-4 text-xs font-semibold text-white hover:bg-[#4c2fe0]"
+            >
+              <UserPlus className="size-3.5" />
+              Add New User
+            </Button>
+          )
         }
       />
 
-      <UsersTable
-        users={users}
-        isFetching={isFetching}
-        currentPage={currentPage}
-        setCurrentPage={setCurrentPage}
-        limit={LIMIT}
-        total={total}
-        onDeactivate={setUserToDeactivate}
-      />
+      {/* TODO: list users here once the get-users API exists. */}
+      <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-white/10 bg-[#0c1322] px-5 py-14 text-center">
+        <Users className="size-8 text-slate-500" />
+        <p className="text-sm font-medium text-white">User list coming soon</p>
+        <p className="max-w-md text-xs text-slate-400">
+          Users you add get their role&apos;s pages and buttons when they sign in. The list of
+          community users will show here once its API is ready.
+        </p>
+      </div>
 
-      <InviteUserModal open={isInviteOpen} onOpenChange={setIsInviteOpen} />
-
-      <ConfirmModal<ISettingsUser>
-        open={userToDeactivate !== null}
-        onCancel={() => setUserToDeactivate(null)}
-        currentRecord={userToDeactivate}
-        onConfirm={handleConfirmDeactivate}
-        title="Deactivate User"
-        description={`Are you sure you want to deactivate ${userToDeactivate?.fullName}? They will lose access to the community dashboard immediately.`}
-        confirmText="Deactivate"
-        cancelText="Cancel"
-        variant="danger"
-        iconPreset="block"
-      />
+      <AddUserModal open={isAddOpen} onOpenChange={setIsAddOpen} />
     </div>
   );
 };

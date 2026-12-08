@@ -4,6 +4,7 @@ import { IVendor } from "@/types";
 import { Skeleton } from "@/Components/ui/skeleton";
 import { Switch } from "@/Components/ui/switch";
 import { cn } from "@/lib/utils";
+import { useCanManage } from "@/hooks/usePermissions";
 
 interface ContractorVendorsViewProps {
   vendors: IVendor[];
@@ -38,6 +39,7 @@ const ContractorVendorsView: React.FC<ContractorVendorsViewProps> = ({
   onToggleStatus,
   onContactDispatch,
 }) => {
+  const canManage = useCanManage();
   const renderVendors = () => {
     if (isLoading) {
       return (
@@ -123,13 +125,15 @@ const ContractorVendorsView: React.FC<ContractorVendorsViewProps> = ({
                   >
                     {isActive ? "On-Contract Active" : "Inactive"}
                   </span>
-                  <Switch
-                    checked={isActive}
-                    disabled={togglingId === vendor.id}
-                    onCheckedChange={() => onToggleStatus(vendor)}
-                    aria-label={isActive ? "Deactivate vendor" : "Activate vendor"}
-                    className="cursor-pointer data-[state=checked]:bg-[#11c186] data-[state=unchecked]:bg-white/15"
-                  />
+                  {canManage && (
+                    <Switch
+                      checked={isActive}
+                      disabled={togglingId === vendor.id}
+                      onCheckedChange={() => onToggleStatus(vendor)}
+                      aria-label={isActive ? "Deactivate vendor" : "Activate vendor"}
+                      className="cursor-pointer data-[state=checked]:bg-[#11c186] data-[state=unchecked]:bg-white/15"
+                    />
+                  )}
                 </div>
 
                 <button
@@ -161,14 +165,16 @@ const ContractorVendorsView: React.FC<ContractorVendorsViewProps> = ({
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={onAddVendor}
-          className="bg-[#a855f7] hover:bg-[#9333ea] text-white px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition-colors cursor-pointer self-start sm:self-auto shrink-0 shadow-md shadow-purple-950/30"
-        >
-          <Plus className="size-4 stroke-[2.5]" />
-          <span>Add New Vendor</span>
-        </button>
+        {canManage && (
+          <button
+            type="button"
+            onClick={onAddVendor}
+            className="bg-[#a855f7] hover:bg-[#9333ea] text-white px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition-colors cursor-pointer self-start sm:self-auto shrink-0 shadow-md shadow-purple-950/30"
+          >
+            <Plus className="size-4 stroke-[2.5]" />
+            <span>Add New Vendor</span>
+          </button>
+        )}
       </div>
 
       {renderVendors()}

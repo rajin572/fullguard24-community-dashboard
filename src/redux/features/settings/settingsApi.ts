@@ -1,29 +1,11 @@
 import {
-  IGetSettingsSummaryResponse,
+  IApiResponse,
   IGetCommunitySettingsResponse,
-  IGetSettingsUsersResponse,
-  IGetPermissionMatrixResponse,
-  IGetAuditLogsResponse,
-  IInviteUserPayload,
+  IRole,
   IUpdateCommunitySettingsPayload,
 } from "@/types";
 import { baseApi } from "../../api/baseApi";
 import { tagTypes } from "../../tagTypes";
-
-export interface IGetSettingsUsersArgs {
-  page?: number;
-  limit?: number;
-  searchTerm?: string;
-  role?: string;
-  status?: string;
-}
-
-export interface IGetAuditLogsArgs {
-  page?: number;
-  limit?: number;
-  searchTerm?: string;
-  module?: string;
-}
 
 interface IMutationResponse {
   success: boolean;
@@ -32,14 +14,6 @@ interface IMutationResponse {
 
 const settingsApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
-    getSettingsSummary: builder.query<IGetSettingsSummaryResponse, void>({
-      query: () => ({
-        url: "/admin/settings/summary",
-        method: "GET",
-      }),
-      providesTags: [tagTypes.settings],
-    }),
-
     getCommunitySettings: builder.query<IGetCommunitySettingsResponse, void>({
       query: () => ({
         url: "/admin/settings/community",
@@ -60,83 +34,65 @@ const settingsApi = baseApi.injectEndpoints({
       invalidatesTags: [tagTypes.settings],
     }),
 
-    getSettingsUsers: builder.query<
-      IGetSettingsUsersResponse,
-      IGetSettingsUsersArgs | void
-    >({
-      query: (params) => ({
-        url: "/admin/settings/users",
+    // GET /v1/roles — roles the signed-in community admin created (not paginated).
+    getRoles: builder.query<IApiResponse<IRole[]>, void>({
+      query: () => ({
+        url: "/v1/roles",
         method: "GET",
-        params: {
-          page: params?.page,
-          limit: params?.limit,
-          searchParams: params?.searchTerm,
-          role: params?.role,
-          status: params?.status,
-        },
       }),
       providesTags: [tagTypes.settings],
     }),
 
-    inviteUser: builder.mutation<IMutationResponse, { body: IInviteUserPayload }>({
+    // GET /v1/roles/:id
+    getRoleDetails: builder.query<IApiResponse<IRole>, number>({
+      query: (id) => ({
+        url: `/v1/roles/${id}`,
+        method: "GET",
+      }),
+      providesTags: [tagTypes.settings],
+    }),
+
+    // POST /v1/roles — form-data: name, permissions[]
+    createRole: builder.mutation<IApiResponse<IRole>, { body: FormData }>({
       query: ({ body }) => ({
-        url: "/admin/settings/users/invite",
+        url: "/v1/roles",
         method: "POST",
         body,
       }),
       invalidatesTags: [tagTypes.settings],
     }),
 
-    deactivateUser: builder.mutation<IMutationResponse, { params: { id: string } }>({
-      query: ({ params }) => ({
-        url: `/admin/settings/users/${params.id}/deactivate`,
-        method: "PATCH",
+    // POST /v1/roles/:id — form-data: name, permissions[], _method=PUT
+    updateRole: builder.mutation<IApiResponse<IRole>, { params: { id: number }; body: FormData }>({
+      query: ({ params, body }) => ({
+        url: `/v1/roles/${params.id}`,
+        method: "POST",
+        body,
       }),
       invalidatesTags: [tagTypes.settings],
     }),
 
-    deleteUser: builder.mutation<IMutationResponse, { params: { id: string } }>({
-      query: ({ params }) => ({
-        url: `/admin/settings/users/${params.id}`,
-        method: "DELETE",
+    // POST /v1/create-user — form-data: first_name, last_name, email, phone,
+    // user_type (always community_user here), role_id, password
+    createUser: builder.mutation<IMutationResponse, { body: FormData }>({
+      query: ({ body }) => ({
+        url: "/v1/create-user",
+        method: "POST",
+        body,
       }),
       invalidatesTags: [tagTypes.settings],
-    }),
-
-    getPermissionMatrix: builder.query<IGetPermissionMatrixResponse, void>({
-      query: () => ({
-        url: "/admin/settings/permission-matrix",
-        method: "GET",
-      }),
-      providesTags: [tagTypes.settings],
-    }),
-
-    getAuditLogs: builder.query<IGetAuditLogsResponse, IGetAuditLogsArgs | void>({
-      query: (params) => ({
-        url: "/admin/settings/audit-logs",
-        method: "GET",
-        params: {
-          page: params?.page,
-          limit: params?.limit,
-          searchParams: params?.searchTerm,
-          module: params?.module,
-        },
-      }),
-      providesTags: [tagTypes.settings],
     }),
   }),
 });
 
 export const {
-  useGetSettingsSummaryQuery,
   useGetCommunitySettingsQuery,
   useUpdateCommunitySettingsMutation,
-  useGetSettingsUsersQuery,
-  useInviteUserMutation,
-  useDeactivateUserMutation,
-  useDeleteUserMutation,
-  useGetPermissionMatrixQuery,
-  useGetAuditLogsQuery,
+  useGetRolesQuery,
+  useGetRoleDetailsQuery,
+  useCreateRoleMutation,
+  useUpdateRoleMutation,
+  useCreateUserMutation,
 } = settingsApi;
 
 export default settingsApi;

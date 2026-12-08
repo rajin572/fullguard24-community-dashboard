@@ -6,6 +6,7 @@ import useUserData from "@/hooks/useUserData";
 import { MAX_PAGE_LIMIT } from "@/utils/authSession";
 import { useGetPendingVerificationsQuery } from "@/redux/features/verification/verificationApi";
 import { useGetMeQuery } from "@/redux/features/auth/authApi";
+import usePermissions from "@/hooks/usePermissions";
 
 export type ResidentsHeaderTab = "households" | "verifications";
 
@@ -17,6 +18,7 @@ const ResidentsHeader: React.FC<ResidentsHeaderProps> = ({
   activeTab = "households",
 }) => {
   const navigate = useNavigate();
+  const { canViewPath } = usePermissions();
   const communityId = useUserData()?.communityId ?? null;
 
   // Same args as the Verification Requests page's first page, so RTK Query
@@ -54,36 +56,40 @@ const ResidentsHeader: React.FC<ResidentsHeaderProps> = ({
 
       {/* Top Module Tabs */}
       <div className="flex items-center gap-1.5 self-start xl:self-auto bg-[#0a101f]/80 p-1 rounded-xl border border-white/5">
-        <button
-          type="button"
-          onClick={() => handleTabClick("households")}
-          className={cn(
-            "px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all cursor-pointer",
-            activeTab === "households"
-              ? "bg-[#2061ef] text-white shadow-md"
-              : "text-[#9fb3cf] hover:text-white hover:bg-white/5"
-          )}
-        >
-          Residents / Households
-        </button>
+        {canViewPath("residents/households") && (
+          <button
+            type="button"
+            onClick={() => handleTabClick("households")}
+            className={cn(
+              "px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all cursor-pointer",
+              activeTab === "households"
+                ? "bg-[#2061ef] text-white shadow-md"
+                : "text-[#9fb3cf] hover:text-white hover:bg-white/5"
+            )}
+          >
+            Residents / Households
+          </button>
+        )}
 
-        <button
-          type="button"
-          onClick={() => handleTabClick("verifications")}
-          className={cn(
-            "px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 cursor-pointer",
-            activeTab === "verifications"
-              ? "bg-[#2061ef] text-white shadow-md"
-              : "text-[#9fb3cf] hover:text-white hover:bg-white/5"
-          )}
-        >
-          <span>Verification Requests</span>
-          {verificationCount > 0 && (
-            <span className="min-w-4.5 h-4.5 px-1 rounded-full bg-[#ffa500] text-black font-bold text-[10px] flex items-center justify-center shrink-0">
-              {verificationCount}
-            </span>
-          )}
-        </button>
+        {canViewPath("residents/verifications") && (
+          <button
+            type="button"
+            onClick={() => handleTabClick("verifications")}
+            className={cn(
+              "px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 cursor-pointer",
+              activeTab === "verifications"
+                ? "bg-[#2061ef] text-white shadow-md"
+                : "text-[#9fb3cf] hover:text-white hover:bg-white/5"
+            )}
+          >
+            <span>Verification Requests</span>
+            {verificationCount > 0 && (
+              <span className="min-w-4.5 h-4.5 px-1 rounded-full bg-[#ffa500] text-black font-bold text-[10px] flex items-center justify-center shrink-0">
+                {verificationCount}
+              </span>
+            )}
+          </button>
+        )}
       </div>
     </div>
   );

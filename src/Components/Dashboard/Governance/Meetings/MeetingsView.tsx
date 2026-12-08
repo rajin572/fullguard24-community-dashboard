@@ -16,10 +16,12 @@ import { INDIGO_BUTTON_CLASS } from "../shared/governanceStyles";
 import MeetingCard from "./MeetingCard";
 import MeetingDetailModal from "./MeetingDetailModal";
 import ScheduleMeetingModal from "./ScheduleMeetingModal";
+import { useCanManage } from "@/hooks/usePermissions";
 
 const emptyClassName = "py-10 text-center text-sm text-secondbase-color";
 
 const MeetingsView: React.FC = () => {
+  const canManage = useCanManage();
   const communityId = useUserData()?.communityId ?? null;
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
@@ -109,10 +111,12 @@ const MeetingsView: React.FC = () => {
         title="Community Meetings, AGMs & Minutes Documentation"
         description="Official statutory general meetings, town halls, electronic voting on motions, and AI-assisted minutes transcription."
         action={
-          <Button type="button" onClick={openSchedule} className={`h-9 px-4 ${INDIGO_BUTTON_CLASS}`}>
-            <Plus className="size-4" />
-            Schedule Meeting
-          </Button>
+          canManage && (
+            <Button type="button" onClick={openSchedule} className={`h-9 px-4 ${INDIGO_BUTTON_CLASS}`}>
+              <Plus className="size-4" />
+              Schedule Meeting
+            </Button>
+          )
         }
       />
 

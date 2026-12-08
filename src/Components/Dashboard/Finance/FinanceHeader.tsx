@@ -1,6 +1,7 @@
 import React from "react";
 import { DollarSign } from "lucide-react";
 import { cn } from "@/lib/utils";
+import usePermissions from "@/hooks/usePermissions";
 
 export type FinanceTabKey =
   | "invoices"
@@ -19,6 +20,7 @@ const FinanceHeader: React.FC<FinanceHeaderProps> = ({
   activeTab,
   onTabChange,
 }) => {
+  const { canViewPath } = usePermissions();
   const tabs: {
     key: FinanceTabKey;
     label: string;
@@ -55,7 +57,7 @@ const FinanceHeader: React.FC<FinanceHeaderProps> = ({
 
       {/* Tabs navigation pills */}
       <div className="flex items-center gap-1.5 p-1 rounded-xl bg-[#0b1324] border border-white/10 overflow-x-auto shrink-0 scrollbar-none">
-        {tabs.map((tab) => {
+        {tabs.filter((tab) => canViewPath(`finance/${tab.key}`)).map((tab) => {
           const isActive = activeTab === tab.key;
           return (
             <button

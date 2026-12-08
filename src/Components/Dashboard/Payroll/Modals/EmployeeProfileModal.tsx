@@ -18,6 +18,7 @@ import PayrollTag, { statusTagVariant } from "../shared/PayrollTag";
 import { getInitials } from "../shared/PayrollAvatar";
 import { PAYROLL_DARK_BUTTON_CLASS, PAYROLL_PRIMARY_BUTTON_CLASS } from "../shared/payrollStyles";
 import UploadDocumentModal from "./UploadDocumentModal";
+import { useCanManage } from "@/hooks/usePermissions";
 // import { useGetEmployeeDetailsQuery } from "@/redux/features/payroll/payrollApi";
 
 type ProfileTab = "overview" | "employment" | "compensation" | "timesheets" | "leave" | "payslips" | "documents";
@@ -98,6 +99,7 @@ const EmployeeProfileModal: React.FC<EmployeeProfileModalProps> = ({
   onViewPayslip,
   onEditEmployee,
 }) => {
+  const canManage = useCanManage();
   const [activeTab, setActiveTab] = useState<ProfileTab>("overview");
   const [isUploadOpen, setIsUploadOpen] = useState(false);
 
@@ -295,13 +297,15 @@ const EmployeeProfileModal: React.FC<EmployeeProfileModalProps> = ({
           <span className="text-[#8296b2]">{profile.department}</span>
         </p>
       </div>
-      <button
-        type="button"
-        onClick={() => onEditEmployee(profile)}
-        className="mt-[10px] inline-flex h-[29px] shrink-0 cursor-pointer items-center rounded-[8px] border border-[#2a3b52] bg-[#1d2b3f] px-[15px] text-[12px] font-semibold text-white transition-colors hover:bg-[#24354d]"
-      >
-        Edit Profile
-      </button>
+      {canManage && (
+        <button
+          type="button"
+          onClick={() => onEditEmployee(profile)}
+          className="mt-[10px] inline-flex h-[29px] shrink-0 cursor-pointer items-center rounded-[8px] border border-[#2a3b52] bg-[#1d2b3f] px-[15px] text-[12px] font-semibold text-white transition-colors hover:bg-[#24354d]"
+        >
+          Edit Profile
+        </button>
+      )}
     </div>
   );
 
@@ -375,13 +379,15 @@ const EmployeeProfileModal: React.FC<EmployeeProfileModalProps> = ({
                 className="pb-[15px]"
                 headerClassName="min-h-[60px] border-b border-[#1d2b41] px-[14px] pt-[15px] pb-[10px]"
                 action={
-                  <button
-                    type="button"
-                    onClick={() => onEditEmployee(profile)}
-                    className={cn(PAYROLL_PRIMARY_BUTTON_CLASS, "h-[28px] rounded-[8px] px-[13px] text-[8.2px]")}
-                  >
-                    Adjust Salary / Rate
-                  </button>
+                  canManage && (
+                    <button
+                      type="button"
+                      onClick={() => onEditEmployee(profile)}
+                      className={cn(PAYROLL_PRIMARY_BUTTON_CLASS, "h-[28px] rounded-[8px] px-[13px] text-[8.2px]")}
+                    >
+                      Adjust Salary / Rate
+                    </button>
+                  )
                 }
               >
                 <div className="mt-[14px] grid gap-[11px] px-[14px] sm:grid-cols-4">
@@ -500,14 +506,16 @@ const EmployeeProfileModal: React.FC<EmployeeProfileModalProps> = ({
             <ProfileSection>
               <div className="mx-[16px] flex min-h-[49px] items-center justify-between gap-3 border-b border-[#1d2b41]">
                 <h3 className="text-[12px] font-semibold leading-[15px] text-[#f8fbff]">HR &amp; Statutory Records</h3>
-                <button
-                  type="button"
-                  onClick={() => setIsUploadOpen(true)}
-                  className={cn(PAYROLL_PRIMARY_BUTTON_CLASS, "h-[27px] gap-[5px] rounded-[7px] px-[12px] text-[11.5px]")}
-                >
-                  <Plus className="size-3.5 stroke-[2.5]" />
-                  Upload Document
-                </button>
+                {canManage && (
+                  <button
+                    type="button"
+                    onClick={() => setIsUploadOpen(true)}
+                    className={cn(PAYROLL_PRIMARY_BUTTON_CLASS, "h-[27px] gap-[5px] rounded-[7px] px-[12px] text-[11.5px]")}
+                  >
+                    <Plus className="size-3.5 stroke-[2.5]" />
+                    Upload Document
+                  </button>
+                )}
               </div>
               {documents.length === 0 ? (
                 <p className="py-[28px] text-center text-[8.5px] text-[#93a6c0]">No documents uploaded yet.</p>

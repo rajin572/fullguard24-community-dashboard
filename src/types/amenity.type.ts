@@ -1,147 +1,154 @@
-import { IMeta } from "./common.type";
+export type AmenityStatus = "active" | "inactive";
 
-export type AmenityStatus =
-  | "Active (Available for Residents)"
-  | "Partial (Maintenance)"
-  | "Inactive";
+export type AmenityPricingType = "Direct Rental Charge" | "Refundable Security Deposit" | "Free";
 
-export type AmenityAvailabilityBadge =
-  | "Available for Booking"
-  | "Partial (Maintenance)"
-  | "Under Maintenance";
-
-export type ReservationStatus =
-  | "CONFIRMED"
-  | "UPCOMING"
-  | "PENDING APPROVAL"
-  | "COMPLETED"
-  | "CANCELLED";
-
-export interface IAmenityRecentBookingItem {
-  _id: string;
-  residentName: string;
-  lotNumber: string;
-  dateSlot: string;
-  status: ReservationStatus;
+export interface IAmenityBookingSlot {
+  slot_name: string;
+  /** "HH:mm:ss" */
+  start_time: string;
+  end_time: string;
+  /** e.g. "Morning (9:00 AM – 1:00 PM)"; also the value a block's slot_name is sent as. */
+  label: string;
+  /** Only on GET /v1/amenities/:id?date= */
+  status?: string;
+  is_available?: boolean;
 }
 
-export interface IAmenityItem {
-  _id: string;
-  name: string;
-  tagline: string;
+export interface IAmenity {
+  id: number;
+  community_id: number;
+  created_by: number;
+  amenity_image: string | null;
+  amenity_name: string;
+  amenity_type: string | null;
   category: string;
   location: string;
-  description: string;
-  includedEquipment: string[];
   capacity: number;
-  operatingHours: string;
-  operatingDays: string;
-  bookingDuration: string;
-  feeDeposit: string;
-  rentalFee?: number;
-  advanceWindow: string;
-  advanceBookingLimitDays?: number;
-  pricingType?: string;
-  approvalType: "Required" | "Instant";
-  requireApproval?: boolean;
+  /** "9:00 AM - 10:00 PM" */
+  operating_hours: string;
+  /** "Monday - Sunday" */
+  operating_days: string;
+  /** Hours */
+  booking_duration: number;
+  /** Days */
+  advance_booking_limit: number;
+  pricing_type: string;
+  rental_fee: number | null;
+  security_money: number | null;
   status: AmenityStatus;
-  availabilityStatus: AmenityAvailabilityBadge;
-  upcomingBookingsCount: number;
-  cancellationPolicy?: string;
-  bylawsAndRules?: string[];
-  availableSlots?: string[];
-  recentBookings?: IAmenityRecentBookingItem[];
-  createdAt?: string;
-  updatedAt?: string;
-}
-
-export interface IAmenityReservationItem {
-  _id: string;
-  reservationCode: string;
-  amenityName: string;
-  amenityId?: string;
-  residentName: string;
-  lotNumber: string;
-  scheduledDate: string;
-  timeSlot: string;
-  guestCount: number;
-  guestCountLabel?: string;
-  purpose: string;
-  status: ReservationStatus;
-  createdDate: string;
-  notesAndDeposit?: string;
-  createdAt?: string;
-  updatedAt?: string;
-}
-
-export interface IFacilitySlotMatrixSlot {
-  id: string;
-  name: string;
-  timeRange: string;
-  status: "AVAILABLE" | "BOOKED" | "BLOCKED";
-  subtext: string;
-}
-
-export interface ICreateAmenityPayload {
-  name: string;
-  tagline: string;
-  category: string;
-  location: string;
-  capacity: number;
-  operatingHours: string;
-  operatingDays: string;
-  bookingDuration: number;
-  advanceBookingLimitDays: number;
-  pricingDeposit: string;
-  rentalFee: number;
-  status: string;
-  requireApproval: boolean;
   description: string;
-  cancellationRules: string;
-  rulesAndBylaws: string;
-  includedItems: string;
-  availableBookingSlots: string;
+  cancellation_rules: string | null;
+  rules_and_bylaws: string[] | null;
+  included_items_and_gear: string[] | null;
+  available_booking_slots: IAmenityBookingSlot[] | null;
+  created_at: string;
+  updated_at: string;
 }
 
-export interface IBlockSlotPayload {
-  facilityId?: string;
-  facilityName: string;
-  dateToBlock: string;
-  timeSlot: string;
+export interface IAmenityDetails extends IAmenity {
+  selected_date?: string;
+}
+
+export interface IAmenityCount {
+  total_amenity: number;
+  total_bookable_amenity: number;
+  upcoming_confirmed: number;
+}
+
+export type AmenityBookingStatus = "confirmed" | "cancelled" | "pending" | "completed";
+
+/** Booking row of GET /v1/booking-and-reservations. */
+export interface IAmenityBooking {
+  id: number;
+  amenity_id: number;
+  user_id: number | null;
+  vendor_id: number | null;
+  event_title: string | null;
+  /** YYYY-MM-DD */
+  booking_date: string;
+  slot_name: string | null;
+  /** "HH:mm" */
+  start_time: string | null;
+  end_time: string | null;
+  attendees: number | null;
+  /** Already prefixed, e.g. "Lot 125" */
+  lot_number: string | null;
+  pricing_type: string | null;
+  /** Decimal strings, e.g. "10000.00" */
+  rental_fee: string | null;
+  security_money: string | null;
+  payment_status: string | null;
+  currency: string | null;
+  booking_status: AmenityBookingStatus;
+  created_at: string | null;
+  updated_at: string | null;
+  user: {
+    id: number;
+    first_name: string | null;
+    last_name: string | null;
+    email: string | null;
+    phone: string | null;
+    avatar: string | null;
+  } | null;
+  amenity: { id: number; amenity_name: string } | null;
+}
+
+/** Item of GET /v1/bookings/calendar (grouped by YYYY-MM-DD). */
+export interface ICalendarBooking {
+  id: number;
+  amenity_id: number;
+  amenity_name: string;
+  event_title: string | null;
+  booking_date: string;
+  /** "2026-12-13T09:10" */
+  start: string;
+  end: string;
+  slot_name: string | null;
+  lot_number: string | null;
+  booking_status: AmenityBookingStatus;
+}
+
+/** `{ "2026-12-13": [...] }`, or `[]` when the range has no bookings. */
+export type CalendarBookingsByDay = Record<string, ICalendarBooking[]> | [];
+
+export interface IAmenityBlockedDate {
+  id: number;
+  amenity_id: number;
+  blocked_date: string;
+  slot_name: string;
   reason: string;
+  created_at: string;
+  updated_at: string;
 }
 
-export interface IGetAmenitiesResponse {
-  success: boolean;
-  statusCode: number;
-  message: string;
-  data: {
-    data: IAmenityItem[];
-    meta: IMeta;
-  };
+export interface IGetAmenitiesArgs {
+  page?: number;
+  per_page?: number;
+  search?: string;
+  status?: AmenityStatus;
+  category?: string;
 }
 
-export interface IGetReservationsResponse {
-  success: boolean;
-  statusCode: number;
-  message: string;
-  data: {
-    data: IAmenityReservationItem[];
-    meta: IMeta;
-  };
+export interface IGetAmenityBookingsArgs {
+  page?: number;
+  per_page?: number;
+  search?: string;
+  booking_status?: AmenityBookingStatus;
+  /** YYYY-MM-DD */
+  date?: string;
 }
 
-export interface IGetAmenityDetailsResponse {
-  success: boolean;
-  statusCode: number;
-  message: string;
-  data: IAmenityItem;
+export interface IGetCalendarBookingsArgs {
+  start_date: string;
+  end_date: string;
+  amenity_id?: number;
+  status?: AmenityBookingStatus;
 }
 
-export interface IGetReservationDetailsResponse {
-  success: boolean;
-  statusCode: number;
-  message: string;
-  data: IAmenityReservationItem;
+export interface IGetBlockedDatesArgs {
+  amenityId: number;
+  page?: number;
+  per_page?: number;
+  /** YYYY-MM */
+  month?: string;
 }
-

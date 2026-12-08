@@ -1,5 +1,3 @@
-import { IMeta } from "./common.type";
-
 export interface IAdminProfile {
   fullName: string;
   email: string;
@@ -11,43 +9,6 @@ export interface IGetProfileResponse {
   statusCode: number;
   message: string;
   data: IAdminProfile;
-}
-
-export type SettingsUserRole =
-  | "president"
-  | "vice_president"
-  | "secretary"
-  | "treasurer"
-  | "property_manager"
-  | "admin_staff"
-  | "super_admin";
-
-export type SettingsUserStatus = "ACTIVE" | "DEACTIVATED";
-
-export interface ISettingsUser {
-  _id: string;
-  fullName: string;
-  email: string;
-  phone: string;
-  role: SettingsUserRole;
-  status: SettingsUserStatus;
-}
-
-export interface IGetSettingsUsersResponse {
-  success: boolean;
-  statusCode: number;
-  message: string;
-  data: {
-    data: ISettingsUser[];
-    meta: IMeta;
-  };
-}
-
-export interface IInviteUserPayload {
-  fullName: string;
-  email: string;
-  role: SettingsUserRole;
-  phone: string;
 }
 
 export type PolicyTone = "success" | "warning" | "info";
@@ -81,66 +42,13 @@ export interface IUpdateCommunitySettingsPayload {
   postalZone: string;
 }
 
-export type PermissionCellStyle =
-  | "text"
-  | "neutral"
-  | "success"
-  | "warning"
-  | "purple";
-
-export interface IPermissionCell {
-  label: string;
-  style: PermissionCellStyle;
-}
-
-export type PermissionCapability =
-  | "view"
-  | "create"
-  | "edit"
-  | "approve"
-  | "publish";
-
-export interface IPermissionMatrixRow
-  extends Record<PermissionCapability, IPermissionCell | null> {
-  _id: string;
-  module: string;
-}
-
-export interface IGetPermissionMatrixResponse {
-  success: boolean;
-  statusCode: number;
-  message: string;
-  data: IPermissionMatrixRow[];
-}
-
-export interface IAuditLogEntry {
-  _id: string;
-  createdAt: string;
-  actorName: string;
-  actorRole: string;
-  action: string;
-  module: string;
-  target: string;
-  diff: string | null;
-  reason: string;
-}
-
-export interface IGetAuditLogsResponse {
-  success: boolean;
-  statusCode: number;
-  message: string;
-  data: {
-    data: IAuditLogEntry[];
-    meta: IMeta;
-  };
-}
-
-export interface IGetSettingsSummaryResponse {
-  success: boolean;
-  statusCode: number;
-  message: string;
-  data: {
-    usersCount: number;
-    auditLogsCount: number;
-  };
+/** A community role: GET /v1/roles and GET /v1/roles/:id. */
+export interface IRole {
+  id: number;
+  name: string;
+  /** Dashboard permissions, e.g. "finance.invoices.view" (see utils/permissions). */
+  permissions: string[];
+  created_by: number | null;
+  created_at: string;
+  updated_at: string;
 }

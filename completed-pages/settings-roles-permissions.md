@@ -1,0 +1,81 @@
+# Settings → Users, Roles & Permissions
+
+Routes: `/admin/settings/users`, `/admin/settings/permissions` (Community Settings at `/admin/settings/community` is unchanged and still uses sample data; its API isn't ready).
+
+The **Audit / Activity Log** tab was removed completely (route, tab, sidebar link, types, API stub, sample data).
+
+## 1. APIs
+
+| Use | Method & URL | Params / body | Live check |
+|---|---|---|---|
+| Roles list (Roles & Permissions tab, tab count, role dropdown in Add User) | `GET /v1/roles` | — (`community_id` is added by `baseQuery`) | ✅ real data (2 roles) |
+| Role details (Edit Role prefill) | `GET /v1/roles/:id` | — | ✅ |
+| Create role | `POST /v1/roles` | form-data: `name`, `permissions[]` (repeated) | ✅ request shape (dry-run; not sent) |
+| Update role | `POST /v1/roles/:id` | form-data: `name`, `permissions[]`, `_method=PUT` | ✅ sent unchanged for role 8 → success |
+| Add user | `POST /v1/create-user` | form-data: `first_name`, `last_name`, `email`, `phone`, `user_type`, `role_id`, `password` | ✅ request shape (dry-run; not sent) |
+
+- `user_type` is always `community_user` and is not a form field (`AddUserModal.tsx`).
+- There is no get-users API yet, so the Users tab shows the Add New User button and a "User list coming soon" card.
+- A delete-role request exists in Postman but was not shared, so there is no Delete button.
+
+Code: `src/redux/features/settings/settingsApi.ts`, `src/types/settings.type.ts` (`IRole`), `src/schemas/rolePermissions.ts`, `src/schemas/createCommunityUser.ts`, `src/Components/Dashboard/Settings/RolesPermissions/*`, `src/Components/Dashboard/Settings/UsersRoles/*`.
+
+## 2. Permission model
+
+The catalog lives in `src/utils/permissions.ts` (`PERMISSION_MODULES`). It mirrors the sidebar: every sub-page has two permissions:
+
+- `<module>.<page>.view` shows the page: sidebar link, route and in-page tab.
+- `<module>.<page>.manage` shows its action buttons: add, edit, delete, approve, assign, block, sign-off. It only counts together with `.view`.
+
+There are 33 pages, so 66 permissions. Examples: `finance.invoices.view`, `governance.notices.manage`, `settings.roles.manage`.
+
+Rules:
+- A `community_admin` can do everything; the checks are skipped.
+- A `community_user` gets exactly their role's `permissions`.
+- Permission strings outside the catalog (e.g. `user.add` from Postman) are kept untouched on save, and the Edit modal lists them as "Also kept".
+
+Role form (`PermissionMatrixField`):
+- Module rows tick or untick all of that module's pages; a partial state shows a minus.
+- Ticking Manage also ticks View; unticking View also unticks Manage.
+
+### Where it's enforced (frontend)
+
+| Layer | File |
+|---|---|
+| Hook: `usePermissions()` (`can`, `canPage`, `canViewPath`) and `useCanManage(pageKey?)`, which reads the current route | `src/hooks/usePermissions.ts` |
+| Sidebar: hides pages, and a module when none of its pages are left | `src/Components/Shared/nav-group.tsx` |
+| Routes: a page you can't view redirects to another page of the same module, else to the first allowed page, else shows "No pages assigned" | `src/Components/Shared/PermissionGate.tsx` (wraps `<Outlet/>` in `DashboardLayout`) |
+| In-page tabs | Residents, Security, Maintenance, Amenities, Finance, Payroll, Governance and Settings headers |
+| Action buttons (`canManage && …`) | every create / edit / delete / approve / assign / block / sign-off button across Residents, Maintenance, Amenities, Finance, Payroll, Governance and Settings. The Overview "Approve" uses `residents.verifications.manage`. |
+
+Security pages are read-only for now, so they have no buttons to gate.
+
+### Session
+
+`src/utils/authSession.ts`:
+- `readTokenClaims()` decodes the access token. `community_id`, `user_type` and `permissions` are taken from the token when present and win over the login response. `getSessionUser()` also reads `community_id` from the token on every call.
+- `updateSessionUser()` patches the saved user.
+
+`src/hooks/useSessionSync.ts` (replaces `useCommunitySync`) calls `GET /v1/auth/me` once per dashboard load. It refreshes `role` and `permissions`, so a role change applies without signing in again, and it fills a missing community id.
+
+**Token today:** the token in the test browser (issued 2026-12-07) only has `iss, iat, exp, nbf, jti, sub, prv, role`. The new claims need a fresh login to check (see client-pending-items.md).
+
+## 3. Verified live (admin session, then a simulated community_user)
+
+- The roles list, Edit prefill and the matrix behaviour work. Update was sent unchanged and succeeded.
+- The create-role and create-user bodies are correct (dry-run).
+- Simulated community_user with dashboard, verifications (view), invoices (view and manage), payments (view) and roles (view):
+  - The sidebar showed only those pages.
+  - Finance tabs: only Invoices and Payments.
+  - Invoices showed Create Invoice and Batch. Payments had no Record button.
+  - Verification cards had no Approve/Reject buttons.
+  - Roles showed "View only" and no Create Role button.
+  - Redirects: `/finance/fees` → Invoices, `/visitors` → Dashboard, `/residents` → Verification Requests, `/settings/users` → Roles & Permissions.
+  - With no permissions, the "No pages assigned" screen showed.
+
+## 4. Open
+
+- A get-users API, for the Users list (and later deactivate or delete).
+- The delete-role API (URL and method).
+- Confirm the access-token claim names (`community_id`, `user_type`, `permissions`?) from a fresh login.
+- The backend should check these same permission strings server-side. Hiding buttons is UX only.

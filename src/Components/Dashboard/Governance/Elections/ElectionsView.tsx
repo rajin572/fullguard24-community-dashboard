@@ -12,10 +12,12 @@ import { INDIGO_BUTTON_CLASS } from "../shared/governanceStyles";
 import CreateElectionModal from "./CreateElectionModal";
 import ElectionCard from "./ElectionCard";
 import ElectionDetailView from "./ElectionDetailView";
+import { useCanManage } from "@/hooks/usePermissions";
 
 const emptyClassName = "py-10 text-center text-sm text-secondbase-color";
 
 const ElectionsView: React.FC = () => {
+  const canManage = useCanManage();
   const communityId = useUserData()?.communityId ?? null;
   const [page, setPage] = useState(1);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
@@ -67,10 +69,12 @@ const ElectionsView: React.FC = () => {
         title="Community Elections & Results"
         description="Create elections with multiple positions, review nominations, open voting and publish certified results."
         action={
-          <Button type="button" onClick={() => setIsCreateOpen(true)} className={`h-9 px-4 ${INDIGO_BUTTON_CLASS}`}>
-            <Plus className="size-4" />
-            Create Election
-          </Button>
+          canManage && (
+            <Button type="button" onClick={() => setIsCreateOpen(true)} className={`h-9 px-4 ${INDIGO_BUTTON_CLASS}`}>
+              <Plus className="size-4" />
+              Create Election
+            </Button>
+          )
         }
       />
 

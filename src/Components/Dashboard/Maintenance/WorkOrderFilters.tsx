@@ -8,6 +8,7 @@ import {
   SelectValue,
 } from "@/Components/ui/select";
 import { WORK_ORDER_CATEGORIES, WORK_ORDER_STATUSES } from "./workOrderDisplay";
+import { useCanManage } from "@/hooks/usePermissions";
 
 interface WorkOrderFiltersProps {
   searchTerm: string;
@@ -28,6 +29,7 @@ const WorkOrderFilters: React.FC<WorkOrderFiltersProps> = ({
   onStatusChange,
   onCreateWorkOrder,
 }) => {
+  const canManage = useCanManage();
   return (
     <div className="bg-[#0c1322] border border-white/10 rounded-2xl p-4 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4 mb-6 shadow-sm">
       {/* Search Input */}
@@ -72,14 +74,16 @@ const WorkOrderFilters: React.FC<WorkOrderFiltersProps> = ({
           </SelectContent>
         </Select>
 
-        <button
-          type="button"
-          onClick={onCreateWorkOrder}
-          className="bg-[#a855f7] hover:bg-[#9333ea] text-white px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shadow-md shadow-purple-950/30"
-        >
-          <Plus className="size-4 stroke-[2.5]" />
-          <span>Create Work Order</span>
-        </button>
+        {canManage && (
+          <button
+            type="button"
+            onClick={onCreateWorkOrder}
+            className="bg-[#a855f7] hover:bg-[#9333ea] text-white px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shadow-md shadow-purple-950/30"
+          >
+            <Plus className="size-4 stroke-[2.5]" />
+            <span>Create Work Order</span>
+          </button>
+        )}
       </div>
     </div>
   );

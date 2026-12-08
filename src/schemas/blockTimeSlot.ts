@@ -1,9 +1,9 @@
 import * as z from "zod";
-import { isoDateNotInPast, requiredText } from "./common";
+import { dateNotInPast, requiredText } from "./common";
 
 export const blockTimeSlotSchema = z.object({
-  dateToBlock: isoDateNotInPast("Date to block"),
-  timeSlot: requiredText("Time slot", 80),
+  blockedDate: dateNotInPast("Date to block"),
+  slotLabel: requiredText("Time slot", 120),
   reason: requiredText("Reason", 300),
 });
 
