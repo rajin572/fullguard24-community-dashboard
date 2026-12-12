@@ -52,3 +52,30 @@ export interface IRole {
   created_at: string;
   updated_at: string;
 }
+
+export type RoleUserStatus = "active" | "inactive" | "suspended";
+
+/** Row of GET /v1/role-users and data of GET /v1/role-users/:id (the fields we use). */
+export interface IRoleUser {
+  id: number;
+  role_id: number | null;
+  community_id: number | null;
+  user_type: string;
+  first_name: string;
+  last_name: string;
+  email: string;
+  phone: string | null;
+  /** Absolute URL. */
+  avatar: string | null;
+  status: RoleUserStatus | string;
+  suspended_until: string | null;
+  last_login_at: string | null;
+  created_at: string;
+  role: Pick<IRole, "id" | "name" | "permissions" | "created_by"> | null;
+}
+
+export interface IGetRoleUsersArgs {
+  page: number;
+  per_page: number;
+  search?: string;
+}

@@ -13,9 +13,12 @@ The **Audit / Activity Log** tab was removed completely (route, tab, sidebar lin
 | Create role | `POST /v1/roles` | form-data: `name`, `permissions[]` (repeated) | ✅ request shape (dry-run; not sent) |
 | Update role | `POST /v1/roles/:id` | form-data: `name`, `permissions[]`, `_method=PUT` | ✅ sent unchanged for role 8 → success |
 | Add user | `POST /v1/create-user` | form-data: `first_name`, `last_name`, `email`, `phone`, `user_type`, `role_id`, `password` | ✅ request shape (dry-run; not sent) |
+| Users list (Users tab, tab count) | `GET /v1/role-users` | `page`, `per_page` (10), `search` | ⏳ not run in a browser yet |
+| User details (View modal) | `GET /v1/role-users/:id` | — | ⏳ not run in a browser yet |
+| Change a user's role | `POST /v1/role-users/:id/role` | form-data: `_method=PUT`, `role_id` | ⏳ not run in a browser yet |
 
 - `user_type` is always `community_user` and is not a form field (`AddUserModal.tsx`).
-- There is no get-users API yet, so the Users tab shows the Add New User button and a "User list coming soon" card.
+- **Users tab:** a search box, plus a table showing avatar, name, email, role, phone, status, date added and View. **View** opens `RoleUserDetailModal`, which shows contact details, status, last login and the current role's modules. With `settings.users.manage` it also shows a **Change Role** select; **Save Role** stays off until a different role is picked.
 - A delete-role request exists in Postman but was not shared, so there is no Delete button.
 
 Code: `src/redux/features/settings/settingsApi.ts`, `src/types/settings.type.ts` (`IRole`), `src/schemas/rolePermissions.ts`, `src/schemas/createCommunityUser.ts`, `src/Components/Dashboard/Settings/RolesPermissions/*`, `src/Components/Dashboard/Settings/UsersRoles/*`.
@@ -75,7 +78,7 @@ Security pages are read-only for now, so they have no buttons to gate.
 
 ## 4. Open
 
-- A get-users API, for the Users list (and later deactivate or delete).
+- Run the three role-users APIs in a browser (added 2026-12-12; the Chrome extension wasn't connected). Deactivate or delete user has no API yet.
 - The delete-role API (URL and method).
 - Confirm the access-token claim names (`community_id`, `user_type`, `permissions`?) from a fresh login.
 - The backend should check these same permission strings server-side. Hiding buttons is UX only.

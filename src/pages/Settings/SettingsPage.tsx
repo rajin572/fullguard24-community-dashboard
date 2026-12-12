@@ -9,7 +9,8 @@ import {
   SettingsTabKey,
 } from "@/Components/Dashboard/Settings/settingsConstants";
 import usePermissions from "@/hooks/usePermissions";
-import { useGetRolesQuery } from "@/redux/features/settings/settingsApi";
+import { useGetRoleUsersQuery, useGetRolesQuery } from "@/redux/features/settings/settingsApi";
+import { MAX_PAGE_LIMIT } from "@/utils/authSession";
 
 interface SettingsPageProps {
   initialTab?: SettingsTabKey;
@@ -33,13 +34,18 @@ const SettingsPage: React.FC<SettingsPageProps> = ({ initialTab = "community" })
   const { data: rolesData } = useGetRolesQuery(undefined, {
     skip: !canPage("settings.roles"),
   });
+  // Same args as the Users tab's first page, so the two share one request.
+  const { data: usersData } = useGetRoleUsersQuery(
+    { page: 1, per_page: MAX_PAGE_LIMIT, search: "" },
+    { skip: !canPage("settings.users") }
+  );
 
   return (
     <PageWraper>
       <div className="space-y-5">
         <SettingsHeader
           activeTab={activeTab}
-          counts={{ permissions: rolesData?.data?.length }}
+          counts={{ users: usersData?.data?.total, permissions: rolesData?.data?.length }}
         />
 
         {activeTab === "community" && <CommunitySettingsView />}

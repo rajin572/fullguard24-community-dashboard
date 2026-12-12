@@ -7,3 +7,9 @@ export const rolePermissionsSchema = z.object({
 });
 
 export type RolePermissionsFormValues = z.infer<typeof rolePermissionsSchema>;
+
+export const changeUserRoleSchema = z.object({
+  roleId: z.string().min(1, "Select a role"),
+});
+
+export type ChangeUserRoleFormValues = z.infer<typeof changeUserRoleSchema>;

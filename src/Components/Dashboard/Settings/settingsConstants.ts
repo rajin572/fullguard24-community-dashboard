@@ -1,4 +1,4 @@
-import { PERMISSION_PAGES, permissionOf } from "@/utils/permissions";
+import { PERMISSION_MODULES, PERMISSION_PAGES, permissionOf } from "@/utils/permissions";
 
 export type SettingsTabKey = "community" | "users" | "permissions";
 
@@ -53,3 +53,20 @@ export const summarizePermissions = (permissions: string[]) => {
   ).length;
   return { view, manage, total: PERMISSION_PAGES.length };
 };
+
+/** Modules where the permissions can view at least one page. */
+export const roleModules = (permissions: string[]) => {
+  const granted = new Set(permissions);
+  return PERMISSION_MODULES.filter((module) =>
+    module.pages.some((page) => granted.has(permissionOf(page.key, "view")))
+  );
+};
+
+export const USER_STATUS_CLASS: Record<string, string> = {
+  active: "border-emerald-500/50 bg-emerald-500/10 text-emerald-400",
+  inactive: "border-white/20 bg-white/5 text-slate-300",
+  suspended: "border-rose-500/50 bg-rose-500/10 text-rose-400",
+};
+
+export const roleUserName = (user: { first_name: string; last_name: string }) =>
+  [user.first_name, user.last_name].filter(Boolean).join(" ").trim() || "Unnamed user";

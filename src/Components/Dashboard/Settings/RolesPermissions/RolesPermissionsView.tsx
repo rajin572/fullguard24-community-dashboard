@@ -7,19 +7,10 @@ import { useCanManage } from "@/hooks/usePermissions";
 import { useGetRolesQuery } from "@/redux/features/settings/settingsApi";
 import { IRole } from "@/types";
 import { formatDate } from "@/utils/dateFormet";
-import { PERMISSION_MODULES, permissionOf } from "@/utils/permissions";
 import SettingsSectionCard from "../SettingsSectionCard";
 import SettingsTable from "../SettingsTable";
-import { summarizePermissions } from "../settingsConstants";
+import { roleModules, summarizePermissions } from "../settingsConstants";
 import RoleFormModal from "./RoleFormModal";
-
-/** Modules where the role can view at least one page. */
-const visibleModules = (permissions: string[]) => {
-  const granted = new Set(permissions);
-  return PERMISSION_MODULES.filter((module) =>
-    module.pages.some((page) => granted.has(permissionOf(page.key, "view")))
-  );
-};
 
 const RolesPermissionsView: React.FC = () => {
   const canManage = useCanManage();
@@ -48,7 +39,7 @@ const RolesPermissionsView: React.FC = () => {
       accessorKey: "permissions",
       width: "44%",
       render: (_, row) => {
-        const modules = visibleModules(row.permissions ?? []);
+        const modules = roleModules(row.permissions ?? []);
         return modules.length ? (
           <div className="flex flex-wrap gap-1">
             {modules.map((module) => (

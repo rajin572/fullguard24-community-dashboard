@@ -1,7 +1,10 @@
 import {
   IApiResponse,
   IGetCommunitySettingsResponse,
+  IGetRoleUsersArgs,
+  ILaravelPage,
   IRole,
+  IRoleUser,
   IUpdateCommunitySettingsPayload,
 } from "@/types";
 import { baseApi } from "../../api/baseApi";
@@ -72,6 +75,35 @@ const settingsApi = baseApi.injectEndpoints({
       invalidatesTags: [tagTypes.settings],
     }),
 
+    // GET /v1/role-users?page=&per_page=&search=
+    getRoleUsers: builder.query<IApiResponse<ILaravelPage<IRoleUser>>, IGetRoleUsersArgs>({
+      query: ({ page, per_page, search }) => ({
+        url: "/v1/role-users",
+        method: "GET",
+        params: { page, per_page, search: search || undefined },
+      }),
+      providesTags: [tagTypes.settings],
+    }),
+
+    // GET /v1/role-users/:id
+    getRoleUserDetails: builder.query<IApiResponse<IRoleUser>, number>({
+      query: (id) => ({
+        url: `/v1/role-users/${id}`,
+        method: "GET",
+      }),
+      providesTags: [tagTypes.settings],
+    }),
+
+    // POST /v1/role-users/:id/role — form-data: role_id, _method=PUT
+    updateUserRole: builder.mutation<IApiResponse<IRoleUser>, { params: { id: number }; body: FormData }>({
+      query: ({ params, body }) => ({
+        url: `/v1/role-users/${params.id}/role`,
+        method: "POST",
+        body,
+      }),
+      invalidatesTags: [tagTypes.settings],
+    }),
+
     // POST /v1/create-user — form-data: first_name, last_name, email, phone,
     // user_type (always community_user here), role_id, password
     createUser: builder.mutation<IMutationResponse, { body: FormData }>({
@@ -93,6 +125,9 @@ export const {
   useCreateRoleMutation,
   useUpdateRoleMutation,
   useCreateUserMutation,
+  useGetRoleUsersQuery,
+  useGetRoleUserDetailsQuery,
+  useUpdateUserRoleMutation,
 } = settingsApi;
 
 export default settingsApi;

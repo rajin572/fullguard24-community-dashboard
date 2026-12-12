@@ -16,7 +16,7 @@ Things built with a placeholder because the real values haven't been given yet. 
 | 3 | `GET /v1/vendors?search=` | Search is ignored (see maintenance.md). |
 | 4 | Document Library / Notice attachments | Files come from another origin without `Content-Disposition: attachment`, so "Download" opens the file instead of saving it. |
 | 5 | `GET /v1/amenities/:id?date=` | Blocks are ignored: a blocked slot still comes back `Available`. Tested with both `slot_name` formats (the label `Afternoon (1:30 PM – 5:30 PM)` and the name `Afternoon Slot`). The frontend already shows `status` / `is_available` as returned, so this is a backend fix only. |
-| 6 | Settings → Users | No get-users API yet (needed for the Users list, deactivate/delete). Delete-role (`delete role and permissions` in Postman) URL/method not shared. |
+| 6 | Settings → Users / Roles | Delete-role (`delete role and permissions` in Postman) URL/method not shared. No deactivate/delete-user API. |
 | 7 | All pages | Permissions are only hidden in the UI. The API should also check the same strings (`<module>.<page>.view` / `.manage`, see settings-roles-permissions.md) for `community_user` requests. |
 
 ## Still to verify (unknown until a live test or the backend developer confirms)
