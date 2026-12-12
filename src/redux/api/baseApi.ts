@@ -7,6 +7,7 @@ import {
   ACCESS_TOKEN_KEY,
   applyGetParamRules,
   clearSession,
+  SESSION_EXPIRED_PATH,
 } from "../../utils/authSession";
 
 const rawBaseQuery = fetchBaseQuery({
@@ -52,10 +53,12 @@ const baseQuery: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQueryError> =
 
   const result = await rawBaseQuery(finalArgs, api, extraOptions);
 
+  // An expired or revoked token: show the session-expired screen once.
   if (result.error?.status === 401 && !url.includes("/auth/login")) {
     clearSession();
-    if (window.location.pathname !== "/sign-in") {
-      window.location.replace("/sign-in");
+    const { pathname } = window.location;
+    if (pathname !== "/sign-in" && pathname !== SESSION_EXPIRED_PATH) {
+      window.location.replace(SESSION_EXPIRED_PATH);
     }
   }
 

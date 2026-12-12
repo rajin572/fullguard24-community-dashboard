@@ -6,6 +6,7 @@ export const ACCESS_TOKEN_KEY = "gemini_secure_community_accessToken";
 export const REFRESH_TOKEN_KEY = "gemini_secure_community_refreshToken";
 export const USER_STORAGE_KEY = "gemini_secure_community_user";
 export const TOKEN_UPDATED_EVENT = "gemini_secure_community_accessToken_updated";
+export const SESSION_EXPIRED_PATH = "/session-expired";
 
 /** Only these user types may use the community dashboard. */
 export const ALLOWED_USER_TYPES: CommunityUserType[] = [
@@ -98,6 +99,12 @@ export const updateSessionUser = (patch: Partial<IJwtPayload>) => {
     // Corrupt entry: leave it; getSessionUser treats it as signed out.
   }
 };
+
+/**
+ * A user is still saved but the session is gone (the token cookie expired):
+ * the person was signed in and timed out, rather than never signed in.
+ */
+export const hasStoredSession = (): boolean => localStorage.getItem(USER_STORAGE_KEY) != null;
 
 export const clearSession = () => {
   Cookies.remove(ACCESS_TOKEN_KEY, { path: "/" });

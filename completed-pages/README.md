@@ -15,6 +15,7 @@ General API rules (base URL, auth, `community_id`, `per_page`, response format) 
 | Governance → Elections & Results | `/admin/governance/elections` | [governance-elections.md](./governance-elections.md) |
 | Amenities (Directory, Bookings, Schedule) | `/admin/amenities/directory`, `/admin/amenities/bookings`, `/admin/amenities/schedule` | [amenities.md](./amenities.md) |
 | Security & Incidents (Incidents, Resident SOS Alerts) | `/admin/security-incidents`, `/admin/security-incidents/sos` | [security-incidents.md](./security-incidents.md) |
+| App shell: startup loader, session expired, error page, 404 | `/session-expired`, any crash, any unknown URL | [app-shell-screens.md](./app-shell-screens.md) |
 | Settings → Users, Roles & Permissions (+ dashboard permission gating) | `/admin/settings/users`, `/admin/settings/permissions` | [settings-roles-permissions.md](./settings-roles-permissions.md) |
 
 **Open questions:** [client-pending-items.md](./client-pending-items.md) lists what still has to come from the client (and open backend issues).

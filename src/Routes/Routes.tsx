@@ -13,6 +13,9 @@ import ForgotPassword from "@/pages/Auth/ForgetPassword";
 import OTPVerify from "@/pages/Auth/OtpPage";
 import UpdatePassword from "@/pages/Auth/UpdatePassword";
 import NotFound from "@/Components/ui/CustomUi/NotFound/NotFound";
+import RouteErrorPage from "@/Components/Shared/RouteErrorPage";
+import SessionExpired from "@/pages/Auth/SessionExpired";
+import { SESSION_EXPIRED_PATH } from "@/utils/authSession";
 // import useUserData from "@/hooks/useUserData";
 import ProtectedRoute from "./ProtectedRoute";
 
@@ -70,7 +73,11 @@ const router: RouteObject[] = [
         <DashboardLayout />
       </ProtectedRoute>
     ),
-    children: routeGenerator(adminRoutes),
+    // A crash inside a page keeps the sidebar and shows the error in its place.
+    children: routeGenerator(adminRoutes).map((route) => ({
+      ...route,
+      errorElement: <RouteErrorPage inline />,
+    })),
   },
   {
     path: "sign-in",
@@ -88,6 +95,10 @@ const router: RouteObject[] = [
     path: "update-password",
     element: <UpdatePassword />,
   },
+  {
+    path: SESSION_EXPIRED_PATH,
+    element: <SessionExpired />,
+  },
   // {
   //   path: "password-reset-success",
   //   element: <PasswordResetSuccess />,
@@ -99,6 +110,7 @@ const router: RouteObject[] = [
 ];
 
 // Create the router using createBrowserRouter
-const routes = createBrowserRouter(router);
+// The pathless parent catches errors outside the dashboard pages (layout, auth pages).
+const routes = createBrowserRouter([{ errorElement: <RouteErrorPage />, children: router }]);
 
 export default routes;

@@ -5,9 +5,12 @@ import Container from "../ui/CustomUi/Container";
 import Topbar from "./Topbar";
 import useSessionSync from "@/hooks/useSessionSync";
 import PermissionGate from "@/Components/Shared/PermissionGate";
+import Loading from "@/Components/ui/CustomUi/Loading";
 
 export default function DashboardLayout() {
-  useSessionSync();
+  const isSessionReady = useSessionSync();
+
+  if (!isSessionReady) return <Loading />;
 
   return (
     <SidebarProvider>
