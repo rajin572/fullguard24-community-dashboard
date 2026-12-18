@@ -1,6 +1,7 @@
 import dayjs from "dayjs";
 import {
   AmenityBookingStatus,
+  BookingPaymentMethod,
   IAmenity,
   IAmenityBooking,
   IAmenityBookingSlot,
@@ -8,7 +9,9 @@ import {
 } from "@/types";
 import { parseMoney } from "@/schemas/common";
 import { BlockTimeSlotFormValues } from "@/schemas/blockTimeSlot";
-import { CreateAmenityFormValues, WEEK_DAYS } from "@/schemas/createAmenity";
+import { CreateAmenityFormValues, UNPAID_BOOKING_ACTIONS, WEEK_DAYS } from "@/schemas/createAmenity";
+
+export const AMENITY_SELECT_CLASS = "bg-[#0b1324]! border-white/15! text-white! text-[11px]! h-[38px]! rounded-lg!";
 
 export const AMENITY_STATUS_FILTER_OPTIONS = [
   { label: "All Statuses", value: "ALL" },
@@ -19,7 +22,7 @@ export const AMENITY_STATUS_FILTER_OPTIONS = [
 export const BOOKING_STATUS_FILTER_OPTIONS = [
   { label: "All Booking Statuses", value: "ALL" },
   { label: "Confirmed", value: "confirmed" },
-  { label: "Pending", value: "pending" },
+  { label: "Pending Approval", value: "pending" },
   { label: "Completed", value: "completed" },
   { label: "Cancelled", value: "cancelled" },
 ];
@@ -31,7 +34,7 @@ export const BOOKING_STATUS_CONFIG: Record<AmenityBookingStatus, { label: string
     dot: "bg-[#34d399]",
   },
   pending: {
-    label: "Pending",
+    label: "Pending Approval",
     className: "bg-[#713f12]/50 text-[#facc15] border-[#eab308]/30",
     dot: "bg-[#facc15]",
   },
@@ -47,6 +50,12 @@ export const BOOKING_STATUS_CONFIG: Record<AmenityBookingStatus, { label: string
   },
 };
 
+/** Shown instead of "Confirmed" while a Pay Later booking waits for its office payment. */
+export const AWAITING_PAYMENT_BADGE = {
+  label: "Upcoming",
+  className: "bg-[#1e3a8a]/60 text-[#60a5fa] border-[#3b82f6]/30",
+};
+
 export const formatMoney = (value: number | null | undefined) => `JMD $${Number(value ?? 0).toLocaleString()}`;
 
 export const amenityPriceLabel = (amenity: Pick<IAmenity, "pricing_type" | "rental_fee" | "security_money">) => {
@@ -57,9 +66,9 @@ export const amenityPriceLabel = (amenity: Pick<IAmenity, "pricing_type" | "rent
   return formatMoney(amenity.rental_fee);
 };
 
-/** "2026-12-10" or an ISO timestamp → "Dec 10, 2026" */
+/** "2026-12-10" or an ISO timestamp → "2026-12-10" */
 export const formatDisplayDate = (value: string | null | undefined) =>
-  value ? dayjs(value.slice(0, 10)).format("MMM D, YYYY") : "—";
+  value ? dayjs(value.slice(0, 10)).format("YYYY-MM-DD") : "—";
 
 const formatTime12 = (date: Date) => dayjs(date).format("h:mm A");
 
@@ -108,6 +117,11 @@ export const AMENITY_FORM_DEFAULT_VALUES: CreateAmenityFormValues = {
   includedItems: [{ value: "" }],
   bookingSlots: [emptySlot()],
   image: [],
+  allowOnlinePayment: true,
+  allowPayLater: true,
+  payByDeadlineHours: "48",
+  unpaidAction: "Auto-release slot & notify resident",
+  officePaymentLocation: "",
 };
 
 const toListItems = (values: string[] | null) =>
@@ -152,6 +166,16 @@ export const amenityToFormValues = (amenity: IAmenity): CreateAmenityFormValues 
           }))
         : [emptySlot()],
     image: [],
+    allowOnlinePayment: amenity.allow_online_payment ?? AMENITY_FORM_DEFAULT_VALUES.allowOnlinePayment,
+    allowPayLater: amenity.allow_pay_later ?? AMENITY_FORM_DEFAULT_VALUES.allowPayLater,
+    payByDeadlineHours:
+      amenity.pay_by_deadline_hours != null
+        ? String(amenity.pay_by_deadline_hours)
+        : AMENITY_FORM_DEFAULT_VALUES.payByDeadlineHours,
+    unpaidAction:
+      UNPAID_BOOKING_ACTIONS.find((action) => action === amenity.unpaid_action) ??
+      AMENITY_FORM_DEFAULT_VALUES.unpaidAction,
+    officePaymentLocation: amenity.office_payment_location ?? "",
   };
 };
 
@@ -197,6 +221,9 @@ export const buildAmenityFormData = (values: CreateAmenityFormValues, communityI
 
   const image = values.image[0]?.file;
   if (image) formData.append("amenity_image", image);
+
+  // TODO: send the payment options once the API accepts them:
+  // allow_online_payment, allow_pay_later, pay_by_deadline_hours, unpaid_action, office_payment_location.
 
   return formData;
 };
@@ -253,3 +280,57 @@ export const calendarItemToBooking = (item: ICalendarBooking): IAmenityBooking =
   user: null,
   amenity: { id: item.amenity_id, amenity_name: item.amenity_name },
 });
+
+export const PAYMENT_METHOD_LABELS: Record<BookingPaymentMethod, string> = {
+  card: "Online (Card)",
+  cash: "Cash at Office",
+  bank_transfer: "Bank Transfer at Office",
+  cheque: "Cheque at Office",
+};
+
+/** Methods staff can record at the office. */
+export const OFFICE_PAYMENT_METHODS = [
+  { value: "cash", label: "Cash" },
+  { value: "bank_transfer", label: "Bank Transfer" },
+  { value: "cheque", label: "Cheque" },
+] as const;
+
+export interface IBookingPaymentInfo {
+  label: string;
+  tone: "paid" | "due" | "muted";
+  /** Booked with Pay Later and not settled yet: staff can record the office payment. */
+  awaitingOfficePayment: boolean;
+}
+
+/** The payment line under a booking's status; null for calendar items, which carry no payment fields. */
+export const bookingPaymentInfo = (booking: IAmenityBooking): IBookingPaymentInfo | null => {
+  if (booking.pricing_type == null && booking.payment_status == null) return null;
+  const info = (label: string, tone: IBookingPaymentInfo["tone"], awaitingOfficePayment = false) => ({
+    label,
+    tone,
+    awaitingOfficePayment,
+  });
+
+  if (booking.pricing_type === "Free") return info("No payment required", "muted");
+  if (booking.payment_status === "paid") {
+    return info(booking.payment_method ? `Paid · ${PAYMENT_METHOD_LABELS[booking.payment_method]}` : "Paid", "paid");
+  }
+  if (booking.booking_status === "pending") return info("Payment after approval", "muted");
+  if (booking.booking_status !== "confirmed") return info("Unpaid", "muted");
+  if (booking.payment_choice === "online") return info("Awaiting online payment", "muted");
+
+  // Card payments settle while booking, so a confirmed unpaid booking is paid at the office.
+  const due = booking.payment_due_at ? ` · due ${formatDisplayDate(booking.payment_due_at)}` : "";
+  return info(`Pay at Office${due}`, "due", true);
+};
+
+/** Rental fee, plus the deposit when it is refundable. */
+export const bookingAmountDue = (booking: Pick<IAmenityBooking, "pricing_type" | "rental_fee" | "security_money">) => {
+  if (booking.pricing_type === "Free") return 0;
+  const deposit = booking.pricing_type === "Refundable Security Deposit" ? Number(booking.security_money ?? 0) : 0;
+  return Number(booking.rental_fee ?? 0) + deposit;
+};
+
+/** "2026-09-30 · 9:00 AM" */
+export const formatDueDateTime = (value: string | null | undefined) =>
+  value ? dayjs(value).format("YYYY-MM-DD · h:mm A") : "—";

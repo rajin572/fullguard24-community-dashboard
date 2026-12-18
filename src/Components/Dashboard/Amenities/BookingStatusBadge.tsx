@@ -1,14 +1,16 @@
 import { AmenityBookingStatus } from "@/types";
 import { cn } from "@/lib/utils";
-import { BOOKING_STATUS_CONFIG } from "./amenityConstants";
+import { AWAITING_PAYMENT_BADGE, BOOKING_STATUS_CONFIG } from "./amenityConstants";
 
 interface BookingStatusBadgeProps {
   status: AmenityBookingStatus | null;
+  /** Confirmed, but the resident still has to pay at the office. */
+  awaitingPayment?: boolean;
   className?: string;
 }
 
-const BookingStatusBadge: React.FC<BookingStatusBadgeProps> = ({ status, className }) => {
-  const config = status ? BOOKING_STATUS_CONFIG[status] : undefined;
+const BookingStatusBadge: React.FC<BookingStatusBadgeProps> = ({ status, awaitingPayment, className }) => {
+  const config = awaitingPayment ? AWAITING_PAYMENT_BADGE : status ? BOOKING_STATUS_CONFIG[status] : undefined;
   return (
     <span
       className={cn(

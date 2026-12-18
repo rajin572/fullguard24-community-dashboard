@@ -41,6 +41,13 @@ export interface IAmenity {
   rules_and_bylaws: string[] | null;
   included_items_and_gear: string[] | null;
   available_booking_slots: IAmenityBookingSlot[] | null;
+  // Payment options. Not returned by the API yet; the form falls back to its defaults.
+  allow_online_payment?: boolean;
+  allow_pay_later?: boolean;
+  /** Hours before the booking starts */
+  pay_by_deadline_hours?: number | null;
+  unpaid_action?: string | null;
+  office_payment_location?: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -56,6 +63,10 @@ export interface IAmenityCount {
 }
 
 export type AmenityBookingStatus = "confirmed" | "cancelled" | "pending" | "completed";
+
+export type BookingPaymentChoice = "online" | "pay_later";
+
+export type BookingPaymentMethod = "card" | "cash" | "bank_transfer" | "cheque";
 
 /** Booking row of GET /v1/booking-and-reservations. */
 export interface IAmenityBooking {
@@ -78,6 +89,13 @@ export interface IAmenityBooking {
   rental_fee: string | null;
   security_money: string | null;
   payment_status: string | null;
+  // Not returned by the API yet; the row falls back to payment_status alone.
+  /** How the resident chose to pay when booking. */
+  payment_choice?: BookingPaymentChoice | null;
+  /** How a paid booking was settled. */
+  payment_method?: BookingPaymentMethod | null;
+  /** ISO timestamp the office payment is due by. */
+  payment_due_at?: string | null;
   currency: string | null;
   booking_status: AmenityBookingStatus;
   created_at: string | null;

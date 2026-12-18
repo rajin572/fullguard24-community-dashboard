@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useFieldArray, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Plus, Trash2, Upload } from "lucide-react";
+import { Landmark, Plus, Trash2, Upload } from "lucide-react";
 import ReuseableForm from "@/Components/ui/CustomUi/ReuseForm/ReuseableForm";
 import {
   FormInput,
@@ -36,12 +36,13 @@ import useUserData from "@/hooks/useUserData";
 import tryCatchWrapper from "@/utils/tryCatchWrapper";
 import {
   AMENITY_FORM_DEFAULT_VALUES,
+  AMENITY_SELECT_CLASS,
   amenityToFormValues,
   buildAmenityFormData,
 } from "./amenityConstants";
+import AmenityPaymentOptions from "./AmenityPaymentOptions";
 
 const FORM_ID = "amenity-form";
-const SELECT_CLASS = "bg-[#0b1324]! border-white/15! text-white! text-[11px]! h-[38px]! rounded-lg!";
 const ADD_BUTTON_CLASS =
   "inline-flex cursor-pointer items-center gap-1 text-[11px] font-semibold text-[#60a5fa] hover:text-[#93c5fd]";
 const REMOVE_BUTTON_CLASS =
@@ -176,8 +177,15 @@ const AmenityFormModal: React.FC<AmenityFormModalProps> = ({ open, onOpenChange,
     <GovernanceModal
       open={open}
       onOpenChange={handleOpenChange}
-      title={isEdit ? "Edit Amenity" : "Create New Amenity"}
-      subtitle="Facility details, pricing, operating hours and bookable slots."
+      title={
+        <span className="flex items-center gap-2">
+          <Landmark className="size-5 shrink-0 text-[#60a5fa]" />
+          {isEdit ? "Edit Amenity" : "Create New Amenity"}
+        </span>
+      }
+      titleClassName="text-lg! font-bold!"
+      subtitle="Property Manager amenity provisioning and rule governance."
+      subtitleClassName="text-xs! text-[#60a5fa]!"
       maxWidth="sm:max-w-[640px]"
       footer={
         <>
@@ -243,7 +251,7 @@ const AmenityFormModal: React.FC<AmenityFormModalProps> = ({ open, onOpenChange,
                     {name === "openDay" ? "Operating From" : "Operating To"}
                   </GovernanceFieldLabel>
                 }
-                triggerClassName={SELECT_CLASS}
+                triggerClassName={AMENITY_SELECT_CLASS}
               >
                 {WEEK_DAYS.map((day) => (
                   <SelectItem key={day} value={day}>
@@ -264,7 +272,7 @@ const AmenityFormModal: React.FC<AmenityFormModalProps> = ({ open, onOpenChange,
               control={form.control}
               name="pricingType"
               label={<GovernanceFieldLabel required>Pricing Type</GovernanceFieldLabel>}
-              triggerClassName={SELECT_CLASS}
+              triggerClassName={AMENITY_SELECT_CLASS}
             >
               {AMENITY_PRICING_TYPES.map((type) => (
                 <SelectItem key={type} value={type}>
@@ -276,7 +284,7 @@ const AmenityFormModal: React.FC<AmenityFormModalProps> = ({ open, onOpenChange,
               control={form.control}
               name="status"
               label={<GovernanceFieldLabel required>Status</GovernanceFieldLabel>}
-              triggerClassName={SELECT_CLASS}
+              triggerClassName={AMENITY_SELECT_CLASS}
             >
               <SelectItem value="active">Active</SelectItem>
               <SelectItem value="inactive">Inactive</SelectItem>
@@ -363,6 +371,8 @@ const AmenityFormModal: React.FC<AmenityFormModalProps> = ({ open, onOpenChange,
             ))}
             {slotsError && <p className="text-xs text-red-400">{slotsError}</p>}
           </section>
+
+          {pricingType !== "Free" && <AmenityPaymentOptions form={form} />}
 
           <FormUpload
             control={form.control}

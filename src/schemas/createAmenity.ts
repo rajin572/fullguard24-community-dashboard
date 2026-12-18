@@ -13,6 +13,11 @@ import {
 export const AMENITY_PRICING_TYPES = ["Direct Rental Charge", "Refundable Security Deposit", "Free"] as const;
 export const AMENITY_STATUSES = ["active", "inactive"] as const;
 export const WEEK_DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"] as const;
+export const UNPAID_BOOKING_ACTIONS = [
+  "Auto-release slot & notify resident",
+  "Keep slot & send reminder",
+  "Notify property manager only",
+] as const;
 
 const minutesOf = (date: Date) => dayjs(date).hour() * 60 + dayjs(date).minute();
 
@@ -52,6 +57,11 @@ export const createAmenitySchema = z
     includedItems: z.array(listItem),
     bookingSlots: z.array(bookingSlot).min(1, "Add at least one booking slot"),
     image: z.array(z.custom<FileWithPreview>()).max(1, "Upload one image"),
+    allowOnlinePayment: z.boolean(),
+    allowPayLater: z.boolean(),
+    payByDeadlineHours: z.string().trim(),
+    unpaidAction: z.enum(UNPAID_BOOKING_ACTIONS),
+    officePaymentLocation: optionalText("Office payment location & hours", 255),
   })
   .refine((values) => minutesOf(values.closeTime) > minutesOf(values.openTime), {
     path: ["closeTime"],
@@ -66,6 +76,17 @@ export const createAmenitySchema = z
     };
     if (values.pricingType !== "Free") checkMoney("rentalFee", "Rental fee");
     if (values.pricingType === "Refundable Security Deposit") checkMoney("securityMoney", "Security deposit");
+
+    if (values.pricingType === "Free") return;
+    if (!values.allowOnlinePayment && !values.allowPayLater) {
+      ctx.addIssue({ code: "custom", path: ["allowPayLater"], message: "Turn on at least one payment option" });
+    }
+    if (values.allowPayLater) {
+      const result = wholeNumber("Pay-by deadline", { min: 1, max: 720 }).safeParse(values.payByDeadlineHours);
+      if (!result.success) {
+        ctx.addIssue({ code: "custom", path: ["payByDeadlineHours"], message: result.error.issues[0].message });
+      }
+    }
   });
 
 export type CreateAmenityFormValues = z.infer<typeof createAmenitySchema>;

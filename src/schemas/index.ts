@@ -6,6 +6,7 @@ export * from "./otp";
 export * from "./confirmReason";
 export * from "./createInvoice";
 export * from "./recordPayment";
+export * from "./recordOfficePayment";
 export * from "./createExpenseVoucher";
 export * from "./feeSchedule";
 export * from "./setPromise";

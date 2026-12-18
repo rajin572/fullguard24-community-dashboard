@@ -10,6 +10,7 @@ import ScheduleCalendarView from "@/Components/Dashboard/Amenities/ScheduleCalen
 import AmenityFormModal from "@/Components/Dashboard/Amenities/AmenityFormModal";
 import AmenityDetailModal from "@/Components/Dashboard/Amenities/AmenityDetailModal";
 import ReservationDetailModal from "@/Components/Dashboard/Amenities/ReservationDetailModal";
+import RecordOfficePaymentModal from "@/Components/Dashboard/Amenities/RecordOfficePaymentModal";
 import BlockTimeSlotModal, { IBlockSlotTarget } from "@/Components/Dashboard/Amenities/BlockTimeSlotModal";
 import BlockedDatesModal from "@/Components/Dashboard/Amenities/BlockedDatesModal";
 import { IPickedAmenity } from "@/Components/Dashboard/Amenities/AmenityPicker";
@@ -44,6 +45,10 @@ const AmenitiesPage = ({ initialTab }: AmenitiesPageProps) => {
     open: false,
     booking: null,
   });
+  const [paymentState, setPaymentState] = useState<{ open: boolean; booking: IAmenityBooking | null }>({
+    open: false,
+    booking: null,
+  });
   const [blockTarget, setBlockTarget] = useState<IBlockSlotTarget | null>(null);
   const [isBlockOpen, setIsBlockOpen] = useState(false);
   const [blockedAmenity, setBlockedAmenity] = useState<IPickedAmenity | null>(null);
@@ -56,6 +61,7 @@ const AmenitiesPage = ({ initialTab }: AmenitiesPageProps) => {
   const openForm = (amenityId: number | null) => setFormState({ open: true, amenityId });
   const openDetails = (amenity: IAmenity) => setDetailState({ open: true, amenityId: amenity.id });
   const openBooking = (booking: IAmenityBooking) => setBookingState({ open: true, booking });
+  const openRecordPayment = (booking: IAmenityBooking) => setPaymentState({ open: true, booking });
   const openBlock = (target: IBlockSlotTarget) => {
     setBlockTarget(target);
     setIsBlockOpen(true);
@@ -96,7 +102,9 @@ const AmenitiesPage = ({ initialTab }: AmenitiesPageProps) => {
           />
         )}
 
-        {activeTab === "bookings" && <BookingsReservationsView onReview={openBooking} />}
+        {activeTab === "bookings" && (
+          <BookingsReservationsView onReview={openBooking} onRecordPayment={openRecordPayment} />
+        )}
 
         {activeTab === "schedule" && (
           <ScheduleCalendarView
@@ -127,6 +135,12 @@ const AmenitiesPage = ({ initialTab }: AmenitiesPageProps) => {
           open={bookingState.open}
           onOpenChange={(open) => setBookingState((current) => ({ ...current, open }))}
           booking={bookingState.booking}
+        />
+
+        <RecordOfficePaymentModal
+          open={paymentState.open}
+          onOpenChange={(open) => setPaymentState((current) => ({ ...current, open }))}
+          booking={paymentState.booking}
         />
 
         <BlockTimeSlotModal open={isBlockOpen} onOpenChange={setIsBlockOpen} target={blockTarget} />

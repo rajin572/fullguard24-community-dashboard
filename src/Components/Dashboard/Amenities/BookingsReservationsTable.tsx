@@ -1,9 +1,13 @@
 import React from "react";
 import ReusableTable, { Column } from "@/Components/ui/CustomUi/ReuseableTable";
 import { IAmenityBooking } from "@/types";
+import { cn } from "@/lib/utils";
+import { useCanManage } from "@/hooks/usePermissions";
 import BookingStatusBadge from "./BookingStatusBadge";
 import {
+  IBookingPaymentInfo,
   bookingAmenityName,
+  bookingPaymentInfo,
   bookingResidentName,
   bookingSlotLabel,
   formatDisplayDate,
@@ -16,7 +20,14 @@ interface BookingsReservationsTableProps {
   limit: number;
   total: number;
   onReview: (booking: IAmenityBooking) => void;
+  onRecordPayment: (booking: IAmenityBooking) => void;
 }
+
+const PAYMENT_TONE_CLASS: Record<IBookingPaymentInfo["tone"], { text: string; dot: string }> = {
+  paid: { text: "text-[#34d399]", dot: "bg-[#34d399]" },
+  due: { text: "text-[#f59e0b]", dot: "bg-[#f59e0b]" },
+  muted: { text: "text-[#94a3b8]", dot: "border border-[#94a3b8]" },
+};
 
 const HEADER_CLASS = "text-[11px] font-semibold text-[#9fb3cf]/70 tracking-wider uppercase py-4 px-4";
 
@@ -27,7 +38,10 @@ const BookingsReservationsTable: React.FC<BookingsReservationsTableProps> = ({
   limit,
   total,
   onReview,
+  onRecordPayment,
 }) => {
+  const canManage = useCanManage();
+
   const columns: Column<IAmenityBooking>[] = [
     {
       header: "AMENITY SPACE",
@@ -60,32 +74,52 @@ const BookingsReservationsTable: React.FC<BookingsReservationsTableProps> = ({
       render: (_, row) => (
         <div className="flex flex-col">
           <span className="text-sm font-medium text-white">{formatDisplayDate(row.booking_date)}</span>
-          <span className="text-xs text-[#94a3b8] mt-0.5">{bookingSlotLabel(row)}</span>
+          <span className="text-xs text-[#60a5fa] mt-0.5">{bookingSlotLabel(row)}</span>
         </div>
       ),
     },
     {
-      header: "EVENT & ATTENDEES",
+      header: "GUESTS & PURPOSE",
       accessorKey: "event_title",
       headerClassName: HEADER_CLASS,
       cellClassName: "py-4 px-4",
       render: (_, row) => (
         <div className="flex flex-col max-w-xs">
-          <span className="text-sm font-semibold text-white truncate" title={row.event_title ?? undefined}>
-            {row.event_title || "—"}
+          <span className="text-sm font-semibold text-white">
+            {row.attendees != null ? `${row.attendees} Guests` : "—"}
           </span>
-          {row.attendees != null && (
-            <span className="text-xs text-[#94a3b8] mt-0.5">{row.attendees} Attendees</span>
+          {row.event_title && (
+            <span className="text-xs text-[#94a3b8] mt-0.5 truncate" title={row.event_title}>
+              {row.event_title}
+            </span>
           )}
         </div>
       ),
     },
     {
-      header: "STATUS",
+      header: "STATUS / PAYMENT",
       accessorKey: "booking_status",
       headerClassName: HEADER_CLASS,
       cellClassName: "py-4 px-4",
-      render: (_, row) => <BookingStatusBadge status={row.booking_status} />,
+      render: (_, row) => {
+        const payment = bookingPaymentInfo(row);
+        const tone = payment ? PAYMENT_TONE_CLASS[payment.tone] : null;
+        return (
+          <div className="flex flex-col items-start gap-1.5">
+            <BookingStatusBadge
+              status={row.booking_status}
+              awaitingPayment={payment?.awaitingOfficePayment}
+              className="px-2 py-0.5 text-[10px] uppercase tracking-wide"
+            />
+            {payment && tone && (
+              <span className={cn("inline-flex items-center gap-1.5 text-[11px] font-medium", tone.text)}>
+                <span className={cn("size-1.5 shrink-0 rounded-full", tone.dot)} />
+                {payment.label}
+              </span>
+            )}
+          </div>
+        );
+      },
     },
     {
       header: "CREATED",
@@ -99,15 +133,24 @@ const BookingsReservationsTable: React.FC<BookingsReservationsTableProps> = ({
       accessorKey: "id",
       headerClassName: `${HEADER_CLASS} text-right`,
       cellClassName: "py-4 px-4 text-right",
-      render: (_, row) => (
-        <button
-          type="button"
-          onClick={() => onReview(row)}
-          className="rounded-lg bg-[#1e293b] hover:bg-[#334155] text-xs font-medium text-white px-3 py-1.5 transition-colors cursor-pointer"
-        >
-          Review
-        </button>
-      ),
+      render: (_, row) =>
+        canManage && bookingPaymentInfo(row)?.awaitingOfficePayment ? (
+          <button
+            type="button"
+            onClick={() => onRecordPayment(row)}
+            className="rounded-lg border border-[#f59e0b]/40 bg-[#f59e0b]/10 hover:bg-[#f59e0b]/20 text-xs font-semibold text-[#f59e0b] px-3 py-1.5 transition-colors cursor-pointer whitespace-nowrap"
+          >
+            Record Payment
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={() => onReview(row)}
+            className="rounded-lg bg-[#1e293b] hover:bg-[#334155] text-xs font-medium text-white px-3 py-1.5 transition-colors cursor-pointer"
+          >
+            Review
+          </button>
+        ),
     },
   ];
 

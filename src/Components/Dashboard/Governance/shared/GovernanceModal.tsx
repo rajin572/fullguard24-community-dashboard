@@ -5,8 +5,9 @@ import { cn } from "@/lib/utils";
 interface GovernanceModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  title: string;
+  title: ReactNode;
   subtitle?: string;
+  subtitleClassName?: string;
   icon?: ReactNode;
   titleClassName?: string;
   maxWidth?: string;
@@ -21,6 +22,7 @@ const GovernanceModal: React.FC<GovernanceModalProps> = ({
   onOpenChange,
   title,
   subtitle,
+  subtitleClassName,
   icon,
   titleClassName,
   maxWidth = "sm:max-w-[510px]",
@@ -39,7 +41,7 @@ const GovernanceModal: React.FC<GovernanceModalProps> = ({
           <span className="block">
             <span className="block">{title}</span>
             {subtitle && (
-              <span className="mt-0.5 block text-[11px] font-normal! text-slate-400">
+              <span className={cn("mt-0.5 block text-[11px] font-normal! text-slate-400", subtitleClassName)}>
                 {subtitle}
               </span>
             )}
