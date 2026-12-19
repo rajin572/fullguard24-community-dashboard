@@ -76,7 +76,7 @@ const RecordOfficePaymentModal: React.FC<RecordOfficePaymentModalProps> = ({ ope
     defaultValues: emptyValues(amountDue),
   });
   const [recordOfficePayment] = useRecordOfficePaymentMutation();
-  const [cancelBooking] = useCancelAmenityBookingMutation();
+  const [cancelBooking, { isLoading: isReleasing }] = useCancelAmenityBookingMutation();
 
   useEffect(() => {
     if (open) form.reset(emptyValues(amountDue));
@@ -217,24 +217,15 @@ const RecordOfficePaymentModal: React.FC<RecordOfficePaymentModalProps> = ({ ope
             >
               Release Slot
             </button>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => onOpenChange(false)}
-                className="cursor-pointer rounded-xl bg-[#1e293b] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-[#334155]"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                form={FORM_ID}
-                disabled={form.formState.isSubmitting}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#10b981] disabled:cursor-not-allowed disabled:opacity-60 px-4 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[#059669]"
-              >
-                <Check className="size-3.5" strokeWidth={3} />
-                Mark as Paid &amp; Issue QR
-              </button>
-            </div>
+            <button
+              type="submit"
+              form={FORM_ID}
+              disabled={form.formState.isSubmitting}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#10b981] disabled:cursor-not-allowed disabled:opacity-60 px-4 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[#059669]"
+            >
+              <Check className="size-3.5" strokeWidth={3} />
+              Mark as Paid &amp; Issue QR
+            </button>
           </div>
         </div>
       </ReuseableModal>
@@ -250,6 +241,7 @@ const RecordOfficePaymentModal: React.FC<RecordOfficePaymentModalProps> = ({ ope
         cancelText="Back"
         variant="danger"
         iconPreset="cancel"
+        loading={isReleasing}
       />
     </>
   );

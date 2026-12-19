@@ -77,7 +77,7 @@ All endpoints are in [amenityApi.ts](../src/redux/features/amenity/amenityApi.ts
   - **Edit Configuration** and **Activate/Deactivate**.
 - **Create / Edit modal** (`AmenityFormModal`): field arrays for rules, items and slots. Fee fields show or hide by pricing type. Edit prefills from the details API, and the selects mount only after the prefill (Radix Select issue).
 - **Block Time Slot modal:** date picker (no past dates), a slot select filled from the amenity's own slots, and a reason.
-- **Bookings tab:** search, booking status filter, date filter, and pagination. The columns are amenity, resident + lot, date + slot, event + attendees, status and created date. **Review** opens `ReservationDetailModal`, which shows the booking details, event, payment (pricing type, paid/unpaid, rental fee, deposit) and contact. There, **Mark as Completed** shows only for confirmed bookings and **Cancel Booking** only for confirmed or pending ones; both confirm first.
+- **Bookings tab:** search, booking status filter, date filter, and pagination. The columns are amenity, resident + lot, date + slot, event + attendees, status and created date. **Review** opens `ReservationDetailModal`, which shows the booking details, event, payment (pricing type, paid/unpaid, rental fee, deposit) and contact. There, **Mark as Completed** shows only for confirmed bookings and **Cancel Booking** only for pending ones (a confirmed booking can no longer be cancelled); both confirm first.
 - **Schedule tab:**
   - An amenity picker (searchable, paged; the API returns 10 per page).
   - **Calendar:** a month grid with Today and previous/next buttons, a status filter, and bookings colour-coded by status. Clicking a booking opens the review modal (calendar items have no resident or payment fields, so those parts are hidden there). With no amenity picked it shows all amenities ("Show all" clears the pick).
@@ -105,7 +105,7 @@ Also listed in [client-pending-items.md](./client-pending-items.md).
   - "Paid · Online (Card)", or "Paid · Cash / Bank Transfer / Cheque at Office" (from `offline_payment_type`);
   - "Pay at Office · due …" for an unpaid **offline** booking;
   - "Payment after approval" or "Awaiting online payment" for unpaid online bookings.
-- **Record Payment button** (needs `amenities.bookings.manage`): shows instead of Review when `payment_method === "offline"`, the booking is not paid, and its status is pending or confirmed. It opens `RecordOfficePaymentModal`:
+- **Record Payment button** (needs `amenities.bookings.manage`): shows next to Review when `payment_method === "offline"`, the booking is not paid, and its status is pending or confirmed. It opens `RecordOfficePaymentModal`:
   - The amount is pre-filled with the rent plus a refundable deposit.
   - "Mark as Paid & Issue QR" posts API #15.
   - **Release Slot** cancels the booking (API #10).

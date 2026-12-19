@@ -108,7 +108,7 @@ const BookingsReservationsTable: React.FC<BookingsReservationsTableProps> = ({
           <div className="flex flex-col items-start gap-1.5">
             <BookingStatusBadge
               status={row.booking_status}
-              awaitingPayment={payment?.awaitingOfficePayment}
+              awaitingPayment={payment?.awaitingOfficePayment && row.booking_status === "confirmed"}
               className="px-2 py-0.5 text-[10px] uppercase tracking-wide"
             />
             {payment && tone && (
@@ -133,16 +133,18 @@ const BookingsReservationsTable: React.FC<BookingsReservationsTableProps> = ({
       accessorKey: "id",
       headerClassName: `${HEADER_CLASS} text-right`,
       cellClassName: "py-4 px-4 text-right",
-      render: (_, row) =>
-        canManage && bookingPaymentInfo(row)?.awaitingOfficePayment ? (
-          <button
-            type="button"
-            onClick={() => onRecordPayment(row)}
-            className="rounded-lg border border-[#f59e0b]/40 bg-[#f59e0b]/10 hover:bg-[#f59e0b]/20 text-xs font-semibold text-[#f59e0b] px-3 py-1.5 transition-colors cursor-pointer whitespace-nowrap"
-          >
-            Record Payment
-          </button>
-        ) : (
+      // Review stays on every row: it holds Cancel Booking, as in the calendar view.
+      render: (_, row) => (
+        <div className="flex items-center justify-end gap-2">
+          {canManage && bookingPaymentInfo(row)?.awaitingOfficePayment && (
+            <button
+              type="button"
+              onClick={() => onRecordPayment(row)}
+              className="rounded-lg border border-[#f59e0b]/40 bg-[#f59e0b]/10 hover:bg-[#f59e0b]/20 text-xs font-semibold text-[#f59e0b] px-3 py-1.5 transition-colors cursor-pointer whitespace-nowrap"
+            >
+              Record Payment
+            </button>
+          )}
           <button
             type="button"
             onClick={() => onReview(row)}
@@ -150,7 +152,8 @@ const BookingsReservationsTable: React.FC<BookingsReservationsTableProps> = ({
           >
             Review
           </button>
-        ),
+        </div>
+      ),
     },
   ];
 

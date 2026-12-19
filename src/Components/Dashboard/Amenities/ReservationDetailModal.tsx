@@ -48,7 +48,8 @@ const ReservationDetailModal: React.FC<ReservationDetailModalProps> = ({ open, o
 
   const status = booking.booking_status;
   const canComplete = canManage && status === "confirmed";
-  const canCancel = canManage && (status === "confirmed" || status === "pending");
+  // Only a pending booking can be cancelled; once confirmed it stays.
+  const canCancel = canManage && status === "pending";
   const residentName = bookingResidentName(booking);
   const who = residentName ?? booking.lot_number ?? "this resident";
   // Calendar items have no payment fields; the section shows only when the list row supplied them.

@@ -131,6 +131,10 @@ const toListItems = (values: string[] | null) =>
 const asWeekDay = (value: string | undefined, fallback: (typeof WEEK_DAYS)[number]) =>
   WEEK_DAYS.find((day) => day.toLowerCase() === value?.trim().toLowerCase()) ?? fallback;
 
+/** A flag the API may send as true/false, 1/0 or "1"/"0"; the form's z.boolean() rejects anything but a boolean. */
+export const apiFlag = (value: unknown, fallback = false) =>
+  value == null ? fallback : value === true || value === 1 || value === "1" || value === "true";
+
 export const amenityToFormValues = (amenity: IAmenity): CreateAmenityFormValues => {
   const [open, close] = amenity.operating_hours.split(" - ");
   const [firstDay, lastDay] = amenity.operating_days.split(" - ");
@@ -167,8 +171,8 @@ export const amenityToFormValues = (amenity: IAmenity): CreateAmenityFormValues 
           }))
         : [emptySlot()],
     image: [],
-    allowOnlinePayment: amenity.allow_online_payment ?? AMENITY_FORM_DEFAULT_VALUES.allowOnlinePayment,
-    allowPayLater: amenity.allow_pay_later ?? AMENITY_FORM_DEFAULT_VALUES.allowPayLater,
+    allowOnlinePayment: apiFlag(amenity.allow_online_payment, AMENITY_FORM_DEFAULT_VALUES.allowOnlinePayment),
+    allowPayLater: apiFlag(amenity.allow_pay_later, AMENITY_FORM_DEFAULT_VALUES.allowPayLater),
     payByDeadlineHours:
       amenity.pay_by_deadline_hours != null
         ? String(amenity.pay_by_deadline_hours)
