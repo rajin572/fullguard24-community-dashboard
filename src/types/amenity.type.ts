@@ -41,13 +41,15 @@ export interface IAmenity {
   rules_and_bylaws: string[] | null;
   included_items_and_gear: string[] | null;
   available_booking_slots: IAmenityBookingSlot[] | null;
-  // Payment options. Not returned by the API yet; the form falls back to its defaults.
-  allow_online_payment?: boolean;
-  allow_pay_later?: boolean;
+  // Payment options (sent as form-data on create/update).
+  allow_online_payment: boolean;
+  allow_pay_later: boolean;
   /** Hours before the booking starts */
-  pay_by_deadline_hours?: number | null;
-  unpaid_action?: string | null;
-  office_payment_location?: string | null;
+  pay_by_deadline_hours: number | null;
+  /** e.g. "auto_release_notify" (see UNPAID_DEADLINE_ACTIONS) */
+  unpaid_deadline_action: string | null;
+  office_payment_location: string | null;
+  office_payment_hours: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -64,9 +66,11 @@ export interface IAmenityCount {
 
 export type AmenityBookingStatus = "confirmed" | "cancelled" | "pending" | "completed";
 
-export type BookingPaymentChoice = "online" | "pay_later";
+/** How the resident chose to pay: by card while booking, or later at the office. */
+export type BookingPaymentMethod = "online" | "offline";
 
-export type BookingPaymentMethod = "card" | "cash" | "bank_transfer" | "cheque";
+/** How an office (offline) payment was settled. */
+export type OfflinePaymentType = "cash" | "bank_transfer" | "cheque";
 
 /** Booking row of GET /v1/booking-and-reservations. */
 export interface IAmenityBooking {
@@ -88,15 +92,24 @@ export interface IAmenityBooking {
   /** Decimal strings, e.g. "10000.00" */
   rental_fee: string | null;
   security_money: string | null;
+  /** "paid" | "unpaid" */
   payment_status: string | null;
-  // Not returned by the API yet; the row falls back to payment_status alone.
-  /** How the resident chose to pay when booking. */
-  payment_choice?: BookingPaymentChoice | null;
-  /** How a paid booking was settled. */
-  payment_method?: BookingPaymentMethod | null;
-  /** ISO timestamp the office payment is due by. */
-  payment_due_at?: string | null;
   currency: string | null;
+  // Payment details. Optional: calendar items (calendarItemToBooking) don't carry them.
+  /** e.g. "AMN-ZKY9-2026-1219"; null on older bookings */
+  booking_reference?: string | null;
+  payment_method?: BookingPaymentMethod | string | null;
+  offline_payment_type?: OfflinePaymentType | null;
+  /** Decimal string recorded at the office */
+  amount_received?: string | null;
+  /** ISO timestamp the office payment is due by */
+  payment_due_at?: string | null;
+  receipt_no?: string | null;
+  received_by?: string | number | null;
+  paid_at?: string | null;
+  payment_note?: string | null;
+  payment_intent_id?: string | null;
+  transfer_id?: string | null;
   booking_status: AmenityBookingStatus;
   created_at: string | null;
   updated_at: string | null;

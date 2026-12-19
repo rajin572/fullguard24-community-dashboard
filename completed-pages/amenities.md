@@ -36,6 +36,7 @@ All endpoints are in [amenityApi.ts](../src/redux/features/amenity/amenityApi.ts
 | 12 | Blocked dates | `GET /v1/amenities/:id/blocked-dates` | `page`, `per_page`, `month` (YYYY-MM) | `useGetBlockedDatesQuery` | ✅ |
 | 13 | Block slot | `POST /v1/amenities/:id/block` | form-data: `blocked_date`, `slot_name`, `reason` | `useBlockAmenitySlotMutation` | request shape ✅ (dry run) |
 | 14 | Release block | `DELETE /v1/amenities/release/:blockId` | — | `useReleaseAmenityBlockMutation` | ✅ (released a test block) |
+| 15 | Record office payment | `POST /v1/amenity_booking/:id/record-office-payment` | form-data: `amount_received`, `offline_payment_type` (`cash`/`bank_transfer`/`cheque`), `receipt_no`, `payment_date` (YYYY-MM-DD), `note` | `useRecordOfficePaymentMutation` | request shape ✅ (dry run, 2026-12-19; no real offline booking exists yet) |
 
 \* only for a `community_user`.
 
@@ -56,6 +57,10 @@ All endpoints are in [amenityApi.ts](../src/redux/features/amenity/amenityApi.ts
 | `rules_and_bylaws[]`, `included_items_and_gear[]` | One entry per non-empty row |
 | `available_booking_slots[i][slot_name / start_time / end_time / label]` | Times as `HH:mm:00`. `label` is generated in the backend's format: `"Morning (9:00 AM – 1:00 PM)"` (the trailing word "Slot" is dropped, with an en dash). |
 | `amenity_image` | File, optional (a new upload replaces the old one) |
+| `allow_online_payment`, `allow_pay_later` | `1` / `0` |
+| `pay_by_deadline_hours` | Hours before the booking (1–720), e.g. `48` |
+| `unpaid_deadline_action` | `auto_release_notify` (confirmed). The other two options send `keep_slot_remind` / `notify_manager`, which are assumed (see client-pending-items.md). |
+| `office_payment_location`, `office_payment_hours` | Text, e.g. `Management Office - Front Desk`, `Mon - Sat, 8:00 AM - 5:00 PM` |
 
 **Block slot `slot_name`:** the slot's `label` from the amenity details (e.g. `Afternoon (1:30 PM – 5:30 PM)`), the same format as the Postman request.
 
@@ -92,3 +97,18 @@ Also listed in [client-pending-items.md](./client-pending-items.md).
 
 1. **Blocked slot still shows "Available" (backend only).** `GET /v1/amenities/:id?date=` ignores blocks. Tested 2026-12-08: a block sent with the label format (`Afternoon (1:30 PM – 5:30 PM)`) and one sent with the name format (`Afternoon Slot`) both left the slot `Available`. No frontend change is needed: once the backend applies blocks, the details API's `status` / `is_available` will reflect them.
 2. **Not tested as `community_user`.** The `creator_id` param is wired, but every live test ran as `community_admin`.
+
+## Payment flow (added 2026-12-19)
+
+- **Amenity form → Payment Options** (`AmenityPaymentOptions.tsx`): Online Payment and Allow Pay Later toggles. Pay Later adds the pay-by deadline, the unpaid-deadline action, and the office location and hours. At least one option must be on unless the amenity is Free. The amenity details modal shows the same options.
+- **Bookings table:** the payment line under the status reads:
+  - "Paid · Online (Card)", or "Paid · Cash / Bank Transfer / Cheque at Office" (from `offline_payment_type`);
+  - "Pay at Office · due …" for an unpaid **offline** booking;
+  - "Payment after approval" or "Awaiting online payment" for unpaid online bookings.
+- **Record Payment button** (needs `amenities.bookings.manage`): shows instead of Review when `payment_method === "offline"`, the booking is not paid, and its status is pending or confirmed. It opens `RecordOfficePaymentModal`:
+  - The amount is pre-filled with the rent plus a refundable deposit.
+  - "Mark as Paid & Issue QR" posts API #15.
+  - **Release Slot** cancels the booking (API #10).
+  - "Received by" was removed: the API doesn't take it and records the signed-in staff itself.
+- **Review modal:** now shows `booking_reference`, payment method, pay-by, amount received, receipt no., paid on and payment note when present.
+- New booking fields typed in `IAmenityBooking`: `booking_reference`, `payment_method` (`online`/`offline`), `offline_payment_type`, `amount_received`, `payment_due_at`, `receipt_no`, `received_by`, `paid_at`, `payment_note`, `payment_intent_id`, `transfer_id`.

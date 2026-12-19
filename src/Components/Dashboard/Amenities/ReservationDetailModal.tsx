@@ -16,6 +16,8 @@ import {
   bookingSlotLabel,
   formatBookingMoney,
   formatDisplayDate,
+  formatDueDateTime,
+  OFFLINE_PAYMENT_TYPE_LABELS,
 } from "./amenityConstants";
 
 type BookingAction = "complete" | "cancel";
@@ -70,12 +72,14 @@ const ReservationDetailModal: React.FC<ReservationDetailModalProps> = ({ open, o
       <ReuseableModal
         open={open}
         onOpenChange={onOpenChange}
-        title={`Reservation #${booking.id}`}
+        title={booking.booking_reference ?? `Reservation #${booking.id}`}
         headerClassName="hidden"
         className="max-w-lg bg-[#0d1527] border-white/10 text-white p-6"
       >
         <div className="pb-4 border-b border-white/5">
-          <span className="text-xs font-bold tracking-wider uppercase text-[#38bdf8] block">RESERVATION #{booking.id}</span>
+          <span className="text-xs font-bold tracking-wider uppercase text-[#38bdf8] block">
+            {booking.booking_reference ?? `RESERVATION #${booking.id}`}
+          </span>
           <h2 className="text-lg font-bold text-white tracking-tight mt-1 line-clamp-2">{bookingAmenityName(booking)}</h2>
         </div>
 
@@ -127,6 +131,24 @@ const ReservationDetailModal: React.FC<ReservationDetailModalProps> = ({ open, o
                     {formatBookingMoney(booking.security_money, booking.currency)}
                   </InfoItem>
                 )}
+                {booking.payment_method && booking.pricing_type !== "Free" && (
+                  <InfoItem label="Payment Method">
+                    {booking.payment_method === "offline"
+                      ? OFFLINE_PAYMENT_TYPE_LABELS[booking.offline_payment_type ?? ""] ?? "Pay Later at Office"
+                      : "Online (Card)"}
+                  </InfoItem>
+                )}
+                {!isPaid && booking.payment_due_at && (
+                  <InfoItem label="Pay By">{formatDueDateTime(booking.payment_due_at)}</InfoItem>
+                )}
+                {booking.amount_received != null && (
+                  <InfoItem label="Amount Received">
+                    {formatBookingMoney(booking.amount_received, booking.currency)}
+                  </InfoItem>
+                )}
+                {booking.receipt_no && <InfoItem label="Receipt No.">{booking.receipt_no}</InfoItem>}
+                {booking.paid_at && <InfoItem label="Paid On">{formatDueDateTime(booking.paid_at)}</InfoItem>}
+                {booking.payment_note && <InfoItem label="Payment Note">{booking.payment_note}</InfoItem>}
               </div>
             </div>
           )}

@@ -5,7 +5,7 @@ import { SelectItem } from "@/Components/ui/select";
 import { Switch } from "@/Components/ui/switch";
 import GovernanceFieldLabel from "@/Components/Dashboard/Governance/shared/GovernanceFieldLabel";
 import { MODAL_FIELD_CLASS } from "@/Components/Dashboard/Governance/shared/governanceStyles";
-import { CreateAmenityFormValues, UNPAID_BOOKING_ACTIONS } from "@/schemas/createAmenity";
+import { CreateAmenityFormValues, UNPAID_DEADLINE_ACTIONS } from "@/schemas/createAmenity";
 import { AMENITY_SELECT_CLASS } from "./amenityConstants";
 
 type PaymentToggleName = "allowOnlinePayment" | "allowPayLater";
@@ -79,20 +79,29 @@ const AmenityPaymentOptions: React.FC<AmenityPaymentOptionsProps> = ({ form }) =
               label={<GovernanceFieldLabel>If Unpaid By Deadline</GovernanceFieldLabel>}
               triggerClassName={AMENITY_SELECT_CLASS}
             >
-              {UNPAID_BOOKING_ACTIONS.map((action) => (
-                <SelectItem key={action} value={action}>
-                  {action}
+              {UNPAID_DEADLINE_ACTIONS.map((action) => (
+                <SelectItem key={action.value} value={action.value}>
+                  {action.label}
                 </SelectItem>
               ))}
             </FormSelect>
           </div>
-          <FormInput
-            control={form.control}
-            name="officePaymentLocation"
-            label={<GovernanceFieldLabel>Office Payment Location &amp; Hours</GovernanceFieldLabel>}
-            placeholder="e.g. Management Office · Clubhouse Front Desk · Mon – Sat, 8:00 AM – 5:00 PM"
-            inputClassName={MODAL_FIELD_CLASS}
-          />
+          <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
+            <FormInput
+              control={form.control}
+              name="officePaymentLocation"
+              label={<GovernanceFieldLabel>Office Payment Location</GovernanceFieldLabel>}
+              placeholder="e.g. Management Office - Front Desk"
+              inputClassName={MODAL_FIELD_CLASS}
+            />
+            <FormInput
+              control={form.control}
+              name="officePaymentHours"
+              label={<GovernanceFieldLabel>Office Payment Hours</GovernanceFieldLabel>}
+              placeholder="e.g. Mon - Sat, 8:00 AM - 5:00 PM"
+              inputClassName={MODAL_FIELD_CLASS}
+            />
+          </div>
         </>
       )}
     </section>

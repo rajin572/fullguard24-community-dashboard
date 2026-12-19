@@ -13,11 +13,22 @@ import {
 export const AMENITY_PRICING_TYPES = ["Direct Rental Charge", "Refundable Security Deposit", "Free"] as const;
 export const AMENITY_STATUSES = ["active", "inactive"] as const;
 export const WEEK_DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"] as const;
-export const UNPAID_BOOKING_ACTIONS = [
-  "Auto-release slot & notify resident",
-  "Keep slot & send reminder",
-  "Notify property manager only",
+/**
+ * unpaid_deadline_action values. Only "auto_release_notify" is confirmed by the API so far;
+ * the other two codes are assumed (see completed-pages/client-pending-items.md).
+ */
+export const UNPAID_DEADLINE_ACTIONS = [
+  { value: "auto_release_notify", label: "Auto-release slot & notify resident" },
+  { value: "keep_slot_remind", label: "Keep slot & send reminder" },
+  { value: "notify_manager", label: "Notify property manager only" },
 ] as const;
+
+export type UnpaidDeadlineAction = (typeof UNPAID_DEADLINE_ACTIONS)[number]["value"];
+
+const UNPAID_DEADLINE_ACTION_VALUES = UNPAID_DEADLINE_ACTIONS.map((action) => action.value) as [
+  UnpaidDeadlineAction,
+  ...UnpaidDeadlineAction[],
+];
 
 const minutesOf = (date: Date) => dayjs(date).hour() * 60 + dayjs(date).minute();
 
@@ -60,8 +71,9 @@ export const createAmenitySchema = z
     allowOnlinePayment: z.boolean(),
     allowPayLater: z.boolean(),
     payByDeadlineHours: z.string().trim(),
-    unpaidAction: z.enum(UNPAID_BOOKING_ACTIONS),
-    officePaymentLocation: optionalText("Office payment location & hours", 255),
+    unpaidAction: z.enum(UNPAID_DEADLINE_ACTION_VALUES),
+    officePaymentLocation: optionalText("Office payment location", 255),
+    officePaymentHours: optionalText("Office payment hours", 255),
   })
   .refine((values) => minutesOf(values.closeTime) > minutesOf(values.openTime), {
     path: ["closeTime"],

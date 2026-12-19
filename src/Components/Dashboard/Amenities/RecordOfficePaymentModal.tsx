@@ -13,8 +13,12 @@ import {
   MODAL_PICKER_CLASS,
 } from "@/Components/Dashboard/Governance/shared/governanceStyles";
 import { recordOfficePaymentSchema, RecordOfficePaymentFormValues } from "@/schemas/recordOfficePayment";
-import useUserData from "@/hooks/useUserData";
+import {
+  useCancelAmenityBookingMutation,
+  useRecordOfficePaymentMutation,
+} from "@/redux/features/amenity/amenityApi";
 import { IAmenityBooking } from "@/types";
+import tryCatchWrapper from "@/utils/tryCatchWrapper";
 import {
   AMENITY_SELECT_CLASS,
   OFFICE_PAYMENT_METHODS,
@@ -22,6 +26,7 @@ import {
   bookingAmountDue,
   bookingResidentName,
   bookingSlotLabel,
+  buildOfficePaymentFormData,
   formatBookingMoney,
   formatDisplayDate,
   formatDueDateTime,
@@ -53,46 +58,57 @@ const InfoItem: React.FC<{ label: string; valueClassName?: string; children: Rea
   </div>
 );
 
-const emptyValues = (amountDue: number, receivedBy: string): RecordOfficePaymentFormValues => ({
+const emptyValues = (amountDue: number): RecordOfficePaymentFormValues => ({
   amountReceived: amountDue > 0 ? amountDue.toLocaleString("en-US") : "",
   paymentMethod: "cash",
   referenceNumber: "",
-  receivedBy,
   paymentDate: new Date(),
   note: "",
 });
 
 /** Records a Pay Later booking settled at the management office, or releases its slot. */
 const RecordOfficePaymentModal: React.FC<RecordOfficePaymentModalProps> = ({ open, onOpenChange, booking }) => {
-  const user = useUserData();
-  const receivedBy = user?.fullName ?? "";
   const amountDue = booking ? bookingAmountDue(booking) : 0;
   const [isReleaseOpen, setIsReleaseOpen] = useState(false);
 
   const form = useForm<RecordOfficePaymentFormValues>({
     resolver: zodResolver(recordOfficePaymentSchema),
-    defaultValues: emptyValues(amountDue, receivedBy),
+    defaultValues: emptyValues(amountDue),
   });
+  const [recordOfficePayment] = useRecordOfficePaymentMutation();
+  const [cancelBooking] = useCancelAmenityBookingMutation();
 
   useEffect(() => {
-    if (open) form.reset(emptyValues(amountDue, receivedBy));
-  }, [open, booking?.id, amountDue, receivedBy, form]);
+    if (open) form.reset(emptyValues(amountDue));
+  }, [open, booking?.id, amountDue, form]);
 
   if (!booking) return null;
 
   const residentName = bookingResidentName(booking);
   const residentLine = [residentName, booking.lot_number && `(${booking.lot_number})`].filter(Boolean).join(" ");
 
-  // TODO: POST the office payment once the endpoint exists. On success the API marks the booking paid,
+  // POST /v1/amenity_booking/:id/record-office-payment. The API marks the booking paid,
   // sends the receipt, activates the Access QR Pass and posts the payment to Finance → Payments.
-  const onSubmit = (_values: RecordOfficePaymentFormValues) => {
-    onOpenChange(false);
+  const onSubmit = async (values: RecordOfficePaymentFormValues) => {
+    const res = await tryCatchWrapper(
+      recordOfficePayment,
+      { params: { id: booking.id }, body: buildOfficePaymentFormData(values) },
+      { toastLoadingMessage: "Recording payment..." }
+    );
+    if (res?.success) onOpenChange(false);
   };
 
-  // TODO: release the slot once the endpoint exists.
-  const handleRelease = () => {
-    setIsReleaseOpen(false);
-    onOpenChange(false);
+  // Releasing the slot cancels the booking: POST /v1/amenity-bookings/:id.
+  const handleRelease = async () => {
+    const res = await tryCatchWrapper(
+      cancelBooking,
+      { params: { id: booking.id } },
+      { toastLoadingMessage: "Releasing slot..." }
+    );
+    if (res?.success) {
+      setIsReleaseOpen(false);
+      onOpenChange(false);
+    }
   };
 
   return (
@@ -108,7 +124,7 @@ const RecordOfficePaymentModal: React.FC<RecordOfficePaymentModalProps> = ({ ope
       >
         <div className="pb-4 border-b border-white/5 pr-8">
           <span className="block text-xs font-bold uppercase tracking-wider text-[#f59e0b]">
-            Reservation #{booking.id} · Pay at Office
+            {booking.booking_reference ?? `Reservation #${booking.id}`} · Pay at Office
           </span>
           <h2 className="mt-1 text-lg font-bold tracking-tight text-white">Record Office Payment</h2>
           <p className="mt-0.5 text-xs text-[#94a3b8]">
@@ -164,19 +180,6 @@ const RecordOfficePaymentModal: React.FC<RecordOfficePaymentModalProps> = ({ ope
                 placeholder="e.g. RCPT-PPV2-2026-0412"
                 inputClassName={MODAL_FIELD_CLASS}
               />
-              {/* TODO: list the community's staff once that endpoint is wired; until then, the signed-in user. */}
-              <FormSelect
-                control={form.control}
-                name="receivedBy"
-                label={<FieldLabel required>Received By</FieldLabel>}
-                placeholder="Select staff"
-                triggerClassName={AMENITY_SELECT_CLASS}
-              >
-                {receivedBy && <SelectItem value={receivedBy}>{receivedBy}</SelectItem>}
-              </FormSelect>
-            </div>
-
-            <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
               <FormDatePicker
                 control={form.control}
                 name="paymentDate"
@@ -187,14 +190,15 @@ const RecordOfficePaymentModal: React.FC<RecordOfficePaymentModalProps> = ({ ope
                 showIcon={false}
                 triggerClassName={MODAL_PICKER_CLASS}
               />
-              <FormInput
-                control={form.control}
-                name="note"
-                label={<FieldLabel>Note (Optional)</FieldLabel>}
-                placeholder="e.g. Paid in full at front desk"
-                inputClassName={MODAL_FIELD_CLASS}
-              />
             </div>
+
+            <FormInput
+              control={form.control}
+              name="note"
+              label={<FieldLabel>Note (Optional)</FieldLabel>}
+              placeholder="e.g. Paid in full at front desk"
+              inputClassName={MODAL_FIELD_CLASS}
+            />
           </ReuseableForm>
 
           <div className="flex items-start gap-2.5 rounded-xl border border-[#3b82f6]/30 bg-[#1e3a8a]/20 px-4 py-3">
@@ -224,7 +228,8 @@ const RecordOfficePaymentModal: React.FC<RecordOfficePaymentModalProps> = ({ ope
               <button
                 type="submit"
                 form={FORM_ID}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#10b981] px-4 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[#059669]"
+                disabled={form.formState.isSubmitting}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#10b981] disabled:cursor-not-allowed disabled:opacity-60 px-4 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[#059669]"
               >
                 <Check className="size-3.5" strokeWidth={3} />
                 Mark as Paid &amp; Issue QR

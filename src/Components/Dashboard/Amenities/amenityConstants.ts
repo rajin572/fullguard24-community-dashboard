@@ -1,7 +1,6 @@
 import dayjs from "dayjs";
 import {
   AmenityBookingStatus,
-  BookingPaymentMethod,
   IAmenity,
   IAmenityBooking,
   IAmenityBookingSlot,
@@ -9,7 +8,8 @@ import {
 } from "@/types";
 import { parseMoney } from "@/schemas/common";
 import { BlockTimeSlotFormValues } from "@/schemas/blockTimeSlot";
-import { CreateAmenityFormValues, UNPAID_BOOKING_ACTIONS, WEEK_DAYS } from "@/schemas/createAmenity";
+import { CreateAmenityFormValues, UNPAID_DEADLINE_ACTIONS, WEEK_DAYS } from "@/schemas/createAmenity";
+import { RecordOfficePaymentFormValues } from "@/schemas/recordOfficePayment";
 
 export const AMENITY_SELECT_CLASS = "bg-[#0b1324]! border-white/15! text-white! text-[11px]! h-[38px]! rounded-lg!";
 
@@ -120,8 +120,9 @@ export const AMENITY_FORM_DEFAULT_VALUES: CreateAmenityFormValues = {
   allowOnlinePayment: true,
   allowPayLater: true,
   payByDeadlineHours: "48",
-  unpaidAction: "Auto-release slot & notify resident",
+  unpaidAction: "auto_release_notify",
   officePaymentLocation: "",
+  officePaymentHours: "",
 };
 
 const toListItems = (values: string[] | null) =>
@@ -173,9 +174,10 @@ export const amenityToFormValues = (amenity: IAmenity): CreateAmenityFormValues 
         ? String(amenity.pay_by_deadline_hours)
         : AMENITY_FORM_DEFAULT_VALUES.payByDeadlineHours,
     unpaidAction:
-      UNPAID_BOOKING_ACTIONS.find((action) => action === amenity.unpaid_action) ??
+      UNPAID_DEADLINE_ACTIONS.find((action) => action.value === amenity.unpaid_deadline_action)?.value ??
       AMENITY_FORM_DEFAULT_VALUES.unpaidAction,
     officePaymentLocation: amenity.office_payment_location ?? "",
+    officePaymentHours: amenity.office_payment_hours ?? "",
   };
 };
 
@@ -222,8 +224,13 @@ export const buildAmenityFormData = (values: CreateAmenityFormValues, communityI
   const image = values.image[0]?.file;
   if (image) formData.append("amenity_image", image);
 
-  // TODO: send the payment options once the API accepts them:
-  // allow_online_payment, allow_pay_later, pay_by_deadline_hours, unpaid_action, office_payment_location.
+  // Payment options; booleans go as 1 / 0.
+  formData.append("allow_online_payment", values.allowOnlinePayment ? "1" : "0");
+  formData.append("allow_pay_later", values.allowPayLater ? "1" : "0");
+  formData.append("pay_by_deadline_hours", values.payByDeadlineHours);
+  formData.append("unpaid_deadline_action", values.unpaidAction);
+  formData.append("office_payment_location", values.officePaymentLocation ?? "");
+  formData.append("office_payment_hours", values.officePaymentHours ?? "");
 
   return formData;
 };
@@ -281,8 +288,8 @@ export const calendarItemToBooking = (item: ICalendarBooking): IAmenityBooking =
   amenity: { id: item.amenity_id, amenity_name: item.amenity_name },
 });
 
-export const PAYMENT_METHOD_LABELS: Record<BookingPaymentMethod, string> = {
-  card: "Online (Card)",
+/** offline_payment_type labels. */
+export const OFFLINE_PAYMENT_TYPE_LABELS: Record<string, string> = {
   cash: "Cash at Office",
   bank_transfer: "Bank Transfer at Office",
   cheque: "Cheque at Office",
@@ -298,7 +305,7 @@ export const OFFICE_PAYMENT_METHODS = [
 export interface IBookingPaymentInfo {
   label: string;
   tone: "paid" | "due" | "muted";
-  /** Booked with Pay Later and not settled yet: staff can record the office payment. */
+  /** Pay Later (offline) booking not settled yet: staff can record the office payment. */
   awaitingOfficePayment: boolean;
 }
 
@@ -313,15 +320,32 @@ export const bookingPaymentInfo = (booking: IAmenityBooking): IBookingPaymentInf
 
   if (booking.pricing_type === "Free") return info("No payment required", "muted");
   if (booking.payment_status === "paid") {
-    return info(booking.payment_method ? `Paid · ${PAYMENT_METHOD_LABELS[booking.payment_method]}` : "Paid", "paid");
+    const method =
+      booking.payment_method === "offline"
+        ? OFFLINE_PAYMENT_TYPE_LABELS[booking.offline_payment_type ?? ""] ?? "At Office"
+        : "Online (Card)";
+    return info(`Paid · ${method}`, "paid");
+  }
+  if (booking.booking_status === "cancelled" || booking.booking_status === "completed") {
+    return info("Unpaid", "muted");
+  }
+  if (booking.payment_method === "offline") {
+    const due = booking.payment_due_at ? ` · due ${formatDisplayDate(booking.payment_due_at)}` : "";
+    return info(`Pay at Office${due}`, "due", true);
   }
   if (booking.booking_status === "pending") return info("Payment after approval", "muted");
-  if (booking.booking_status !== "confirmed") return info("Unpaid", "muted");
-  if (booking.payment_choice === "online") return info("Awaiting online payment", "muted");
+  return info("Awaiting online payment", "muted");
+};
 
-  // Card payments settle while booking, so a confirmed unpaid booking is paid at the office.
-  const due = booking.payment_due_at ? ` · due ${formatDisplayDate(booking.payment_due_at)}` : "";
-  return info(`Pay at Office${due}`, "due", true);
+/** Form-data for POST /v1/amenity_booking/:id/record-office-payment. */
+export const buildOfficePaymentFormData = (values: RecordOfficePaymentFormValues) => {
+  const formData = new FormData();
+  formData.append("amount_received", String(parseMoney(values.amountReceived)));
+  formData.append("offline_payment_type", values.paymentMethod);
+  formData.append("receipt_no", values.referenceNumber.trim());
+  formData.append("payment_date", dayjs(values.paymentDate).format("YYYY-MM-DD"));
+  formData.append("note", values.note?.trim() ?? "");
+  return formData;
 };
 
 /** Rental fee, plus the deposit when it is refundable. */

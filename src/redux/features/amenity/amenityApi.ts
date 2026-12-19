@@ -96,6 +96,17 @@ const amenityApi = baseApi.injectEndpoints({
       invalidatesTags: [tagTypes.amenity],
     }),
 
+    // POST /v1/amenity_booking/:id/record-office-payment
+    // form-data: amount_received, offline_payment_type (cash | bank_transfer | cheque), receipt_no, payment_date, note
+    recordOfficePayment: builder.mutation({
+      query: (req: { params: { id: number }; body: FormData }) => ({
+        url: `/v1/amenity_booking/${req.params.id}/record-office-payment`,
+        method: "POST",
+        body: req.body,
+      }),
+      invalidatesTags: [tagTypes.amenity],
+    }),
+
     // GET /v1/bookings/calendar?start_date=&end_date=&amenity_id=&status=&creator_id=
     getCalendarBookings: builder.query<IApiResponse<CalendarBookingsByDay>, IGetCalendarBookingsArgs>({
       query: (params) => ({
@@ -148,6 +159,7 @@ export const {
   useGetAmenityBookingsQuery,
   useMarkBookingCompletedMutation,
   useCancelAmenityBookingMutation,
+  useRecordOfficePaymentMutation,
   useGetCalendarBookingsQuery,
   useGetBlockedDatesQuery,
   useBlockAmenitySlotMutation,

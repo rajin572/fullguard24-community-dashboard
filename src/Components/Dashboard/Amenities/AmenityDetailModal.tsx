@@ -6,6 +6,7 @@ import { IAmenity } from "@/types";
 import { useGetAmenityDetailsQuery } from "@/redux/features/amenity/amenityApi";
 import AmenityStatusBadge from "./AmenityStatusBadge";
 import { amenityPriceLabel, formatSlotTimes } from "./amenityConstants";
+import { UNPAID_DEADLINE_ACTIONS } from "@/schemas/createAmenity";
 import { useCanManage } from "@/hooks/usePermissions";
 
 interface AmenityDetailModalProps {
@@ -63,6 +64,11 @@ const AmenityDetailModal: React.FC<AmenityDetailModalProps> = ({
     const rules = amenity.rules_and_bylaws ?? [];
     const items = amenity.included_items_and_gear ?? [];
     const isActive = amenity.status === "active";
+    const paymentOptions = [amenity.allow_online_payment && "Online (Card)", amenity.allow_pay_later && "Pay Later at Office"]
+      .filter(Boolean)
+      .join(" · ");
+    const unpaidAction = UNPAID_DEADLINE_ACTIONS.find((action) => action.value === amenity.unpaid_deadline_action);
+    const officeDetails = [amenity.office_payment_location, amenity.office_payment_hours].filter(Boolean).join(" · ");
 
     return (
       <>
@@ -112,6 +118,29 @@ const AmenityDetailModal: React.FC<AmenityDetailModalProps> = ({
               </div>
             ))}
           </div>
+
+          {amenity.pricing_type !== "Free" && paymentOptions && (
+            <div>
+              <span className={SECTION_LABEL}>PAYMENT OPTIONS</span>
+              <div className="rounded-xl border border-white/5 bg-[#090f1d] p-3.5 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {[
+                  ["Residents Can Pay", paymentOptions],
+                  ...(amenity.allow_pay_later
+                    ? [
+                        ["Pay-By Deadline", amenity.pay_by_deadline_hours != null ? `${amenity.pay_by_deadline_hours} Hours Before` : "—"],
+                        ["If Unpaid By Deadline", unpaidAction?.label ?? amenity.unpaid_deadline_action ?? "—"],
+                        ["Pay At", officeDetails || "—"],
+                      ]
+                    : []),
+                ].map(([label, value]) => (
+                  <div key={label}>
+                    <span className="text-[10px] text-[#64748b] block">{label}</span>
+                    <span className="text-xs sm:text-sm font-semibold text-white mt-0.5 block">{value}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
 
           {slots.length > 0 && (
             <div>
