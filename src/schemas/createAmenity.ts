@@ -34,16 +34,16 @@ const minutesOf = (date: Date) => dayjs(date).hour() * 60 + dayjs(date).minute()
 
 const listItem = z.object({ value: optionalText("Item", 300) });
 
-const bookingSlot = z
-  .object({
-    slotName: requiredText("Slot name", 60),
-    startTime: requiredTime("Start time"),
-    endTime: requiredTime("End time"),
-  })
-  .refine((slot) => minutesOf(slot.endTime) > minutesOf(slot.startTime), {
-    path: ["endTime"],
-    message: "End time must be after the start time",
-  });
+/**
+ * A slot may run past midnight (7:00 PM – 7:00 AM), so the times are not compared.
+ * allDay (24 Hours) fills 12:00 AM – 11:59 PM and disables both pickers.
+ */
+const bookingSlot = z.object({
+  slotName: requiredText("Slot name", 60),
+  allDay: z.boolean(),
+  startTime: requiredTime("Start time"),
+  endTime: requiredTime("End time"),
+});
 
 export const createAmenitySchema = z
   .object({
@@ -52,6 +52,8 @@ export const createAmenitySchema = z
     category: requiredText("Category", 100),
     location: requiredText("Location", 255),
     capacity: wholeNumber("Capacity", { min: 1, max: 10000 }),
+    /** Open 24 Hours: sent as operating_hours "12:00 AM - 11:59 PM". */
+    open24Hours: z.boolean(),
     openTime: requiredTime("Opening time"),
     closeTime: requiredTime("Closing time"),
     openDay: z.enum(WEEK_DAYS, { error: "First operating day is required" }),
@@ -75,7 +77,7 @@ export const createAmenitySchema = z
     officePaymentLocation: optionalText("Office payment location", 255),
     officePaymentHours: optionalText("Office payment hours", 255),
   })
-  .refine((values) => minutesOf(values.closeTime) > minutesOf(values.openTime), {
+  .refine((values) => values.open24Hours || minutesOf(values.closeTime) > minutesOf(values.openTime), {
     path: ["closeTime"],
     message: "Closing time must be after the opening time",
   })

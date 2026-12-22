@@ -47,7 +47,7 @@ All endpoints are in [amenityApi.ts](../src/redux/features/amenity/amenityApi.ts
 | `community_id` | Logged-in user's community |
 | `amenity_name`, `amenity_type`, `category`, `location` | Text. Category is free text; the categories API only feeds the filter. |
 | `capacity`, `booking_duration` (hours), `advance_booking_limit` (days) | Numbers |
-| `operating_hours` | `"9:00 AM - 10:00 PM"`, built from two time pickers |
+| `operating_hours` | `"9:00 AM - 10:00 PM"`, built from two time pickers. **Open 24 Hours** switch: sent as `"12:00 AM - 11:59 PM"`; editing an amenity with exactly that value turns the switch back on. |
 | `operating_days` | `"Monday - Sunday"`, built from two weekday selects |
 | `pricing_type` | `Direct Rental Charge` / `Refundable Security Deposit` / `Free` |
 | `rental_fee` | Number; `0` when Free |
@@ -55,7 +55,7 @@ All endpoints are in [amenityApi.ts](../src/redux/features/amenity/amenityApi.ts
 | `status` | `active` / `inactive` |
 | `description`, `cancellation_rules` | Text |
 | `rules_and_bylaws[]`, `included_items_and_gear[]` | One entry per non-empty row |
-| `available_booking_slots[i][slot_name / start_time / end_time / label]` | Times as `HH:mm:00`. `label` is generated in the backend's format: `"Morning (9:00 AM – 1:00 PM)"` (the trailing word "Slot" is dropped, with an en dash). |
+| `available_booking_slots[i][slot_name / start_time / end_time / label]` | Times as `HH:mm:00`. A slot may cross midnight (e.g. `19:00:00` → `07:00:00`); start and end are not compared. Each slot's **24 Hours** switch sends `00:00:00` → `23:59:00` (no extra field) and locks its pickers; a slot saved with those times opens with the switch on. `label` is generated in the backend's format: `"Morning (9:00 AM – 1:00 PM)"` (the trailing word "Slot" is dropped, with an en dash). |
 | `amenity_image` | File, optional (a new upload replaces the old one) |
 | `allow_online_payment`, `allow_pay_later` | `1` / `0` |
 | `pay_by_deadline_hours` | Hours before the booking (1–720), e.g. `48` |

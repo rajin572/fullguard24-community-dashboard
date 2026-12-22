@@ -12,6 +12,7 @@ import {
 } from "@/Components/ui/CustomUi/ReuseForm/Form";
 import { SelectItem } from "@/Components/ui/select";
 import { Skeleton } from "@/Components/ui/skeleton";
+import { Switch } from "@/Components/ui/switch";
 import GovernanceModal from "@/Components/Dashboard/Governance/shared/GovernanceModal";
 import GovernanceFieldLabel from "@/Components/Dashboard/Governance/shared/GovernanceFieldLabel";
 import { ModalCancelButton, ModalSubmitButton } from "@/Components/Dashboard/Governance/shared/ModalButtons";
@@ -37,14 +38,31 @@ import tryCatchWrapper from "@/utils/tryCatchWrapper";
 import {
   AMENITY_FORM_DEFAULT_VALUES,
   AMENITY_SELECT_CLASS,
+  allDayTimes,
   amenityToFormValues,
   buildAmenityFormData,
+  emptySlot,
 } from "./amenityConstants";
 import AmenityPaymentOptions from "./AmenityPaymentOptions";
 
 const FORM_ID = "amenity-form";
 const ADD_BUTTON_CLASS =
   "inline-flex cursor-pointer items-center gap-1 text-[11px] font-semibold text-[#60a5fa] hover:text-[#93c5fd]";
+const ALL_DAY_SWITCH_CLASS =
+  "h-5 w-9 cursor-pointer px-0.5 data-[state=checked]:bg-[#10b981] data-[state=unchecked]:bg-white/15";
+
+/** "24 Hours" toggle: on fills 12:00 AM – 11:59 PM and locks the pickers. */
+const AllDaySwitch: React.FC<{ label: string; checked: boolean; onChange: (checked: boolean) => void }> = ({
+  label,
+  checked,
+  onChange,
+}) => (
+  <label className="inline-flex cursor-pointer items-center gap-2 text-[11px] font-semibold text-slate-300">
+    <Switch checked={checked} onCheckedChange={onChange} aria-label={label} className={ALL_DAY_SWITCH_CLASS} />
+    {label}
+  </label>
+);
+
 const REMOVE_BUTTON_CLASS =
   "grid size-[38px] shrink-0 cursor-pointer place-items-center rounded-lg text-slate-400 hover:bg-white/5 hover:text-red-400";
 
@@ -67,6 +85,28 @@ const AmenityFormModal: React.FC<AmenityFormModalProps> = ({ open, onOpenChange,
   const items = useFieldArray({ control: form.control, name: "includedItems" });
   const slots = useFieldArray({ control: form.control, name: "bookingSlots" });
   const pricingType = useWatch({ control: form.control, name: "pricingType" });
+  const open24Hours = useWatch({ control: form.control, name: "open24Hours" });
+  const slotValues = useWatch({ control: form.control, name: "bookingSlots" });
+
+  // On: 12:00 AM – 11:59 PM, locked. Off: cleared, so the times are picked again.
+  const setTimes = (
+    startName: "openTime" | `bookingSlots.${number}.startTime`,
+    endName: "closeTime" | `bookingSlots.${number}.endTime`,
+    on: boolean
+  ) => {
+    const { start, end } = allDayTimes();
+    const blank = undefined as unknown as Date;
+    form.setValue(startName, on ? start : blank, { shouldValidate: on });
+    form.setValue(endName, on ? end : blank, { shouldValidate: on });
+  };
+  const toggleOpen24Hours = (on: boolean) => {
+    form.setValue("open24Hours", on);
+    setTimes("openTime", "closeTime", on);
+  };
+  const toggleSlotAllDay = (index: number, on: boolean) => {
+    form.setValue(`bookingSlots.${index}.allDay`, on);
+    setTimes(`bookingSlots.${index}.startTime`, `bookingSlots.${index}.endTime`, on);
+  };
 
   // GET /v1/amenities/:id (edit only)
   const { data: detailsData } = useGetAmenityDetailsQuery(
@@ -223,10 +263,14 @@ const AmenityFormModal: React.FC<AmenityFormModalProps> = ({ open, onOpenChange,
             {input("capacity", "Capacity (Max Persons)", "e.g. 80")}
           </div>
 
+          <div className="-mb-2 flex justify-end">
+            <AllDaySwitch label="Open 24 Hours" checked={open24Hours} onChange={toggleOpen24Hours} />
+          </div>
           <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
             <FormTimePicker
               control={form.control}
               name="openTime"
+              disable={open24Hours}
               label={<GovernanceFieldLabel required>Opens At</GovernanceFieldLabel>}
               placeholder="Opening time"
               triggerClassName={MODAL_PICKER_CLASS}
@@ -234,6 +278,7 @@ const AmenityFormModal: React.FC<AmenityFormModalProps> = ({ open, onOpenChange,
             <FormTimePicker
               control={form.control}
               name="closeTime"
+              disable={open24Hours}
               label={<GovernanceFieldLabel required>Closes At</GovernanceFieldLabel>}
               placeholder="Closing time"
               triggerClassName={MODAL_PICKER_CLASS}
@@ -323,9 +368,7 @@ const AmenityFormModal: React.FC<AmenityFormModalProps> = ({ open, onOpenChange,
               <GovernanceFieldLabel required>Available Booking Slots</GovernanceFieldLabel>
               <button
                 type="button"
-                onClick={() =>
-                  slots.append({ slotName: "", startTime: undefined as unknown as Date, endTime: undefined as unknown as Date })
-                }
+                onClick={() => slots.append(emptySlot())}
                 className={ADD_BUTTON_CLASS}
               >
                 <Plus className="size-3.5" />
@@ -334,18 +377,25 @@ const AmenityFormModal: React.FC<AmenityFormModalProps> = ({ open, onOpenChange,
             </div>
             {slots.fields.map((field, index) => (
               <div key={field.id} className="rounded-lg border border-white/10 bg-[#0b1324]/60 p-3">
-                <div className="mb-1 flex items-center justify-between">
+                <div className="mb-1 flex items-center justify-between gap-3">
                   <span className="text-[11px] font-semibold text-slate-300">Slot {index + 1}</span>
-                  {slots.fields.length > 1 && (
-                    <button
-                      type="button"
-                      aria-label={`Remove slot ${index + 1}`}
-                      onClick={() => slots.remove(index)}
-                      className="grid size-6 cursor-pointer place-items-center rounded-md text-slate-400 hover:bg-white/5 hover:text-red-400"
-                    >
-                      <Trash2 className="size-3.5" />
-                    </button>
-                  )}
+                  <div className="ml-auto flex items-center gap-2">
+                    <AllDaySwitch
+                      label="24 Hours"
+                      checked={slotValues?.[index]?.allDay ?? false}
+                      onChange={(on) => toggleSlotAllDay(index, on)}
+                    />
+                    {slots.fields.length > 1 && (
+                      <button
+                        type="button"
+                        aria-label={`Remove slot ${index + 1}`}
+                        onClick={() => slots.remove(index)}
+                        className="grid size-6 cursor-pointer place-items-center rounded-md text-slate-400 hover:bg-white/5 hover:text-red-400"
+                      >
+                        <Trash2 className="size-3.5" />
+                      </button>
+                    )}
+                  </div>
                 </div>
                 <div className="grid grid-cols-1 items-start gap-3 sm:grid-cols-3">
                   <FormInput
@@ -357,12 +407,14 @@ const AmenityFormModal: React.FC<AmenityFormModalProps> = ({ open, onOpenChange,
                   <FormTimePicker
                     control={form.control}
                     name={`bookingSlots.${index}.startTime`}
+                    disable={slotValues?.[index]?.allDay ?? false}
                     placeholder="Starts"
                     triggerClassName={MODAL_PICKER_CLASS}
                   />
                   <FormTimePicker
                     control={form.control}
                     name={`bookingSlots.${index}.endTime`}
+                    disable={slotValues?.[index]?.allDay ?? false}
                     placeholder="Ends"
                     triggerClassName={MODAL_PICKER_CLASS}
                   />

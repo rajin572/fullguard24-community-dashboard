@@ -93,7 +93,23 @@ export const buildSlotLabel = (slotName: string, start: Date, end: Date) =>
 export const formatSlotTimes = (slot: Pick<IAmenityBookingSlot, "start_time" | "end_time">) =>
   `${formatTime12(clockToDate(slot.start_time))} – ${formatTime12(clockToDate(slot.end_time))}`;
 
-const emptySlot = () => ({ slotName: "", startTime: undefined as unknown as Date, endTime: undefined as unknown as Date });
+/**
+ * "24 Hours" is sent as plain times the backend already understands, with no extra field:
+ * a slot as 00:00:00 – 23:59:00, operating hours as "12:00 AM - 11:59 PM".
+ */
+export const ALL_DAY_START = "00:00:00";
+export const ALL_DAY_END = "23:59:00";
+const ALL_DAY_OPERATING_HOURS = "12:00 AM - 11:59 PM";
+
+/** Start and end Dates for a 24-hour slot or operating day. */
+export const allDayTimes = () => ({ start: clockToDate(ALL_DAY_START), end: clockToDate(ALL_DAY_END) });
+
+export const emptySlot = () => ({
+  slotName: "",
+  allDay: false,
+  startTime: undefined as unknown as Date,
+  endTime: undefined as unknown as Date,
+});
 
 export const AMENITY_FORM_DEFAULT_VALUES: CreateAmenityFormValues = {
   amenityName: "",
@@ -101,6 +117,7 @@ export const AMENITY_FORM_DEFAULT_VALUES: CreateAmenityFormValues = {
   category: "",
   location: "",
   capacity: "",
+  open24Hours: false,
   openTime: undefined as unknown as Date,
   closeTime: undefined as unknown as Date,
   openDay: "Monday",
@@ -148,6 +165,7 @@ export const amenityToFormValues = (amenity: IAmenity): CreateAmenityFormValues 
     category: amenity.category,
     location: amenity.location,
     capacity: String(amenity.capacity ?? ""),
+    open24Hours: amenity.operating_hours.trim() === ALL_DAY_OPERATING_HOURS,
     openTime: twelveHourToDate(open) as Date,
     closeTime: twelveHourToDate(close) as Date,
     openDay: asWeekDay(firstDay, "Monday"),
@@ -166,6 +184,7 @@ export const amenityToFormValues = (amenity: IAmenity): CreateAmenityFormValues 
       amenity.available_booking_slots && amenity.available_booking_slots.length > 0
         ? amenity.available_booking_slots.map((slot) => ({
             slotName: slot.slot_name,
+            allDay: slot.start_time === ALL_DAY_START && slot.end_time === ALL_DAY_END,
             startTime: clockToDate(slot.start_time),
             endTime: clockToDate(slot.end_time),
           }))
@@ -197,7 +216,12 @@ export const buildAmenityFormData = (values: CreateAmenityFormValues, communityI
   formData.append("category", values.category);
   formData.append("location", values.location);
   formData.append("capacity", values.capacity);
-  formData.append("operating_hours", `${formatTime12(values.openTime)} - ${formatTime12(values.closeTime)}`);
+  formData.append(
+    "operating_hours",
+    values.open24Hours
+      ? ALL_DAY_OPERATING_HOURS
+      : `${formatTime12(values.openTime)} - ${formatTime12(values.closeTime)}`
+  );
   formData.append("operating_days", `${values.openDay} - ${values.closeDay}`);
   formData.append("booking_duration", values.bookingDuration);
   formData.append("advance_booking_limit", values.advanceBookingLimit);
@@ -219,10 +243,11 @@ export const buildAmenityFormData = (values: CreateAmenityFormValues, communityI
 
   values.bookingSlots.forEach((slot, index) => {
     const key = `available_booking_slots[${index}]`;
+    const { start, end } = slot.allDay ? allDayTimes() : { start: slot.startTime, end: slot.endTime };
     formData.append(`${key}[slot_name]`, slot.slotName.trim());
-    formData.append(`${key}[start_time]`, dayjs(slot.startTime).format("HH:mm:00"));
-    formData.append(`${key}[end_time]`, dayjs(slot.endTime).format("HH:mm:00"));
-    formData.append(`${key}[label]`, buildSlotLabel(slot.slotName, slot.startTime, slot.endTime));
+    formData.append(`${key}[start_time]`, dayjs(start).format("HH:mm:00"));
+    formData.append(`${key}[end_time]`, dayjs(end).format("HH:mm:00"));
+    formData.append(`${key}[label]`, buildSlotLabel(slot.slotName, start, end));
   });
 
   const image = values.image[0]?.file;
