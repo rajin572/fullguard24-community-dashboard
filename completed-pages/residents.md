@@ -26,7 +26,7 @@ Base URL: `VITE_PUBLIC_SERVER_URL=http://34.51.74.47/api`. Every path below star
 | 7 | Add resident | `POST /v1/resident/add-new` | form-data: `first_name`, `last_name`, `email`, `phone`, `resident_type`, `phase`, `lot_number`, `street`, `password`, `monthly_due_amount`, `identities[]` (files) | `useAddResidentMutation` |
 
 - `resident_type` values: `HomeOwner`, `Tenant`.
-- `phase` values: `Phase 1` to `Phase 5`.
+- `phase` values: the community's phases from `GET /v1/auth/me` (`data.community.phases`, e.g. `Phase 1`, `Phase 3`), via `useCommunityPhases()`. The modal pre-selects the first phase; with no phases the select is disabled and reads "No phases set up". (Was a fixed Phase 1–5 list until 2026-12-28.)
 - The form accepts the lot as "Lot 142"; the API receives just the number, `142`.
 - `GET /v1/resident` needs `community_id`. Without it the backend answers "The community id field is required."
 - `search` on `GET /v1/resident` works by name, email or lot. The Households page has no search box; the resident picker in Maintenance → Create Work Order uses it.

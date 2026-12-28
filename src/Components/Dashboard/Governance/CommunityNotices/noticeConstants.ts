@@ -1,8 +1,6 @@
 import dayjs from "dayjs";
 import { ICommunityNotice } from "@/types";
-import { ComposeNoticeFormValues, TARGET_PHASES } from "@/schemas/composeNotice";
-
-export const PHASE_FILTER_OPTIONS = TARGET_PHASES.map((phase) => ({ value: phase, label: phase }));
+import { ComposeNoticeFormValues } from "@/schemas/composeNotice";
 
 export const COMPOSE_NOTICE_DEFAULT_VALUES: Partial<ComposeNoticeFormValues> = {
   noticeType: "",
@@ -18,9 +16,6 @@ export const COMPOSE_NOTICE_DEFAULT_VALUES: Partial<ComposeNoticeFormValues> = {
 /** "09:10:00" → a Date carrying that time of day (for the time picker). */
 const timeToDate = (time: string) => dayjs(`2000-01-01T${time}`).toDate();
 
-const isTargetPhase = (phase: string): phase is ComposeNoticeFormValues["targetPhases"][number] =>
-  (TARGET_PHASES as readonly string[]).includes(phase);
-
 export const noticeToFormValues = (notice: ICommunityNotice): ComposeNoticeFormValues => ({
   noticeType: notice.notice_type,
   title: notice.notice_title,
@@ -31,7 +26,8 @@ export const noticeToFormValues = (notice: ICommunityNotice): ComposeNoticeFormV
   location: notice.location,
   reason: notice.reason,
   isImportant: notice.is_important,
-  targetPhases: notice.target_phases.filter(isTargetPhase),
+  // Kept as saved, even a phase the community no longer has, so editing doesn't drop it silently.
+  targetPhases: notice.target_phases ?? [],
   attachment: [],
 });
 

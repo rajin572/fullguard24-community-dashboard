@@ -2,8 +2,6 @@ import * as z from "zod";
 import type { FileWithPreview } from "@/Components/ui/CustomUi/ReuseForm/FileUpload";
 import { requiredDate, requiredText, requiredTime } from "./common";
 
-export const TARGET_PHASES = ["Phase 1", "Phase 2", "Phase 3", "Phase 4", "Phase 5"] as const;
-
 export const composeNoticeSchema = z
   .object({
     noticeType: requiredText("Notice type", 100),
@@ -15,7 +13,8 @@ export const composeNoticeSchema = z
     location: requiredText("Location", 255),
     reason: requiredText("Reason", 2000),
     isImportant: z.boolean(),
-    targetPhases: z.array(z.enum(TARGET_PHASES)).min(1, "Select at least one target phase"),
+    /** Options come from the community's phases (GET /v1/auth/me). */
+    targetPhases: z.array(z.string()).min(1, "Select at least one target phase"),
     /** Optional; on edit the current file stays unless a new one is attached. */
     attachment: z.array(z.custom<FileWithPreview>()).max(1, "Attach one file"),
   })

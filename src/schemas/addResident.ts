@@ -3,8 +3,6 @@ import type { FileWithPreview } from "@/Components/ui/CustomUi/ReuseForm/FileUpl
 import { emailAddress, lotNumber, moneyAmount, phoneNumber, requiredText } from "./common";
 import { newPassword } from "./changePassword";
 
-export const RESIDENT_PHASES = ["Phase 1", "Phase 2", "Phase 3", "Phase 4", "Phase 5"] as const;
-
 /** Values the API expects for resident_type. */
 export const RESIDENT_TYPES = [
   { value: "HomeOwner", label: "Homeowner" },
@@ -21,7 +19,8 @@ export const addResidentSchema = z.object({
   email: emailAddress,
   phone: phoneNumber,
   residentType: z.enum(["HomeOwner", "Tenant"], { error: "Select a resident type" }),
-  phase: z.enum(RESIDENT_PHASES, { error: "Select a phase" }),
+  /** Options come from the community's phases (GET /v1/auth/me). */
+  phase: z.string().trim().min(1, "Select a phase"),
   lotNumber,
   monthlyDueAmount: moneyAmount("Monthly due amount", { allowZero: true }),
   streetAddress: requiredText("Street address", 150),

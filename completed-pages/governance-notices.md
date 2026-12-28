@@ -35,7 +35,7 @@ All endpoints are in [governanceApi.ts](../src/redux/features/governance/governa
 | `location` | Text |
 | `reason` | Text |
 | `is_important` | `1` or `0` |
-| `target_phases[]` | One entry per phase (`Phase 1` … `Phase 5`) |
+| `target_phases[]` | One entry per chosen phase; options are the community's phases from `GET /v1/auth/me` (`data.community.phases`, e.g. `Phase 1`, `Phase 3`), via `useCommunityPhases()` |
 | `attachment` | File, optional. On update the current file stays when none is sent. |
 
 - `search` matches the title/description; it does **not** match `location` (`search=Lemke` returned 0 although a notice is at "920 Lemke Meadows").
@@ -54,7 +54,7 @@ The list uses the Laravel paginator (`ILaravelPage`), wrapped in `IApiResponse`.
 
 - **Header:** the tab is now called "Notices (n)" (was "Notices & Broadcasts"). The count is the list `total`, sharing one request with the tab's unfiltered first page.
 - **Removed per design:** the orange "Active Utility Notice" banner, and "✓ 98.4% Delivered" / "Resend Push Alert" on each card (plus their placeholder endpoints and types).
-- **Search + Phase filter** under the header card. The filter has "All Phases" plus Phase 1–5 and sends `phase`. Both go back to page 1.
+- **Search + Phase filter** under the header card. The filter has "All Phases" plus the community's phases from `GET /v1/auth/me` (`data.community.phases`, e.g. `Phase 1`, `Phase 3`), via `useCommunityPhases()`, and sends `phase`. Both go back to page 1.
 - **Notice card:**
   - `IMPORTANT` tag when `is_important`, then `• notice_type`, title, published date (`created_at`)
   - Edit and Delete icons at the top right
@@ -62,7 +62,7 @@ The list uses the Laravel paginator (`ILaravelPage`), wrapped in `IApiResponse`.
   - Footer: affected date · time range, location, target phases, and a "View Details" link
 - **Compose / Edit modal** (`ComposeNoticeModal.tsx`):
   - Fields: Notice Type, Notice Title, Description, Affected Date, Affected Time (start – end), Location, Reason, Target Phases, Mark as Important, Attachment.
-  - **Target Phases:** a dropdown with Phase 1–5 where several can be picked; chosen ones show as removable chips (kept in phase order).
+  - **Target Phases:** a dropdown with the community's phases (`/auth/me`) where several can be picked; chosen ones show as removable chips, in the community's order. On edit, a saved phase the community no longer has stays selected (shown as a chip) instead of being dropped.
   - **Mark as Important:** a toggle (sends `is_important` 1/0).
   - Everything is required except the toggle and the attachment. End time must be after start time.
   - **Edit:** loads the details API (#2), prefills every field, and shows the current attachment. A new file is optional and replaces it.
@@ -96,7 +96,7 @@ Tested end to end in the browser against the live API with a test notice (id 3) 
 | `CommunityNotices/ComposeNoticeModal.tsx` | Rewritten for the API fields; add and edit in one modal |
 | `CommunityNotices/NoticeDetailsModal.tsx` | **New:** details view |
 | `shared/AttachmentPreviewLink.tsx` | **New:** attachment row that opens the preview modal (shared with Document Library) |
-| `CommunityNotices/TargetPhasesField.tsx` | Rewritten as a Phase 1–5 multi-select dropdown |
+| `CommunityNotices/TargetPhasesField.tsx` | Multi-select dropdown of the community's phases (`useCommunityPhases`) |
 | `CommunityNotices/noticeConstants.ts` | **New:** defaults, API ↔ form mapping, form-data builder, date/time formatting |
 | `Governance/GovernanceHeader.tsx` | Tab label "Notices" |
 | `src/pages/Governance/GovernancePage.tsx` | Notices tab count from the API |
@@ -110,3 +110,9 @@ Tested end to end in the browser against the live API with a test notice (id 3) 
 
 - The header card still reads "Community Notices & Multi-Channel Broadcast Dispatches" / "Compose Broadcast Notice", as in the design.
 - Notice Type is free text for now; see [client-pending-items.md](./client-pending-items.md).
+
+**Community phases test (2026-12-28, real login, writes blocked):** `/auth/me` returned phases `Phase 1`, `Phase 3`.
+- The filter offers only those. `phase=Phase 1` returned the 3 matching notices.
+- Editing "Electricity Maintenance" (saved as Phase 1, 2, 4) kept all three. Adding Phase 3 sent `target_phases[]` = Phase 1, Phase 3, Phase 2, Phase 4.
+- Add Resident offered Phase 1 / Phase 3, pre-selected Phase 1, and sent `phase=Phase 3` when chosen.
+- Not exercised: a community with no phases ("No phases set up"), and a `community_user` login.

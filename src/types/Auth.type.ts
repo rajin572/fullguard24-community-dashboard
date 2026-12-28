@@ -61,12 +61,32 @@ export interface ILoginResponse {
     }
 }
 
+/** The signed-in user's community, as GET /v1/auth/me returns it (the fields we use). */
+export interface IMeCommunity {
+    id: number
+    user_id: number
+    name: string
+    legal_entity_name?: string | null
+    classification_type?: string | null
+    parish?: string | null
+    city?: string | null
+    street_address?: string | null
+    official_email?: string | null
+    office_phone?: string | null
+    /** The community's phases, e.g. ["Phase 1", "Phase 3"]; every phase select uses these. */
+    phases?: string[] | null
+    total_lots?: number | null
+    registered_lots_count?: number | null
+    active_gatehouses?: string[] | null
+    subscription_tier?: string | null
+}
+
 /** GET /v1/auth/me — the fields we use. */
 export interface IMeResponse {
     success: boolean
     status_code: number
     message: string
     data: ILoginUser & {
-        community?: { id: number; user_id: number; name: string } | null
+        community?: IMeCommunity | null
     }
 }

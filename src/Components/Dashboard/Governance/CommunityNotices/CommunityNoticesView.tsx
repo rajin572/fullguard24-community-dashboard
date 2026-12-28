@@ -9,18 +9,19 @@ import {
   useGetCommunityNoticesQuery,
 } from "@/redux/features/governance/governanceApi";
 import useUserData from "@/hooks/useUserData";
+import useCommunityPhases from "@/hooks/useCommunityPhases";
 import { MAX_PAGE_LIMIT } from "@/utils/authSession";
 import tryCatchWrapper from "@/utils/tryCatchWrapper";
 import CommunityNoticesHeader from "./CommunityNoticesHeader";
 import NoticeList from "./NoticeList";
 import ComposeNoticeModal from "./ComposeNoticeModal";
 import NoticeDetailsModal from "./NoticeDetailsModal";
-import { PHASE_FILTER_OPTIONS } from "./noticeConstants";
 
 const ALL_PHASES = "all";
 
 const CommunityNoticesView: React.FC = () => {
   const communityId = useUserData()?.communityId ?? null;
+  const { phases } = useCommunityPhases();
   const [search, setSearch] = useState("");
   const [phase, setPhase] = useState(ALL_PHASES);
   const [page, setPage] = useState(1);
@@ -87,7 +88,10 @@ const CommunityNoticesView: React.FC = () => {
               setPhase(value);
               setPage(1);
             }}
-            options={[{ value: ALL_PHASES, label: "All Phases" }, ...PHASE_FILTER_OPTIONS]}
+            options={[
+              { value: ALL_PHASES, label: "All Phases" },
+              ...phases.map((item) => ({ value: item, label: item })),
+            ]}
             placeholder="All Phases"
           />
         </div>

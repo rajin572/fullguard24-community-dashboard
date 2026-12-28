@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { CloudUpload } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -13,10 +13,10 @@ import {
   PROOF_OF_IDENTITY_ACCEPT,
   PROOF_OF_IDENTITY_MAX_FILES,
   PROOF_OF_IDENTITY_MAX_SIZE_MB,
-  RESIDENT_PHASES,
   RESIDENT_TYPES,
 } from "@/schemas/addResident";
 import { parseMoney } from "@/schemas/common";
+import useCommunityPhases from "@/hooks/useCommunityPhases";
 import HouseholdFieldLabel from "./HouseholdFieldLabel";
 import {
   RESIDENT_CANCEL_BUTTON_CLASS,
@@ -39,7 +39,7 @@ const DEFAULT_VALUES: AddResidentFormValues = {
   email: "",
   phone: "",
   residentType: "HomeOwner",
-  phase: "Phase 1",
+  phase: "",
   lotNumber: "",
   monthlyDueAmount: "",
   streetAddress: "",
@@ -64,6 +64,14 @@ const AddResidentModal: React.FC<AddResidentModalProps> = ({
   });
 
   const [addResident, { isLoading }] = useAddResidentMutation();
+  const { phases, isLoading: isPhasesLoading } = useCommunityPhases();
+
+  // Pre-selects the community's first phase once its phases are known.
+  useEffect(() => {
+    if (open && phases.length > 0 && !form.getValues("phase")) {
+      form.setValue("phase", phases[0]);
+    }
+  }, [open, phases, form]);
   const handleOpenChange = (next: boolean) => {
     if (!next) {
       form.getValues("proofOfIdentity").forEach(({ preview }) => URL.revokeObjectURL(preview));
@@ -172,10 +180,13 @@ const AddResidentModal: React.FC<AddResidentModalProps> = ({
             control={form.control}
             name="phase"
             label={<HouseholdFieldLabel required>Phase</HouseholdFieldLabel>}
-            placeholder="Select Phase"
+            placeholder={
+              isPhasesLoading ? "Loading phases..." : phases.length ? "Select Phase" : "No phases set up"
+            }
+            disabled={phases.length === 0}
             triggerClassName={RESIDENT_SELECT_CLASS}
           >
-            {RESIDENT_PHASES.map((phase) => (
+            {phases.map((phase) => (
               <SelectItem key={phase} value={phase}>
                 {phase}
               </SelectItem>
