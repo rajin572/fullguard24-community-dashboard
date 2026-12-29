@@ -132,7 +132,7 @@ export const adminRoutes: NavGroup[] = [
         url: "finance",
         icon: DollarSign,
         showChevron: true,
-        element: <FinancePage initialTab="fees" />,
+        element: <FinancePage initialTab="invoices" />,
         items: [
           {
             title: "Invoices",
@@ -140,29 +140,9 @@ export const adminRoutes: NavGroup[] = [
             element: <FinancePage initialTab="invoices" />,
           },
           {
-            title: "Payments",
-            url: "finance/payments",
-            element: <FinancePage initialTab="payments" />,
-          },
-          {
-            title: "Delinquency",
-            url: "finance/delinquency",
-            element: <FinancePage initialTab="delinquency" />,
-          },
-          {
             title: "Expenses / Vendors",
             url: "finance/expenses",
             element: <FinancePage initialTab="expenses" />,
-          },
-          {
-            title: "Fees & Charges",
-            url: "finance/fees",
-            element: <FinancePage initialTab="fees" />,
-          },
-          {
-            title: "Community Accounting & Re...",
-            url: "finance/reconciliation",
-            element: <FinancePage initialTab="reconciliation" />,
           },
         ],
       },

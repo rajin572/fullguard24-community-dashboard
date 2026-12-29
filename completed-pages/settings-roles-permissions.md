@@ -1,6 +1,6 @@
 # Settings → Users, Roles & Permissions
 
-Routes: `/admin/settings/users`, `/admin/settings/permissions` (Community Settings at `/admin/settings/community` is unchanged and still uses sample data; its API isn't ready).
+Routes: `/admin/settings/community`, `/admin/settings/users`, `/admin/settings/permissions`.
 
 The **Audit / Activity Log** tab was removed completely (route, tab, sidebar link, types, API stub, sample data).
 
@@ -82,3 +82,14 @@ Security pages are read-only for now, so they have no buttons to gate.
 - The delete-role API (URL and method).
 - Confirm the access-token claim names (`community_id`, `user_type`, `permissions`?) from a fresh login.
 - The backend should check these same permission strings server-side. Hiding buttons is UX only.
+
+## Community Settings tab (added 2026-12-29)
+
+`CommunitySettings/CommunitySettingsView.tsx` replaced the old design-only cards (entity form + policies with sample data, now deleted with their types, schema and API stubs).
+
+- **Data:** `GET /v1/auth/me` → `data.community` plus the admin's own `first_name`, `last_name`, `phone`, `email`. No separate GET. `getMe` now provides `tagTypes.auth`, so a save refreshes it, and the phase selects everywhere too.
+- **Save:** `POST /v1/communities/:id` (`community.id`) with form-data `admin_first_name`, `admin_last_name`, `admin_phone`, `community_name`, `legal_entity_name`, `classification_type`, `parish`, `city`, `street_address`, `official_email`, `office_phone`, `phases[]`, `_method=PUT` (`useUpdateCommunityMutation`). Only these fields are editable. Schema: `src/schemas/communitySettings.ts` (required texts, valid email/phones, at least one unique phase).
+- **Layout:** summary card (name, legal entity · classification, subscription tier, contract dates); editable Community Profile, Community Admin (login email read-only) and Phases (chips + add); read-only Operations & Security (total/registered lots, minimum guard arming, anti-sleep, GPS buffer, boundary points, standing order version, gatehouses). Save Changes / Discard Changes are off until something changes.
+- **Who can edit:** `community_admin` with `settings.community.manage`. Everyone else sees the same data read-only (the admin fields are the admin's own name, so a community user can't fill them).
+- **Verified 2026-12-29 (real login):** all fields fill from `/auth/me`; adding "Phase 4" sent exactly the Postman body (save blocked, nothing sent); validation (empty name, bad email, duplicate phase) stops the save; Discard restores the values.
+- **Not run for real on purpose:** the body has no boundary, gatehouses, contract, tier or security fields. If this API clears fields that aren't sent (as the admin project's guard update does), a save would wipe them. Confirm with the backend before saving for real (also in client-pending-items.md).

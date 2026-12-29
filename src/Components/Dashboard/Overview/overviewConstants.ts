@@ -11,7 +11,7 @@ import { AttentionKind, OverviewTone } from "@/types";
 
 export const ATTENTION_ROUTES: Record<AttentionKind, string> = {
   VERIFICATIONS: "/admin/residents/verifications",
-  BANK_RECONCILIATION: "/admin/finance/reconciliation",
+  BANK_RECONCILIATION: "/admin/finance",
   VISITOR_EXCEPTIONS: "/admin/visitors",
   AMENITY_BOOKINGS: "/admin/amenities/bookings",
   ELECTION: "/admin/governance/elections",

@@ -20,3 +20,4 @@ export * from "./amenity.type";
 export * from "./finance.type";
 export * from "./governance.type";
 export * from "./payroll.type";
+export * from "./notification.type";

@@ -1,5 +1,5 @@
 import { SidebarTrigger } from '../ui/sidebar';
-import OperationalAlertsPopover from './OperationalAlerts/OperationalAlertsPopover';
+import NotificationsPopover from './Notifications/NotificationsPopover';
 
 const Topbar = () => (
     <div className="flex items-center justify-between w-full z-50 px-2">
@@ -7,7 +7,7 @@ const Topbar = () => (
             <SidebarTrigger />
         </div>
 
-        <OperationalAlertsPopover />
+        <NotificationsPopover />
     </div>
 );
 

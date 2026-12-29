@@ -79,22 +79,3 @@ export interface IGetDashboardOverviewResponse {
   message: string;
   data: IDashboardOverviewData;
 }
-
-export interface IOperationalAlert {
-  _id: string;
-  kind: AttentionKind;
-  title: string;
-  description: string;
-  tone: OverviewTone;
-}
-
-export interface IGetOperationalAlertsResponse {
-  success: boolean;
-  statusCode: number;
-  message: string;
-  data: {
-    estateName: string;
-    statusMessage: string;
-    alerts: IOperationalAlert[];
-  };
-}

@@ -85,11 +85,7 @@ export const PERMISSION_MODULES: IPermissionModule[] = [
     path: "finance",
     pages: [
       page("finance", "invoices", "Invoices", "finance/invoices"),
-      page("finance", "payments", "Payments", "finance/payments"),
-      page("finance", "delinquency", "Delinquency", "finance/delinquency"),
       page("finance", "expenses", "Expenses / Vendors", "finance/expenses"),
-      page("finance", "fees", "Fees & Charges", "finance/fees"),
-      page("finance", "reconciliation", "Bank Reconciliation", "finance/reconciliation"),
     ],
   },
   {

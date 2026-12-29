@@ -79,6 +79,16 @@ export interface IMeCommunity {
     registered_lots_count?: number | null
     active_gatehouses?: string[] | null
     subscription_tier?: string | null
+    boundary_polygon?: { lat: string; lng: string }[] | null
+    gps_buffer_meters?: number | null
+    active_standing_order_version?: string | null
+    /** ISO */
+    contract_start?: string | null
+    contract_end?: string | null
+    minimum_guard_arming?: string | null
+    /** Minutes, sent as a string */
+    anti_sleep_time?: string | number | null
+    updated_at?: string
 }
 
 /** GET /v1/auth/me — the fields we use. */

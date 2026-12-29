@@ -1,11 +1,9 @@
 import {
   IApiResponse,
-  IGetCommunitySettingsResponse,
   IGetRoleUsersArgs,
   ILaravelPage,
   IRole,
   IRoleUser,
-  IUpdateCommunitySettingsPayload,
 } from "@/types";
 import { baseApi } from "../../api/baseApi";
 import { tagTypes } from "../../tagTypes";
@@ -17,24 +15,16 @@ interface IMutationResponse {
 
 const settingsApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
-    getCommunitySettings: builder.query<IGetCommunitySettingsResponse, void>({
-      query: () => ({
-        url: "/admin/settings/community",
-        method: "GET",
-      }),
-      providesTags: [tagTypes.settings],
-    }),
-
-    updateCommunitySettings: builder.mutation<
-      IMutationResponse,
-      { body: IUpdateCommunitySettingsPayload }
-    >({
-      query: ({ body }) => ({
-        url: "/admin/settings/community",
-        method: "PATCH",
+    // POST /v1/communities/:id — form-data: admin_first_name, admin_last_name, admin_phone,
+    // community_name, legal_entity_name, classification_type, parish, city, street_address,
+    // official_email, office_phone, phases[], _method=PUT. The data shows via /auth/me (data.community).
+    updateCommunity: builder.mutation<IMutationResponse, { params: { id: number }; body: FormData }>({
+      query: ({ params, body }) => ({
+        url: `/v1/communities/${params.id}`,
+        method: "POST",
         body,
       }),
-      invalidatesTags: [tagTypes.settings],
+      invalidatesTags: [tagTypes.auth],
     }),
 
     // GET /v1/roles — roles the signed-in community admin created (not paginated).
@@ -118,8 +108,7 @@ const settingsApi = baseApi.injectEndpoints({
 });
 
 export const {
-  useGetCommunitySettingsQuery,
-  useUpdateCommunitySettingsMutation,
+  useUpdateCommunityMutation,
   useGetRolesQuery,
   useGetRoleDetailsQuery,
   useCreateRoleMutation,

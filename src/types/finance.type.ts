@@ -22,50 +22,6 @@ export interface IInvoice {
   createdAt?: string;
 }
 
-export type PaymentMethod =
-  | "Lynk"
-  | "NCB PayExpress"
-  | "WiPay"
-  | "Manual Bank Transfer"
-  | "eZeePayments"
-  | string;
-
-export type SettlementStatus = "Settled" | "Pending" | "Failed";
-
-export interface IPaymentRecord {
-  _id: string;
-  paymentRef: string;
-  payerName: string;
-  lot: string;
-  amountJmd: number;
-  paymentMethod: PaymentMethod;
-  dateTime: string;
-  reference: string;
-  settlementStatus: SettlementStatus;
-  bankReference?: string;
-  notes?: string;
-}
-
-export type DelinquencyPlanStatus =
-  | "PROMISE TO PAY"
-  | "REMINDER SENT"
-  | "LEGAL ESCALATION"
-  | "DEFAULT";
-
-export interface IDelinquencyRecord {
-  _id: string;
-  lotNumber: string;
-  homeownerName: string;
-  phone: string;
-  outstandingAmountJmd: number;
-  daysOverdue: number;
-  lastPayment: string;
-  planStatus: DelinquencyPlanStatus;
-  promiseDate?: string;
-  promisedAmountJmd?: number;
-  promiseNotes?: string;
-}
-
 export type VoucherApprovalStatus =
   | "PAID & DISBURSED"
   | "AWAITING PRESIDENT"
@@ -88,35 +44,6 @@ export interface IExpenseVoucher {
   bankReference?: string;
   disbursementChannel?: string;
   createdAt?: string;
-}
-
-export interface IFeeSchedule {
-  standardResidentialMonthlyFee: number;
-  latePaymentAdminFee: number;
-  clubhouseRentalFee: number;
-  clubhouseSecurityDeposit: number;
-  rfidTagFee: number;
-  currency?: string;
-  lastUpdated?: string;
-}
-
-export type ReconciliationStatus =
-  | "PENDING PRESIDENT APPROVAL"
-  | "APPROVED & CERTIFIED"
-  | "IN_PROGRESS";
-
-export interface IBankReconciliation {
-  _id: string;
-  statementPeriod: string;
-  bankName: string;
-  accountMask: string;
-  status: ReconciliationStatus;
-  bankStatementBalance: number;
-  generalLedgerBalance: number;
-  unreconciledVariance: number;
-  treasurerNotes: string;
-  preparedBy: string;
-  certifiedDate?: string;
 }
 
 export interface IFinanceStats {
@@ -142,26 +69,6 @@ export interface IGetInvoicesResponse {
   };
 }
 
-export interface IGetPaymentsResponse {
-  success: boolean;
-  statusCode: number;
-  message: string;
-  data: {
-    data: IPaymentRecord[];
-    meta: IMeta;
-  };
-}
-
-export interface IGetDelinquencyResponse {
-  success: boolean;
-  statusCode: number;
-  message: string;
-  data: {
-    data: IDelinquencyRecord[];
-    meta: IMeta;
-  };
-}
-
 export interface IGetExpensesResponse {
   success: boolean;
   statusCode: number;
@@ -170,20 +77,6 @@ export interface IGetExpensesResponse {
     data: IExpenseVoucher[];
     meta: IMeta;
   };
-}
-
-export interface IGetFeeScheduleResponse {
-  success: boolean;
-  statusCode: number;
-  message: string;
-  data: IFeeSchedule;
-}
-
-export interface IGetReconciliationResponse {
-  success: boolean;
-  statusCode: number;
-  message: string;
-  data: IBankReconciliation[];
 }
 
 export interface IFinanceFilterArgs {

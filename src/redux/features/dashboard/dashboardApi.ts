@@ -1,7 +1,4 @@
-import {
-  IGetDashboardOverviewResponse,
-  IGetOperationalAlertsResponse,
-} from "@/types";
+import { IGetDashboardOverviewResponse } from "@/types";
 import { baseApi } from "../../api/baseApi";
 import { tagTypes } from "../../tagTypes";
 
@@ -14,17 +11,9 @@ const dashboardApi = baseApi.injectEndpoints({
       }),
       providesTags: [tagTypes.dashboard],
     }),
-
-    getOperationalAlerts: builder.query<IGetOperationalAlertsResponse, void>({
-      query: () => ({
-        url: "/admin/dashboard/alerts",
-        method: "GET",
-      }),
-      providesTags: [tagTypes.dashboard],
-    }),
   }),
 });
 
-export const { useGetDashboardOverviewQuery, useGetOperationalAlertsQuery } = dashboardApi;
+export const { useGetDashboardOverviewQuery } = dashboardApi;
 
 export default dashboardApi;

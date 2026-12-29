@@ -1,72 +1,30 @@
-import React, { useState, useEffect } from "react";
+import React from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import PageWraper from "@/Components/ui/CustomUi/PageWraper";
-import FinanceHeader, {
-  FinanceTabKey,
-} from "@/Components/Dashboard/Finance/FinanceHeader";
+import FinanceHeader, { FinanceTabKey } from "@/Components/Dashboard/Finance/FinanceHeader";
 import FinanceStatCards from "@/Components/Dashboard/Finance/FinanceStatCards";
 import InvoicesView from "@/Components/Dashboard/Finance/Invoices/InvoicesView";
-import PaymentsView from "@/Components/Dashboard/Finance/Payments/PaymentsView";
-import DelinquencyView from "@/Components/Dashboard/Finance/Delinquency/DelinquencyView";
 import ExpensesView from "@/Components/Dashboard/Finance/Expenses/ExpensesView";
-import FeesChargesView from "@/Components/Dashboard/Finance/FeesCharges/FeesChargesView";
-import BankReconciliationView from "@/Components/Dashboard/Finance/BankReconciliation/BankReconciliationView";
-import {
-  DUMMY_FINANCE_STATS,
-} from "@/Components/Dashboard/Finance/financeDummyData";
+import { DUMMY_FINANCE_STATS } from "@/Components/Dashboard/Finance/financeDummyData";
 // import { useGetFinanceStatsQuery } from "@/redux/features/finance/financeApi";
+
+const TAB_PATHS: Record<FinanceTabKey, string> = {
+  invoices: "/admin/finance/invoices",
+  expenses: "/admin/finance/expenses",
+};
 
 interface FinancePageProps {
   initialTab?: FinanceTabKey;
 }
 
-const FinancePage: React.FC<FinancePageProps> = ({ initialTab = "fees" }) => {
-  const location = useLocation();
+const FinancePage: React.FC<FinancePageProps> = ({ initialTab = "invoices" }) => {
+  const { pathname } = useLocation();
   const navigate = useNavigate();
-
-  // Determine tab from pathname if sub-route was hit
-  const getTabFromPath = (): FinanceTabKey => {
-    const path = location.pathname;
-    if (path.includes("/finance/invoices")) return "invoices";
-    if (path.includes("/finance/payments")) return "payments";
-    if (path.includes("/finance/delinquency")) return "delinquency";
-    if (path.includes("/finance/expenses")) return "expenses";
-    if (path.includes("/finance/fees")) return "fees";
-    if (path.includes("/finance/reconciliation")) return "reconciliation";
-    return initialTab;
-  };
-
-  const [activeTab, setActiveTab] = useState<FinanceTabKey>(getTabFromPath());
-
-  useEffect(() => {
-    setActiveTab(getTabFromPath());
-  }, [location.pathname]);
-
-  const handleTabChange = (tab: FinanceTabKey) => {
-    setActiveTab(tab);
-    switch (tab) {
-      case "invoices":
-        navigate("/admin/finance/invoices");
-        break;
-      case "payments":
-        navigate("/admin/finance/payments");
-        break;
-      case "delinquency":
-        navigate("/admin/finance/delinquency");
-        break;
-      case "expenses":
-        navigate("/admin/finance/expenses");
-        break;
-      case "fees":
-        navigate("/admin/finance/fees");
-        break;
-      case "reconciliation":
-        navigate("/admin/finance/reconciliation");
-        break;
-      default:
-        navigate("/admin/finance");
-    }
-  };
+  const activeTab: FinanceTabKey = pathname.includes("/finance/expenses")
+    ? "expenses"
+    : pathname.includes("/finance/invoices")
+      ? "invoices"
+      : initialTab;
 
   // Real API integration stub (commented out per AGENTS.md §2.8)
   /*
@@ -74,30 +32,18 @@ const FinancePage: React.FC<FinancePageProps> = ({ initialTab = "fees" }) => {
     refetchOnMountOrArgChange: true,
   });
   */
-
   const stats = DUMMY_FINANCE_STATS;
 
   return (
     <PageWraper className="space-y-6">
-      {/* Finance Header with Sub-tabs */}
-      <FinanceHeader
-        activeTab={activeTab}
-        onTabChange={handleTabChange}
-      />
+      <FinanceHeader activeTab={activeTab} onTabChange={(tab) => navigate(TAB_PATHS[tab])} />
 
-      {/* Top 3 Summary Stat Cards */}
       <FinanceStatCards stats={stats} />
 
-      {/* Active Sub-tab View */}
       {activeTab === "invoices" && <InvoicesView />}
-      {activeTab === "payments" && <PaymentsView />}
-      {activeTab === "delinquency" && <DelinquencyView />}
       {activeTab === "expenses" && <ExpensesView />}
-      {activeTab === "fees" && <FeesChargesView />}
-      {activeTab === "reconciliation" && <BankReconciliationView />}
     </PageWraper>
   );
 };
 
 export default FinancePage;
-

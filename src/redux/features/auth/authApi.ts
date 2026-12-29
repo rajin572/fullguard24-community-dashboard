@@ -22,6 +22,8 @@ const authApi = baseApi.injectEndpoints({
         method: "GET",
         headers: token ? { Authorization: `Bearer ${token}` } : undefined,
       }),
+      // Refreshed after the community settings are saved (they live in data.community).
+      providesTags: [tagTypes.auth],
     }),
     forgetPassword: build.mutation({
       query: (req) => {

@@ -1,10 +1,6 @@
 import {
   IInvoice,
-  IPaymentRecord,
-  IDelinquencyRecord,
   IExpenseVoucher,
-  IFeeSchedule,
-  IBankReconciliation,
   IFinanceStats,
 } from "@/types";
 
@@ -123,82 +119,6 @@ export const DUMMY_INVOICES: IInvoice[] = [
   },
 ];
 
-export const DUMMY_PAYMENTS: IPaymentRecord[] = [
-  {
-    _id: "pay-1",
-    paymentRef: "PAY-2026-9041",
-    payerName: "Marcus Campbell",
-    lot: "Lot 142",
-    amountJmd: 15000,
-    paymentMethod: "Lynk",
-    dateTime: "2026-09-02 11:24 AM",
-    reference: "LYNK-TX-998241",
-    settlementStatus: "Settled",
-  },
-  {
-    _id: "pay-2",
-    paymentRef: "PAY-2026-9042",
-    payerName: "Kadian Miller",
-    lot: "Lot 88",
-    amountJmd: 15000,
-    paymentMethod: "NCB PayExpress",
-    dateTime: "2026-09-04 03:15 PM",
-    reference: "NCB-PE-884102",
-    settlementStatus: "Settled",
-  },
-  {
-    _id: "pay-3",
-    paymentRef: "PAY-2026-9043",
-    payerName: "Sarah Jenkins",
-    lot: "Lot 24",
-    amountJmd: 15000,
-    paymentMethod: "WiPay",
-    dateTime: "2026-09-05 09:40 AM",
-    reference: "WIPAY-CARIB-7712",
-    settlementStatus: "Settled",
-  },
-  {
-    _id: "pay-4",
-    paymentRef: "PAY-2026-9044",
-    payerName: "Chantelle Robinson",
-    lot: "Lot 103",
-    amountJmd: 15000,
-    paymentMethod: "Manual Bank Transfer",
-    dateTime: "2026-09-08 02:00 PM",
-    reference: "BNS-WIRE-99201",
-    settlementStatus: "Settled",
-  },
-];
-
-export const DUMMY_DELINQUENCY: IDelinquencyRecord[] = [
-  {
-    _id: "del-1",
-    lotNumber: "Lot 56",
-    homeownerName: "Dr. Everton Barnes",
-    phone: "+1 (876) 555-3344",
-    outstandingAmountJmd: 43500,
-    daysOverdue: 56,
-    lastPayment: "2026-07-10 ($15,000 JMD)",
-    planStatus: "PROMISE TO PAY",
-    promiseDate: "2026-10-15",
-    promisedAmountJmd: 43500,
-    promiseNotes: "Resident agreed to clear balance upon return to Kingston.",
-  },
-  {
-    _id: "del-2",
-    lotNumber: "Lot 189",
-    homeownerName: "Gordon & Patricia Lynch",
-    phone: "+1 (876) 555-1200",
-    outstandingAmountJmd: 29000,
-    daysOverdue: 20,
-    lastPayment: "2026-08-05 ($15,000 JMD)",
-    planStatus: "REMINDER SENT",
-    promiseDate: "2026-10-15",
-    promisedAmountJmd: 29000,
-    promiseNotes: "Resident agreed to settle balance upon return from overseas on Oct 15.",
-  },
-];
-
 export const DUMMY_EXPENSES: IExpenseVoucher[] = [
   {
     _id: "vch-1",
@@ -279,45 +199,6 @@ export const DUMMY_EXPENSES: IExpenseVoucher[] = [
       "Quarterly legal retainer for covenants compliance enforcement and title registration review.",
     preparedBy: "Marcus Campbell (Treasurer)",
     disbursementChannel: "NCB Commercial Wire Transfer",
-  },
-];
-
-export const DUMMY_FEE_SCHEDULE: IFeeSchedule = {
-  standardResidentialMonthlyFee: 6000,
-  latePaymentAdminFee: 1500,
-  clubhouseRentalFee: 25000,
-  clubhouseSecurityDeposit: 15000,
-  rfidTagFee: 3500,
-  currency: "JMD",
-  lastUpdated: "2026-08-01",
-};
-
-export const DUMMY_BANK_RECONCILIATION: IBankReconciliation[] = [
-  {
-    _id: "rec-1",
-    statementPeriod: "September 2026 Reconciliation",
-    bankName: "National Commercial Bank (NCB) Jamaica Ltd.",
-    accountMask: "•••••••••• 4912",
-    status: "PENDING PRESIDENT APPROVAL",
-    bankStatementBalance: 18450200,
-    generalLedgerBalance: 18450200,
-    unreconciledVariance: 0,
-    treasurerNotes:
-      "All 142 dues deposits matched via Lynk & NCB PayExpress. Vendor checks cleared: Kingston Electric (#902), GreenPalms (#903). Ready for President sign-off.",
-    preparedBy: "Marcus Campbell (Treasurer)",
-  },
-  {
-    _id: "rec-2",
-    statementPeriod: "August 2026 Reconciliation",
-    bankName: "National Commercial Bank (NCB) Jamaica Ltd.",
-    accountMask: "•••••••••• 4912",
-    status: "APPROVED & CERTIFIED",
-    bankStatementBalance: 17290500,
-    generalLedgerBalance: 17290500,
-    unreconciledVariance: 0,
-    treasurerNotes: "Fully audited and signed off. Zero variance.",
-    preparedBy: "Marcus Campbell (Treasurer)",
-    certifiedDate: "2026-09-05",
   },
 ];
 

@@ -3,13 +3,7 @@ import { DollarSign } from "lucide-react";
 import { cn } from "@/lib/utils";
 import usePermissions from "@/hooks/usePermissions";
 
-export type FinanceTabKey =
-  | "invoices"
-  | "payments"
-  | "delinquency"
-  | "expenses"
-  | "fees"
-  | "reconciliation";
+export type FinanceTabKey = "invoices" | "expenses";
 
 interface FinanceHeaderProps {
   activeTab: FinanceTabKey;
@@ -27,15 +21,11 @@ const FinanceHeader: React.FC<FinanceHeaderProps> = ({
     hasDot?: boolean;
   }[] = [
       { key: "invoices", label: "Invoices" },
-      { key: "payments", label: "Payments" },
-      { key: "delinquency", label: "Delinquency" },
       {
         key: "expenses",
         label: "Expenses / Vendors",
         hasDot: true,
       },
-      { key: "fees", label: "Fees & Charges" },
-      { key: "reconciliation", label: "Bank Reconciliation" },
     ];
 
   return (

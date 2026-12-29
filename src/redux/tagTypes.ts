@@ -26,6 +26,7 @@ export const tagTypes = {
   meeting: "Meeting",
   election: "Election",
   payroll: "Payroll",
+  notification: "Notification",
 };
 
 export const tagTypesList = [
@@ -48,6 +49,7 @@ export const tagTypesList = [
   tagTypes.security,
   tagTypes.maintenance,
   tagTypes.vendor,
+  tagTypes.notification,
   tagTypes.amenity,
   tagTypes.finance,
   tagTypes.governance,
