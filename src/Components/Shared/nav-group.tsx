@@ -160,15 +160,8 @@ function SidebarMenuCollapsible({
 }) {
   const { setOpenMobile } = useSidebar();
   const isParentActive = checkIsActive(href, item, true);
-  // Keep Residents and Maintenance open by default as shown in the design image
-  const [open, setOpen] = useState(
-    item.title === "Residents" ||
-    item.title === "Maintenance" ||
-    item.title === "Amenities" ||
-    item.title === "Finance" ||
-    item.title === "Governance" ||
-    isParentActive
-  );
+  // Groups start closed; only the one holding the current page opens.
+  const [open, setOpen] = useState(isParentActive);
 
   useEffect(() => {
     if (isParentActive) {
